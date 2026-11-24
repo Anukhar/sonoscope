@@ -1,0 +1,138 @@
+# Sonoscope
+
+« Enfin un générateur de son qui fera du bruit »
+
+Application web pédagogique pour **voir et entendre** un son : un générateur de signaux couplé à un oscilloscope, des frises de fréquences et de niveaux sonores, et des activités pour la classe.
+
+Conçue pour la **PSE** en **Bac Pro** (1re, module B3) et en **CAP** (module B4), ainsi que pour la **physique-chimie** en **2nde Bac Pro** et en **CAP** (module « Acoustique »).
+
+L'application tient en un seul fichier `index.html` : aucune installation, aucun compte, aucune donnée envoyée.
+
+---
+
+## Utilisation
+
+- **En ligne** : ouvrir la page publiée sur GitHub Pages.
+- **Hors ligne** : télécharger `index.html` et l'ouvrir dans un navigateur récent (Chrome, Edge, Firefox).
+
+Avant de démarrer un son, **baisser le volume de l'ordinateur**.
+
+Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les raccourcis clavier.
+
+---
+
+## Fonctionnalités
+
+### Générateur
+- **Son pur** (sinusoïde), **son complexe** (triangle, carré, dent de scie) et **bruits colorés** (blanc, rose, brun, bleu, violet, gris).
+- Fréquence de 10 Hz à 22 kHz : curseur, saisie en Hz ou fréquences de référence (infrasons, audibles, ultrasons).
+- Intensité affichée en **dB(A)**, estimée ou **calibrée au sonomètre**.
+
+### Oscilloscope
+- Base de temps et sensibilité verticale réglables, en manuel ou automatique.
+- Mesures affichées au-dessus de l'écran, à position fixe : **période T, fréquence f, domaine (spectre)** (infrason, audible, ultrason, bruit), **hauteur (grave / aigu)** et **niveau sonore (intensité)** avec une mini-jauge.
+- Base de temps et sensibilité en **Auto par défaut**.
+- **Points de mesure** (4 au plus) : clic gauche pour placer ou déplacer, clic droit pour renommer, modifier ou supprimer ; appui long sur tablette. L'aide reste affichée sous l'écran. Coordonnées en notation française **A(t ; u)**.
+- Trace mémorisée pour comparer deux sons.
+
+### Frises
+- **Spectre auditif**, affiché en permanence au-dessus de l'oscilloscope (échelle logarithmique) : infrasons / audibles / ultrasons, bornes 20 Hz et 20 kHz, repère 10 kHz et repère bleu de la fréquence jouée.
+- **Échelle des niveaux sonores** de 0 à 130 dB(A), à la même place, dans Bruit et santé : seuils du Code du travail (80, 85 et 87 dB(A)) et durée d'exposition équivalente.
+- **Sources et animaux**, sous l'oscilloscope, sur demande (« Afficher les sources et les animaux ») : sources de sons (tempête, volcan, tonnerre, sifflet pour chien, capteur de recul, chauve-souris) et plages d'audition de plusieurs animaux.
+
+### Activités
+| Activité | Discipline | Objectif |
+|---|---|---|
+| **Calcul de fréquence** | Maths-sciences | Lire la période sur l'écran et calculer f = 1 / T, avec vérification |
+| **Âge de l'oreille** | PSE | Balayage de 8 à 20 kHz pour repérer sa limite d'audition (repère indicatif) |
+| **Son ou bruit ?** | PSE, maths-sciences | Reconnaître à l'oreille un son pur, un son complexe ou un bruit (écran masqué) |
+| **Bruit et santé** | PSE | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué) |
+| **Audiogramme** (Bac Pro) | PSE | Lire un audiogramme fictif : audition normale, surdité de transmission, surdité de perception |
+
+Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire** (nouveau son ou nouvelle question), **œil** (révéler ou cacher les valeurs), **↻ Réinitialiser** ; **■ Arrêter** dans Âge de l'oreille et Son ou bruit ?. Une **fréquence secrète** (champ masqué) permet à l'enseignant de choisir le son de Calcul de fréquence sans que la classe la voie.
+
+### Classe
+- **Niveau CAP ou Bac Pro**, choisi en haut du panneau de droite et mémorisé dans le navigateur. En CAP : activité Audiogramme masquée (hors programme), sensibilités de l'oscilloscope en automatique, rappel de la conversion ms → s dans la correction.
+- **Mode projection** plein écran, mesures en gros caractères.
+- **Thème sombre ou clair**.
+- **Raccourcis clavier** : `Espace` son, `←` `→` fréquence, `↑` `↓` intensité, `P` projection, `Échap` fermer ou quitter.
+
+---
+
+## Repères programmes
+
+### PSE – 1re Bac Pro, module B3 « Le bruit au quotidien »
+
+| Objectif ciblé | Dans l'application |
+|---|---|
+| Indiquer les caractéristiques physiques du son | Générateur, oscilloscope, « Son ou bruit ? » |
+| Identifier les paramètres de dangerosité du son | Échelle des niveaux, « Durée d'exposition » |
+| Décrire le mécanisme de perception auditive | Frise des fréquences, « Âge de l'oreille » (en partie) |
+| Identifier les conséquences du bruit sur la santé et sur la vie sociale | « Audiogramme » (surdité de transmission / de perception) |
+| Mesures collectives, prévention, protection | À traiter avec d'autres supports |
+
+### PSE – CAP, module B4 « Le bruit au quotidien »
+
+| Objectif ciblé | Dans l'application |
+|---|---|
+| Caractériser le bruit par son intensité et sa fréquence | Générateur, oscilloscope, « Son ou bruit ? », frise des fréquences |
+| Identifier les deux grandeurs à prendre en compte pour préserver son audition | Échelle des niveaux, « Durée d'exposition » |
+| Identifier les effets du bruit sur l'organisme | « Âge de l'oreille » |
+| Trajet du son dans l'oreille, prévention, protecteurs individuels | À traiter avec d'autres supports |
+
+L'audiogramme dépasse les attendus du CAP : il est masqué au niveau CAP.
+
+### Physique-chimie – 2nde Bac Pro et CAP, « Acoustique : comment caractériser et exploiter un signal sonore ? »
+
+| Capacité | Dans l'application |
+|---|---|
+| Déterminer la période ou la fréquence d'un son pur | Points de mesure, « Calcul de fréquence » |
+| Caractériser un son par sa fréquence et son niveau d'intensité acoustique | Générateur, mesures |
+| Exploiter une échelle de niveau d'intensité acoustique | Échelle des niveaux sonores |
+| Classer les sons du plus grave au plus aigu | Fréquences de référence, hauteur affichée |
+| Connaître les seuils de dangerosité et de douleur | Échelle des niveaux sonores |
+| Mesurer le niveau d'intensité acoustique | Non : nécessite un vrai sonomètre |
+| Atténuation phonique, capteurs piézoélectriques, transmission par canal sonore | Non : manipulations avec du matériel |
+
+Vocabulaire : l'application affiche des **dB(A)** (vocabulaire de la PSE) ; la physique-chimie parle de **niveau d'intensité acoustique** en **dB**.
+
+---
+
+## Limites
+
+- **Ce n'est ni un sonomètre ni un audiogramme.** Les valeurs sont pédagogiques.
+- Sans calibration, les dB(A) sont **estimés** (signe ≈). La calibration dépend du volume de l'ordinateur et des haut-parleurs.
+- Les haut-parleurs d'ordinateur restituent mal les sons très graves et très aigus : un son inaudible peut venir du matériel, pas de l'oreille.
+- Un ordinateur n'émet pas au-delà d'environ 22 kHz.
+- Les niveaux dangereux ne sont **jamais joués** : l'activité « Bruit et santé » les affiche seulement. Une alerte s'affiche au-delà de 85 dB(A) pendant qu'un son joue.
+- Les réglages (thème, frises, calibration) sont mémorisés dans le navigateur de l'ordinateur utilisé, sans aucune collecte de données.
+
+---
+
+## Sources
+
+- Seuils d'exposition au bruit : Code du travail, articles R4431-2 et suivants ; INRS, dossier « Bruit » (règle des 3 dB, 80 / 85 / 87 dB(A)).
+- Âge de l'oreille : Wang M. et al. (2021), *Extended high-frequency audiometry in healthy adults with different age groups*, Journal of Otolaryngology – Head & Neck Surgery.
+- Plages d'audition des animaux : données compilées par l'université d'État de Louisiane (LSU) et IFAW.
+- Pondération A : norme IEC 61672.
+
+---
+
+## Conception
+
+Outil conçu par **Vivien CAPO** ([vivien-capo.fr](https://vivien-capo.fr)), professeur de lycée professionnel (PSE, biotechnologies), avec l'aide de **Claude** (Anthropic) pour l'écriture du code.
+
+Les choix pédagogiques, la vérification des contenus et les tests en classe relèvent de l'enseignant.
+
+Technologies : HTML, CSS et JavaScript, Web Audio API, sans bibliothèque externe.
+
+L'historique des versions est dans [`CHANGELOG.md`](CHANGELOG.md).
+
+---
+
+## Licences
+
+- **Code** (`index.html`) : [licence MIT](LICENSE). Libre d'utilisation, de modification et de redistribution, en conservant le nom de l'auteur.
+- **Contenus pédagogiques** (textes, activités, corrections, mode d'emploi, documentation) : [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr). Réutilisation et adaptation libres en citant l'auteur, sans usage commercial.
+
+© 2026 Vivien CAPO. Détails dans le fichier [`LICENSE`](LICENSE).

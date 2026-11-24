@@ -1,0 +1,38 @@
+Ce projet utilise deux licences :
+
+- le CODE (fichier index.html : HTML, CSS, JavaScript) est sous licence MIT, ci-dessous ;
+- les CONTENUS PÉDAGOGIQUES (textes, consignes, activités, corrections, mode d'emploi,
+  README) sont sous licence Creative Commons Attribution - Pas d'Utilisation
+  Commerciale 4.0 International (CC BY-NC 4.0) :
+  https://creativecommons.org/licenses/by-nc/4.0/deed.fr
+
+--------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Vivien CAPO
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+Contenus pédagogiques © 2026 Vivien CAPO — CC BY-NC 4.0
+Vous pouvez partager et adapter ces contenus, à condition de citer l'auteur
+(Vivien CAPO, vivien-capo.fr), d'indiquer si des modifications ont été faites,
+et de ne pas en faire un usage commercial.
