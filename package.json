@@ -1,0 +1,28 @@
+{
+	"name": "sonoscope",
+	"version": "1.2.1",
+	"description": "Générateur de son et oscilloscope pédagogiques (PSE, physique-chimie)",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
+		"format": "prettier --write .",
+		"lint": "eslint .",
+		"test": "vitest run",
+		"test:e2e": "playwright test",
+		"check": "prettier --check . && eslint . && vitest run && vite build && playwright test"
+	},
+	"license": "MIT",
+	"devDependencies": {
+		"@eslint/js": "^9.39.5",
+		"@playwright/test": "^1.64.1",
+		"eslint": "^9.39.5",
+		"globals": "^16.5.0",
+		"prettier": "^3.10.1",
+		"vite": "^7.3.8",
+		"vite-plugin-singlefile": "^2.3.4",
+		"vitest": "^5.1.1"
+	}
+}

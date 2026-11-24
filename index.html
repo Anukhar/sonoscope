@@ -1,1920 +1,1010 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sonoscope</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22%230e231f%22%20stroke%3D%22rgba%28190%2C235%2C215%2C.32%29%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M8%2024H40M24%209V39%22%20stroke%3D%22rgba%28190%2C235%2C215%2C.22%29%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M7%2024C10.5%2011%2013.5%2011%2015.5%2024S20.5%2037%2024%2024%2028.5%2011%2032%2024%2037%2037%2041%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c9f5a2%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a clear, sober classroom instrument, precise but friendly.
-   IDEA: the lab bench pair: a signal generator wired to an oscilloscope.
-   PICTURE: the large gridded scope screen with its live phosphor trace.
-   COLOUR and TYPE: instrument grey housing, deep green screen, instrument-orange controls; Barlow, like instrument front panels.
-   LAYOUT: screen large on the left, generator panel on the right, readouts beneath, landmarks at the bottom; stacks on narrow screens. */
-:root{color-scheme:dark;
---bg:#17191b;--panel:#2b2f31;--card:#1f2426;--line:#41474a;--sel:#454c50;
---ink:#eceeea;--muted:#a9b0ad;--curtxt:#9fd3ff;--set:#f59a6f;--set-ink:#2a1205;--meas:#9fd3ff;--srcon:#f2c14e;
---acc:#f07448;--acc-ink:#fff;
---screen:#0e231f;--grid:rgba(190,235,215,.13);--axis:rgba(190,235,215,.32);
---trace:#c9f5a2;--ref:#d9a3ff;--cur:#9fd3ff}
-:root.light{color-scheme:light;--set:#c2410c;--set-ink:#fff;--meas:#1f6fb8;--bg:#e8ebe7;--panel:#ffffff;--card:#f2f4f1;--line:#cfd5d1;--sel:#dde3df;--ink:#1c2023;--muted:#566064;--acc:#d9501f;--curtxt:#1f6fb8;--srcon:#e0a800}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(14px,1.8vw,24px) max(4vw,16px) clamp(20px,3vw,40px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance}
-h1{font-size:clamp(28px,4vw,40px);margin:0 0 4px}
-.logo{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.3em;filter:drop-shadow(0 0 6px rgba(201,245,162,.25))}
-.tagl{font-size:max(.55em,19px);font-weight:600;color:var(--ink);opacity:.88;margin-left:.45em;letter-spacing:.01em;white-space:nowrap}
-@media(max-width:900px){.tagl{display:block;margin:2px 0 0}}
-h2{font-size:22px;margin:0 0 10px}
-.sub{color:var(--muted);margin:0}
-.credit{margin:4px 0 0;font-size:15px;color:var(--muted)}
-.credit b{color:var(--ink);font-weight:600}
-.auth{color:#6ee38a!important;font-weight:700}
-:root.light .auth{color:#1f7a3a!important}
-.credit a,.mbody a{color:var(--meas)}
-.credit a:hover,.mbody a:hover{text-decoration-thickness:2px}
-.credit .cr,.mbody .cr{color:var(--set);font-weight:600}
-.bench{display:grid;align-items:start;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"scope panel" "fr fr";gap:16px;margin-top:14px}
-.scope{grid-area:scope}
-.bench>.panel{align-self:start}
-.bench>.scope{align-self:stretch;display:flex;flex-direction:column}
-.bench>.scope .fig{flex:1 1 0;aspect-ratio:auto;min-height:380px}.panel{grid-area:panel}
-/* All tabs and sub-tabs share one cell: the panel takes the height of the tallest one and never changes or scrolls */
-.stack{display:grid}
-.stack>*{grid-area:1/1;min-width:0}
-.stack>[hidden]{display:flex!important;visibility:hidden;pointer-events:none}.frises{grid-area:fr;align-self:start}
-.scope{background:var(--panel);border-radius:14px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08)}
-.fig{position:relative;aspect-ratio:10/8;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#143630,var(--screen) 75%);cursor:crosshair}
-.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
-.scale{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink);font-size:15px;margin-top:10px}
-.scale b{color:var(--set);font-weight:600;white-space:nowrap}
-.frises{margin-top:0;background:var(--panel);border-radius:14px;padding:6px 20px 20px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
-.ftog{display:flex;flex-direction:column;align-items:flex-start}
-.ftog .sub{padding-left:28px}
-.ftog .auto{min-height:38px}
-.ftog input:disabled+*,.ftog label:has(input:disabled){opacity:.45}
-.frises[hidden]{display:none}
-.hide-db .dbscale,.hide-fq .frise,.hide-src .gsrc,.hide-ani .gani{display:none}
-.dbscale{margin-top:10px;color:var(--ink);font-size:15px}
-.dbh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-size:15px;color:var(--ink)}
-.dbh b{color:var(--ink);font-weight:600}
-.dbwrap{position:relative;padding-top:8px;margin-top:2px}
-.dbbar{display:flex;height:38px;font-size:15px;border-radius:6px;overflow:hidden;font-weight:600}
-.dbbar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#fff}
-.dbticks{position:relative;height:18px;margin-top:4px}
-.dbticks span{position:absolute;transform:translateX(-50%);color:var(--muted);white-space:nowrap}
-.dbticks span:first-child{transform:none}
-.dbc{position:absolute;top:0;bottom:22px;width:0;border-left:3px solid var(--ink);transition:left .3s ease-out;pointer-events:none}
-.dbc b{display:none}
-.dbc.flip b{left:auto;right:4px}
-.dbticks i{font-style:normal}
-@media(max-width:600px){.mh{display:none}.dbbar div{font-size:0}}
-.dbnote{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:none}
-.frise{position:relative;margin-top:4px;padding:10px 0 6px;color:var(--ink);font-size:15px}
-.zones{display:flex;height:38px;font-size:15px;border-radius:6px;overflow:hidden;font-weight:600}
-.zones div{color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
-.rows{position:relative;margin-top:6px;display:grid;gap:3px}
-.rw{position:relative;height:26px}
-.br{position:absolute;top:0;bottom:0;min-width:6px;border-radius:4px;background:#4d5a5c;color:#fff;padding:0 6px;display:flex;align-items:center;white-space:nowrap;transition:background .2s,color .2s}
-.br span{overflow:hidden}
-.br.out span{position:absolute;right:calc(100% + 6px);color:var(--ink)}
-.br.out.r span{right:auto;left:calc(100% + 6px)}
-.br.on{background:var(--trace);color:#10231e}
-.br.src{color:var(--ink);background:transparent;border:1.5px dashed var(--muted)}
-.br.src.on{background:var(--srcon);border-color:var(--srcon);color:#2a1d00}
-.ol{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;color:var(--ink)}
-.cap{font-size:15px;color:var(--muted);margin-top:8px}
-.mk{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;font-style:italic;color:var(--muted)}
-.ticks{position:relative;height:22px;margin-top:4px}
-.ticks span{position:absolute;transform:translateX(-50%);color:var(--muted);white-space:nowrap}
-/* limits of human hearing, marked on the frequency frieze */
-.ticks span.lim{color:var(--ink);font-weight:700}
-/* 10 kHz and 20 kHz are close on the log scale: one label goes left of its tick, the other right */
-.ticks span.l,.spect span.l{transform:translateX(calc(-100% + 1px));padding-right:4px}
-.ticks span.r,.spect span.r{transform:translateX(-1px);padding-left:4px}
-.spec{position:relative;margin-top:18px}.specw{position:relative}#dbTop .spec{margin-top:0}
-#dbTop .dbscale[hidden],.spec[hidden]{display:none}
-/* same size as the frieze at the bottom and the sound-level scale */
-#dbTop .specz{height:38px;line-height:38px;font-size:15px;border-radius:6px}#dbTop .spect{height:24px;font-size:15px}#dbTop .spect span{top:4px}#dbTop .specm{top:-7px;height:52px}
-.proj #dbTop .specz{font-size:16px}.proj #dbTop .spect{font-size:16px}#dbTop .specm b,#dbTop .dbq b{font-size:19px}.proj #dbTop .specm b,.proj #dbTop .dbq b{font-size:22px}
-#dbTop .spech{margin-bottom:26px}#dbTop .dbwrap{padding-top:28px}
-/* in projection the top band already shows the domains: the bottom frieze appears only with its details */
-body:not(.fdet) .frise{display:none}
-/* sources and animals in projection: the oscilloscope gives them room */
-.proj.fdet .bench>.scope .fig{height:max(170px,28vh);min-height:170px}
-.proj:not(.fdet) .bench.dbt{grid-template-rows:auto minmax(0,1fr) auto}
-.proj:not(.fdet) .bench>.scope{min-height:0;display:flex;flex-direction:column}
-.proj:not(.fdet) .bench>.scope .fig{flex:1 1 0;height:auto;min-height:200px}
-.specz{display:flex;height:16px;border-radius:4px;overflow:hidden;font-size:12px;font-weight:600;line-height:16px}
-.specz div{color:#fff;text-align:center;white-space:nowrap;overflow:hidden}
-.spect{position:relative;height:17px;font-size:13px}
-.spect span{position:absolute;top:2px;transform:translateX(-50%);color:var(--muted);white-space:nowrap;line-height:1.1}
-.spect span.lim{color:var(--ink);font-weight:700}
-.spect span.lim::before{content:"";position:absolute;bottom:100%;height:5px;border-left:2px solid var(--ink)}
-.spect span.lim.r::before{left:0}
-.spect span:not(.r):not(.l)::before{content:"";position:absolute;left:50%;bottom:100%;height:4px;border-left:1px solid var(--muted)}
-.spect span.l::before{content:"";position:absolute;right:0;bottom:100%;height:4px;border-left:1px solid var(--muted)}
-.spect span.lim:not(.r)::before{left:50%;height:5px;border-left:2px solid var(--ink)}
-.specm{position:absolute;top:-7px;height:30px;width:2px;margin-left:-1px;background:var(--meas)}
-/* the value follows the marker, above the band */
-.specm b{font-style:normal;position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--meas);white-space:nowrap;line-height:1}
-.specm.flipL b{transform:translateX(calc(-100% + 6px))}.specm.flipR b{transform:translateX(-6px)}
-.proj .specm b{font-size:16px}
-/* marker: a line between two opposite triangles */
-.specm::before,.specm::after,.mg i::before,.mg i::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent}
-.specm::before,.mg i::before{top:0;border-top:7px solid var(--meas)}
-.specm::after,.mg i::after{bottom:0;border-bottom:7px solid var(--meas)}
-.specm[hidden]{display:none}
-.proj .spec{margin-top:28px}.proj .specz{height:20px;line-height:20px;font-size:14px}.proj .spect{height:20px;font-size:15px}.proj .specm{top:-8px;height:36px}
-.scope:has(.fig.listen,.fig.aud) .specm{display:none}
-.ticks span.lim::before{content:"";position:absolute;left:50%;bottom:100%;height:8px;border-left:2px solid var(--ink)}
-.ticks span.lim.r::before{left:0}
-.fc{position:absolute;top:4px;bottom:0;width:2px;margin-left:-1px;background:var(--meas);transition:left .3s ease-out;pointer-events:none}
-.fc::before,.fc::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent}
-.fc::before{top:0;border-top:7px solid var(--meas)}.fc::after{bottom:0;border-bottom:7px solid var(--meas)}
-.fc b{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);color:var(--meas);font-size:15px;font-weight:700;white-space:nowrap;line-height:1}
-.fc.flip b{transform:translateX(calc(-100% + 6px))}
-/* the value is shown on the top band: the bottom marker is a line only */
-.frise .fc b{display:none}
-.exam .fc{display:none}
-.shead{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin-bottom:10px}
-.led{width:18px;height:18px;border-radius:50%;background:#ef4b4b;box-shadow:0 0 10px #ef4b4b;flex:none}
-.led.on{background:#6ee38a;box-shadow:0 0 10px #6ee38a}
-.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.ghost:hover{border-color:var(--acc)}
-#projBtn[aria-pressed=true]{background:#c8423c;border-color:#c8423c;color:#fff}
-#play,#projBtn{transition:box-shadow .2s,filter .2s}
-#play:hover,#play:focus-visible{box-shadow:0 0 0 5px rgba(240,116,72,.28),0 0 24px rgba(240,116,72,.75)}
-#projBtn:hover,#projBtn:focus-visible{filter:brightness(1.1);box-shadow:0 0 0 5px rgba(47,143,78,.3),0 0 20px rgba(60,190,100,.7)}
-#projBtn[aria-pressed=true]:hover,#projBtn[aria-pressed=true]:focus-visible{box-shadow:0 0 0 5px rgba(200,66,60,.3),0 0 20px rgba(239,75,75,.75)}
-#projBtn{background:#2f8f4e;border-color:#2f8f4e;color:#fff;margin-left:auto;font-family:Barlow,system-ui,sans-serif;font-size:15px;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid var(--line)}
-.tabs button{border:0;border-radius:0;background:transparent;padding:0 6px;color:var(--muted);font-size:17px;box-shadow:inset 0 -3px 0 transparent;transition:color .15s,box-shadow .15s}
-.tabs button:hover{color:var(--ink);box-shadow:inset 0 -3px 0 var(--muted)}
-.tabs button[aria-selected=true]{color:var(--set);box-shadow:inset 0 -3px 0 var(--set)}
-.pane{display:flex;flex-direction:column;gap:16px}
-.pane[hidden]{display:none}
-.frow{display:flex;align-items:center;gap:8px}.frow input{flex:1 1 auto;width:auto;min-width:0}.frow button{flex:none}.frow span{font-weight:600;flex:none;white-space:nowrap}
-.etat{display:flex;align-items:center;gap:12px;font-family:"Barlow Semi Condensed",sans-serif;font-size:28px;font-weight:600;line-height:1.1}
-body.proj{overflow:hidden}
-.proj .band{padding:0}.proj .head{display:none}
-.proj .bench{grid-template-areas:"scope panel" "fr panel";grid-template-rows:auto minmax(0,1fr);position:fixed;inset:0;z-index:50;margin:0;gap:0;background:var(--panel);grid-template-columns:minmax(0,1fr) min(400px,32vw);height:100vh}
-.proj .scope{border-radius:0;box-shadow:none;padding:14px 20px 8px}
-.proj .bench>.panel{height:100vh}
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sonoscope</title>
+		<link
+			rel="icon"
+			type="image/svg+xml"
+			href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2211%22%20fill%3D%22%230e231f%22%20stroke%3D%22rgba%28190%2C235%2C215%2C.32%29%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M8%2024H40M24%209V39%22%20stroke%3D%22rgba%28190%2C235%2C215%2C.22%29%22%20stroke-width%3D%221.2%22/%3E%3Cpath%20d%3D%22M7%2024C10.5%2011%2013.5%2011%2015.5%2024S20.5%2037%2024%2024%2028.5%2011%2032%2024%2037%2037%2041%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c9f5a2%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"
+		/>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<div class="toast" id="loud" role="alert" hidden>
+			⚠ Plus de 85 dB(A) : attention aux oreilles. Vérifie le volume de la salle.
+		</div>
+		<div class="band">
+			<div class="wrap">
+				<header class="head">
+					<div>
+						<h1>
+							<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+								<rect
+									x="1"
+									y="1"
+									width="46"
+									height="46"
+									rx="11"
+									fill="#0e231f"
+									stroke="rgba(190,235,215,.32)"
+									stroke-width="1.5"
+								/>
+								<path d="M8 24H40M24 9V39" stroke="rgba(190,235,215,.22)" stroke-width="1.2" />
+								<path
+									d="M7 24C10.5 11 13.5 11 15.5 24S20.5 37 24 24 28.5 11 32 24 37 37 41 24"
+									fill="none"
+									stroke="#c9f5a2"
+									stroke-width="3.2"
+									stroke-linecap="round"
+								/></svg
+							>Sonoscope
+							<span class="tagl">«&nbsp;Enfin un générateur de son qui fera du bruit&nbsp;»</span>
+						</h1>
+						<p class="sub">
+							PSE · Sciences · <span id="lvlTxt">Bac Pro</span> · Lycée professionnel
+						</p>
+						<p class="credit">
+							Conçu par <b class="auth">Vivien CAPO</b> ·
+							<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a> ·
+							<span class="cr">Code</span> sous
+							<a href="https://opensource.org/license/mit" target="_blank" rel="noopener"
+								>licence MIT</a
+							>
+							· <span class="cr">Contenus pédagogiques</span>
+							<a
+								href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr"
+								target="_blank"
+								rel="noopener"
+								>CC BY-NC 4.0</a
+							>
+						</p>
+					</div>
+					<div class="hright">
+						<div class="hbtns" id="hbtns">
+							<button
+								type="button"
+								id="thBtn"
+								class="info th"
+								aria-pressed="false"
+								title="Passer en thème clair"
+								aria-label="Passer en thème clair"
+							>
+								☀
+							</button>
+							<div class="kbwrap" id="kbwrap">
+								<button
+									type="button"
+									id="kbBtn"
+									class="info"
+									aria-haspopup="dialog"
+									title="Mode d'emploi et raccourcis"
+									aria-label="Mode d'emploi et raccourcis clavier"
+								>
+									i
+								</button>
+								<div class="kbpop" id="kbPop" hidden>
+									<div class="lab">Raccourcis clavier</div>
+									<ul class="keys">
+										<li><kbd>Espace</kbd> démarrer ou arrêter le son</li>
+										<li>
+											<kbd>←</kbd> <kbd>→</kbd> fréquence d'un demi-ton (avec <kbd>Maj</kbd> : une
+											octave)
+										</li>
+										<li>
+											<kbd>↑</kbd> <kbd>↓</kbd> intensité de 1 dB (avec <kbd>Maj</kbd> : 6 dB)
+										</li>
+										<li><kbd>P</kbd> projection · <kbd>Échap</kbd> quitter</li>
+									</ul>
+									<button type="button" id="helpBtn" class="helpbtn">
+										📖 Mode d'emploi complet
+									</button>
+								</div>
+							</div>
+							<button type="button" id="projBtn" class="ghost" aria-pressed="false">
+								⛶ Projection
+							</button>
+						</div>
+					</div>
+				</header>
 
-.proj .readouts .card.lvl span{white-space:nowrap}
-.proj .panel{height:100vh;overflow:auto;border-radius:0;border-width:0 0 0 1px}
-.proj .frises{align-self:stretch;overflow:auto;margin:0;padding:8px 20px 14px;border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
-.proj .bench>.scope{height:auto}.proj .bench>.scope .fig{flex:none;height:52vh;min-height:280px}
-.proj .scale{font-size:17px}
-#fdetBtn{display:flex;min-height:38px;font-size:15px;margin:0 0 6px auto}
-.proj #fdetBtn{display:flex}
-.proj:not(.fdet) .rows,.proj:not(.fdet) .dbnote{display:none}
-.proj .dbh,.proj .dbticks span,.proj .ticks span,.proj .zones,.proj .dbbar,.proj .ptsh,.proj .prow label,.proj .prow .amp{font-size:16px}
-.proj .panel .warn,.proj .pgr>span,.proj .frm label,.proj .agesrc,.proj .seg.sub button,.proj .keys{font-size:16px}
-.proj .readouts .card .big{font-size:clamp(26px,2.5vw,44px)}.proj .readouts .card span{font-size:16px}.proj .readouts{gap:6px clamp(16px,1.6vw,32px)}
-.proj .readouts .card.lvl{display:flex}
-/* mini gauges: the scale of the friezes, always in view under the value */
-#dbTop{grid-area:top;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
-#dbTop[hidden]{display:none}
-/* both scales take the same height: the screen does not move when Bruit et santé opens */
-#dbTop{min-height:140px}.proj #dbTop{min-height:142px}
-#dbTop .dbscale{margin-top:0}
-#dbTop .dbc,#dbTop #expTxt,#dbTop .dbnote,#dbTop .estn{display:none}
-.bench.dbt{grid-template-areas:"top top" "scope panel" "fr fr";grid-template-rows:auto auto auto}
-/* in projection the panel keeps the full height of the screen: the scale goes above the oscilloscope only */
-.proj .bench.dbt{grid-template-areas:"top panel" "scope panel" "fr panel";grid-template-rows:auto auto minmax(0,1fr)}
-.proj #dbTop{border-radius:0;border-width:0 0 1px;padding:12px 20px 14px;background:var(--card)}
-.mg{position:relative;align-self:stretch;height:6px;border-radius:3px;margin-top:9px}
-.proj .mg{height:8px;margin-top:6px}
-.mg i{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--meas)}
-.mg i::before,.mg i::after{border-left-width:5px;border-right-width:5px}.mg i::before{border-top-width:5px}.mg i::after{border-bottom-width:5px}
-.mg i[hidden]{display:none}
+				<div class="bench" id="bench">
+					<section
+						class="dbtop"
+						id="dbTop"
+						aria-label="Échelle au-dessus de l'oscilloscope"
+						hidden
+					></section>
+					<div class="scope" id="scope">
+						<div class="readouts" id="ro">
+							<div class="card">
+								<span>Période T</span>
+								<div class="big" id="rT">–</div>
+							</div>
+							<div class="card">
+								<span>Fréquence f</span>
+								<div class="big" id="rF">–</div>
+							</div>
+							<div class="card">
+								<span>Domaine (spectre)</span>
+								<div class="big" id="rD">–</div>
+							</div>
+							<div class="card">
+								<span>Hauteur (grave / aigu)</span>
+								<div class="big" id="rH">–</div>
+							</div>
+							<div class="card lvl">
+								<span id="rLlab">Niveau sonore (intensité)</span>
+								<div class="big" id="rL">–</div>
+								<div class="mg" id="mgL" aria-hidden="true"><i></i></div>
+							</div>
+						</div>
+						<div class="fig" id="fig">
+							<canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
+							<div class="audg" id="audg" aria-label="Audiogramme"></div>
+							<div class="blind" aria-live="polite">
+								<div><span>🎧</span>Écoute bien…<br />l'écran est masqué</div>
+							</div>
+						</div>
+						<div
+							class="spec"
+							id="spec"
+							aria-label="Spectre auditif : position de la fréquence jouée"
+						>
+							<div class="dbh spech"><span>Spectre auditif</span></div>
+							<div class="specw">
+								<div class="specz" id="specZ"></div>
+								<div class="spect" id="specT"></div>
+								<i class="specm" id="specM"><b id="specV"></b></i>
+							</div>
+						</div>
+						<div class="scale">
+							<span>Horizontal : <b id="tbTxt">–</b></span>
+							<span>Vertical : <b id="vsTxt">–</b></span>
+							<span class="curhint" id="curTxt"
+								><span>Clic gauche : placer, déplacer</span
+								><span>Clic droit : modifier, supprimer</span></span
+							>
+						</div>
+					</div>
 
-@media(max-width:860px){.proj .bench{overflow:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"scope" "panel" "fr"}.proj .bench>.panel,.proj .panel{height:auto}.proj .bench>.scope .fig{height:40vh;min-height:160px}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px}
-.grp{display:flex;flex-direction:column;gap:6px}
-.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
-.val{font-family:"Barlow Semi Condensed",sans-serif;font-size:24px;color:var(--set);font-weight:600;white-space:nowrap}
-input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
-input[type=number],input[type=password],select{font:inherit;font-size:16px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--acc)}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#play{display:flex;align-items:center;gap:12px;text-align:left;padding:0 16px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:18px;min-height:52px;width:100%}
-.warn{font-size:15px;color:var(--muted);margin:0;line-height:1.45}
-.chips button{flex:1 1 auto;padding:0 10px;line-height:1.1}
-.chips button.out{border-style:dashed}
-.chips small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
-.pts{margin-top:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--ink)}
-.pts[hidden]{display:none}
-.pts .scroll{width:100%}
-.ptsbox{width:min(100%,520px)}
-.ptsh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;font-size:15px;color:var(--muted)}
-.pts table{width:100%;border-collapse:collapse;font-size:15px}
-.pts th{font-size:15px;font-weight:500;color:var(--muted);text-align:right;padding:4px 10px;border-bottom:1px solid var(--line)}
-.pts td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-.pts th:first-child,.pts td:first-child{text-align:left}
+					<section class="frises" id="frises" aria-label="Frises">
+						<button type="button" id="fdetBtn" class="ghost" aria-pressed="false">
+							Afficher les sources et les animaux
+						</button>
+						<div class="dbscale" hidden>
+							<div class="dbh">
+								<span
+									>Niveau sonore et durée d'exposition
+									<em class="estn" id="estNote">≈ niveau estimé, non calibré au sonomètre</em></span
+								><b id="expTxt">–</b>
+							</div>
+							<div class="dbwrap">
+								<div class="dbbar" id="dbbar"></div>
+								<div class="dbticks" id="dbticks"></div>
+								<div class="dbc" id="dbc"><b id="dbcTxt"></b></div>
+								<div class="dbq" id="dbq" hidden><b id="dbqTxt"></b></div>
+							</div>
+							<p class="dbnote">
+								80 dB(A) sur 8 h : seuil de nocivité, protections auditives mises à disposition · 85
+								dB(A) : port des protections contrôlé, zone signalée · 87 dB(A) : valeur limite à ne
+								jamais dépasser, protections comprises (Code du travail). Chaque fois qu'on ajoute 3
+								dB, la durée d'exposition sans danger est divisée par 2.
+							</p>
+						</div>
+						<div
+							class="frise"
+							id="frise"
+							aria-label="Frise des fréquences : sources et animaux"
+						></div>
+					</section>
+					<div class="panel">
+						<div class="etat"></div>
+						<div class="lvlsel" role="radiogroup" aria-label="Niveau de la classe">
+							<span>Niveau</span>
+							<div class="seg">
+								<button type="button" role="radio" aria-checked="false" data-lvl="cap">CAP</button
+								><button type="button" role="radio" aria-checked="true" data-lvl="bacpro">
+									Bac Pro
+								</button>
+							</div>
+						</div>
+						<button id="play" type="button">
+							<i class="led" id="led"></i><span class="pst" id="ledTxt">Son arrêté</span
+							><span class="pact" id="playAct">▶ Démarrer</span>
+						</button>
 
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.pts .del{min-height:30px;width:30px;padding:0;border:0;background:transparent;color:var(--muted);font-size:15px}
-.pts .del:hover{color:#ef4b4b}
-.fig{touch-action:none}
-.pts .ghost{min-height:38px;font-size:15px}
-.readouts{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 22px;margin:0 2px 10px;color:var(--ink)}
-.readouts .card{background:none;border:0;padding:0;display:flex;align-items:baseline;gap:6px}
-.readouts .card span{font-size:15px;color:var(--muted)}
-.readouts .card .big{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;font-size:24px;line-height:1.1;color:var(--meas)}
-.readouts .card .big.hidden-val{color:var(--muted)}
-.readouts .card.lvl{display:flex}
-/* fixed slots: each value keeps the width of its longest possible text, so labels never jump */
-.readouts .card .big,.scale b{font-variant-numeric:tabular-nums;display:inline-block}
-#rT{min-width:3.8em}#rF{min-width:4.6em}#rD{min-width:5.35em}#rH{min-width:4.5em}#rL{min-width:5.9em}
-#tbTxt{min-width:9.5em}#vsTxt{min-width:9.25em}
-/* label above the value: the readouts stay on one line, each in a fixed slot */
-.readouts .card{flex-direction:column;align-items:flex-start;gap:0}.readouts .card span{line-height:1.2}.proj .readouts .card span{font-size:15px}
-.readouts .card{flex:none}.readouts .card span{white-space:nowrap}
-.scope:has(.fig.listen,.fig.aud) .curhint{visibility:hidden}
-.lab2{font-weight:500;color:var(--muted)}
-.sechd{flex:1 1 auto;min-width:0;gap:6px;margin-right:6px}.sechd input{min-width:0;width:100%}
-.secrow input{letter-spacing:.2em}.secrow input::placeholder{letter-spacing:normal;color:var(--muted);opacity:1}
-.ptmax{margin:0;font-size:15px;color:var(--set);font-weight:600}
-.ptmax[hidden]{display:none}
-#pAdd:disabled{opacity:.4;cursor:default}
-.sobn{color:var(--muted);font-weight:400}
-.estn{font-style:normal;font-size:14px;color:var(--muted);margin-left:8px}
-.estn[hidden]{display:none}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#b3261e;color:#fff;font-weight:600;font-size:18px;padding:12px 20px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);max-width:min(94vw,860px);text-align:center;text-wrap:balance}
-.toast[hidden]{display:none}
+						<div class="tabs" role="tablist">
+							<button
+								type="button"
+								role="tab"
+								id="t-gen"
+								aria-selected="true"
+								aria-controls="p-gen"
+							>
+								Générateur
+							</button>
+							<button
+								type="button"
+								role="tab"
+								id="t-osc"
+								aria-selected="false"
+								aria-controls="p-osc"
+							>
+								Réglages
+							</button>
+							<button
+								type="button"
+								role="tab"
+								id="t-act"
+								aria-selected="false"
+								aria-controls="p-act"
+							>
+								Activités
+							</button>
+						</div>
 
-.curhint>span{display:block}
-.scale .curhint{align-self:center;font-size:inherit;white-space:normal;flex:1 1 220px;text-align:right}.scale .curhint>span{display:inline-block;white-space:nowrap}.scale .curhint>span+span{margin-left:1.4em}
-.curhint{margin-left:auto;align-self:center;white-space:nowrap;line-height:1.25;font-size:14px;color:var(--muted);text-align:right}
-.card{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px}
-.card span{display:block;font-size:15px;color:var(--muted)}
-.card .hidden-val{color:var(--muted)}
-.card .big{font-size:26px;white-space:nowrap}
-.hidden-val{color:var(--muted)}
-.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.marks p{margin:0;max-width:62ch}
-.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:15px;font-weight:600;margin:6px 0 4px}
-.bar div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;padding:0 4px}
-.ex{display:none}.exam .ex{display:flex}.exam .noex{display:none}
-.sweep{}
-#swHit{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:17px;min-height:52px}
-#swHit:disabled{opacity:.4;cursor:default}
-.res{font-size:15px;background:var(--bg);border-radius:8px;padding:10px 12px}
-.res b{font-family:"Barlow Semi Condensed",sans-serif;font-size:20px;color:var(--ink)}
-.auto{display:flex;align-items:center;gap:6px;font-weight:500;cursor:pointer;min-height:44px}
-.auto{flex:none;gap:10px}
-.auto input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;margin:0;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
-.auto input[type=checkbox]::after{content:"";width:6px;height:11px;border:solid var(--set-ink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg);opacity:0}
-.auto input[type=checkbox]:checked{background:var(--set);border-color:var(--set)}
-.auto input[type=checkbox]:checked::after{opacity:1}
-.auto input[type=checkbox]:hover{border-color:var(--set)}
-.auto input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
-select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;font-weight:500;background-image:linear-gradient(45deg,transparent 50%,var(--set) 50%),linear-gradient(135deg,var(--set) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
-select:hover{border-color:var(--set)}
-select:disabled{opacity:.55;cursor:not-allowed}
-select option{background:var(--panel);color:var(--ink)}
-.dd{position:relative}
-.dd select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-.ddb{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 16px Barlow,system-ui,sans-serif;text-align:left}
-.ddb::after{content:"";width:8px;height:8px;border:solid var(--set);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
-.dd.open .ddb{border-color:var(--set)}
-.dd.open .ddb::after{transform:translateY(2px) rotate(-135deg)}
-.ddb:hover{border-color:var(--set)}
-.ddb:disabled{opacity:.55;cursor:not-allowed}
-.ddl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.35);max-height:260px;overflow:auto}
-.ddl[hidden]{display:none}
-.ddl li{padding:9px 10px;border-radius:6px;cursor:pointer;font-size:16px}
-.ddl li:hover,.ddl li.act{background:var(--sel)}
-.ddl li[aria-selected=true]{color:var(--set);font-weight:600}
-button:disabled,input:disabled{opacity:.4;cursor:not-allowed}
-.agesrc{font-size:15px;color:var(--muted)}
-.agesrc summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
-.agesrc p{margin:6px 0 0}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:10px}
-.seg button{border:0;background:transparent;padding:0 6px}
-.seg button[aria-checked=true]{background:var(--set);color:var(--set-ink)}
-.seg.sub{background:transparent;padding:0;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg.sub button{min-height:38px;font-size:15px;border:1px solid var(--line)}
-.seg.sub button[aria-checked=true]{background:var(--sel);color:var(--set);border-color:var(--set)}
-.seg[hidden],.fctl[hidden],#nzNote[hidden]{display:none}
-#nzNote b{color:var(--ink);font-weight:500}
-.fctl{display:flex;flex-direction:column;gap:6px}
-.pgr{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:8px}
-.pgr+.pgr{margin-top:6px}
-.pgr>span{font-size:15px;color:var(--muted)}
-.pgr .chips{gap:6px}
-.pgr .chips button{flex:1 1 auto;padding:0 8px}
-#presets button[aria-pressed=true]{background:var(--set);color:var(--set-ink);border-color:var(--set);border-style:solid}
-#presGrp[hidden]{display:none}
-.keys{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted);display:grid;gap:6px}
-kbd{display:inline-block;min-width:24px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--bg);color:var(--ink);font:600 14px Barlow,sans-serif;text-align:center}
-.steps{margin:4px 0 0;padding-left:20px;font-size:15px;color:var(--muted);display:grid;gap:4px}
-.frm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.frm label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--muted)}
-.plist{display:grid;gap:6px}
-.prow{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;align-items:center;gap:8px;background:var(--bg);border-radius:8px;padding:4px 6px 4px 10px}
-.prow b{color:var(--meas)}
-.prow input{color:var(--meas)}
-.prow label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted);white-space:nowrap}.prow label input[data-i]{flex:none;width:76px}
-.prow input{height:38px;min-width:0;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:600 16px Barlow,sans-serif;text-align:center}
-.prow .amp{color:var(--meas);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.prow .del{min-height:34px;width:34px;padding:0;border:0;background:transparent;color:var(--muted)}
-.prow .del:hover{color:#ef4b4b}
-.padd{align-self:flex-start;min-height:38px;font-size:15px}
-.linkish{align-self:flex-start;background:transparent;border:0;padding:0;min-height:32px;color:var(--muted);text-decoration:underline;font-weight:500}
-#mFb.ok{color:#6ee38a}#mFb.ko{color:#ffb084}
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.hbtns{display:flex;align-items:center;gap:10px;flex:none}
-.hright{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
-.lvlsel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
-.lvlsel>span{font-size:15px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.lvlsel .seg button{min-height:34px;font-size:17px;font-weight:700}
-.proj .lvlsel .seg button{min-height:40px;font-size:20px}
-.lvl-cap .bponly{display:none}
-.seg.four>button:nth-child(5){grid-column:1/-1}
-.hbtns #projBtn{margin-left:0;min-height:44px}
-.etat:empty{display:none}
-.kbwrap{position:relative;flex:none}
-.info.th{background:var(--panel);color:var(--ink);border-color:var(--line);font:20px/1 system-ui,sans-serif;font-style:normal}
-.info.th:hover,.info.th:focus-visible{border-color:var(--line);box-shadow:0 0 0 6px rgba(150,160,165,.25),0 0 18px rgba(200,205,210,.5)}
-.etat{position:relative}.etat .hbtns{margin-left:auto}.etat .kbwrap{position:static}.etat .kbpop{left:0;right:0;width:auto;top:56px}.etat .hbtns+#projBtn{margin-left:0}
-.etat .kbpop{font-family:Barlow,system-ui,sans-serif;font-size:16px;font-weight:400}
-.info{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font:700 20px/1 Georgia,serif;font-style:italic;background:#2f6fd6;color:#fff;border:1px solid #2f6fd6;transition:box-shadow .2s,background .2s}
-.info:hover,.info:focus-visible{border-color:#2f6fd6;box-shadow:0 0 0 6px rgba(47,111,214,.3),0 0 18px rgba(77,144,255,.7)}
-.info.on,.info[aria-expanded=true]{background:#3f82f0;box-shadow:0 0 0 6px rgba(47,111,214,.3)}
-.kbpop{position:absolute;right:0;top:52px;z-index:60;width:min(360px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:grid;gap:8px}
-.kbpop[hidden]{display:none}
-.pst{font-family:"Barlow Semi Condensed",sans-serif;font-size:24px;font-weight:600}
-.pact{margin-left:auto;font-size:18px;background:rgba(0,0,0,.18);border-radius:6px;padding:4px 10px;white-space:nowrap}
-#play .led{border:2px solid rgba(255,255,255,.85)}
-.etat{justify-content:flex-end;gap:8px}
-.pts .plist{grid-template-columns:minmax(0,1fr);width:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;padding-right:4px;scroll-snap-type:y proximity}
-.pts .plist .prow{scroll-snap-align:start}
-.ptsh{width:100%}
-.ptsh[hidden],.plist[hidden]{display:none}
-input[type=number]{-moz-appearance:textfield;appearance:textfield}
-input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.seg.sub.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.eye{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.eyeb[aria-pressed=true] .slash{display:none}
+						<div class="pane" role="tabpanel" id="p-gen" aria-labelledby="t-gen">
+							<div class="grp">
+								<div class="lab">Type de signal</div>
+								<div class="seg" id="kind" role="radiogroup" aria-label="Type de signal">
+									<button type="button" role="radio" data-k="pur">Son pur</button>
+									<button type="button" role="radio" data-k="complexe">Son complexe</button>
+									<button type="button" role="radio" data-k="bruit">Bruit</button>
+								</div>
+								<div
+									class="seg sub"
+									id="variant"
+									role="radiogroup"
+									aria-label="Variante"
+									hidden
+								></div>
+							</div>
+							<div class="grp noex">
+								<div class="lab">
+									<label for="fs">Fréquence</label><span class="val" id="fTxt">440 Hz</span>
+								</div>
+								<div class="fctl" id="fctl">
+									<input type="range" id="fs" min="0" max="1000" step="1" />
+									<div class="frow">
+										<input
+											type="number"
+											id="fn"
+											min="10"
+											max="22000"
+											step="1"
+											aria-label="Fréquence en hertz"
+										/><span>Hz</span>
+									</div>
+								</div>
+								<div id="nzNote" hidden>
+									<p class="warn" style="margin: 0"><b id="nzDesc"></b></p>
+									<p class="warn" style="margin: 6px 0 0">
+										Un bruit mélange de nombreuses fréquences en même temps : il n'a ni fréquence
+										unique, ni période, ni hauteur. Choisis « Son pur » ou « Son complexe » pour
+										régler la fréquence.
+									</p>
+								</div>
+								<p class="warn" id="nyq" style="margin: 0" hidden>
+									Au-delà d'environ 22 kHz, l'ordinateur ne peut pas émettre de son : l'onde est
+									affichée, mais rien ne sort des haut-parleurs.
+								</p>
+							</div>
+							<div class="grp ex">
+								<div class="lab">Fréquence <span class="tag">cachée</span></div>
+								<p class="warn" style="margin: 0">
+									La fréquence est cachée : mesure la période sur l'écran, puis calcule f = 1 / T.
+								</p>
+								<div class="frow secrow">
+									<input
+										type="password"
+										id="fSec"
+										inputmode="decimal"
+										autocomplete="off"
+										placeholder="Fréquence secrète (enseignant)"
+										aria-label="Fréquence secrète en hertz, invisible pour la classe"
+									/><span>Hz</span><button type="button" id="fSecOk">OK</button>
+								</div>
+							</div>
+							<div class="grp">
+								<div class="lab">
+									<label for="as">Niveau sonore <span class="lab2">(intensité)</span></label
+									><span class="val" id="aTxt">–</span>
+								</div>
+								<input type="range" id="as" min="-60" max="0" step="1" value="-6" />
+							</div>
+							<div class="grp noex" id="presGrp">
+								<div class="lab">Fréquences de référence</div>
+								<div id="presets"></div>
+							</div>
+						</div>
 
-.eyeb[aria-pressed=true],.qm:hover,.eyeb:not(:disabled):hover{color:var(--set)!important;border-color:var(--set)!important}
-.ic:disabled{opacity:.35;cursor:default;border-color:var(--line)!important;color:var(--ink)!important}
-.actctl .sep{width:1px;height:24px;background:var(--line);margin:0 2px;align-self:center}
-#actFreq[hidden],#actAge[hidden],.regp[hidden]{display:none}
-.regp{display:flex;flex-direction:column;gap:16px}
-.seg.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
-.prow{grid-template-columns:52px auto minmax(0,1fr) 34px}
-.prow .amp{justify-self:end;display:grid;grid-template-columns:auto 3.6em auto;gap:6px;align-items:baseline}
-.prow .amp .ul{color:var(--muted)}.prow .amp .uv{text-align:right;font-weight:600}.prow .amp .uu{color:var(--muted)}
-.prow .pname{width:52px}
-.pname{height:38px;width:100%;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--meas);font:700 16px Barlow,sans-serif;text-align:center}
-.pname:disabled{opacity:.4}
-.ptpop{position:fixed;z-index:80;width:240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 14px 32px rgba(0,0,0,.45);display:grid;gap:8px}
-.ptpop[hidden]{display:none}
-.pph{font-weight:600}
-.ptpop label{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;font-size:15px;color:var(--muted)}
-.ptpop input{height:38px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--meas);font:600 16px Barlow,sans-serif;width:100%}
-.ppu{font-size:15px;color:var(--muted)}.ppu b{color:var(--meas);margin:0 6px}.ppu span{font-size:15px;display:block}
-.ppb{display:flex;gap:8px;justify-content:flex-end}.ppb button{min-height:38px}
-#ppOk{background:var(--set);color:var(--set-ink);border-color:var(--set)}
-.seg.four{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
-#actSob[hidden],#actExp[hidden]{display:none}
-.qh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.qh button{background:var(--set);color:var(--set-ink);border-color:var(--set)}
-.score{font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;font-weight:600;color:var(--meas);white-space:nowrap}
-.qbig{font-family:"Barlow Semi Condensed",sans-serif;font-size:40px;font-weight:700;color:var(--set);line-height:1}
-.fb{margin:0;font-size:16px;min-height:1.4em}
-.sobf{display:inline-block;margin-top:6px;color:var(--set);font-family:"Barlow Semi Condensed",sans-serif;font-size:22px}
-.fb.ok{color:#6ee38a}.fb.ko{color:#ffb084}
-:root.light .fb.ok{color:#1f7a3a}:root.light .fb.ko{color:#b2401a}
-.qa-ok,.qa-ko{opacity:1!important}
-.qa-ok{background:#2f8f4e!important;border-color:#2f8f4e!important;color:#fff!important}
-.qa-ko{background:#c8423c!important;border-color:#c8423c!important;color:#fff!important}
-.dbq{position:absolute;top:16px;bottom:16px;width:2px;margin-left:-1px;background:var(--meas);pointer-events:none}
-/* same marker as the spectrum band, in blue like every marker */
-.dbq::before,.dbq::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent}
-.dbq::before{top:0;border-top:7px solid var(--meas)}.dbq::after{bottom:0;border-bottom:7px solid var(--meas)}
-.dbq[hidden]{display:none}
-.dbq b{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);color:var(--meas);font-size:15px;font-weight:700;white-space:nowrap;line-height:1}
-.dbq.flip b{transform:translateX(calc(-100% + 6px))}
-.dbwrap{padding-top:22px}
-/* compact teacher panel */
-.panel{padding:14px;gap:10px}
-.panel .pane,.panel .regp{gap:10px}
-.panel .grp{gap:5px}
-.panel button{min-height:36px}
-.panel input[type=number],.panel input[type=password],.panel .ddb{height:36px}
-.panel input[type=range]{height:28px}
-.panel .auto{min-height:32px}
-.panel .seg.sub button,.panel .padd,.panel .pts .ghost{min-height:34px}
-.panel .prow input{height:34px}
-.panel .prow .del{min-height:30px}
-.panel #play{min-height:46px}
-.panel #swHit{min-height:42px}
-.panel .info{width:38px;height:38px;min-height:38px;font-size:18px}
-.panel .pgr+.pgr{margin-top:4px}
-.panel .qbig{font-size:34px}
-.etat{font-size:24px}
-.helpbtn{margin-top:4px;background:var(--bg);border-color:var(--line);color:var(--ink)}
-.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
-.modal[hidden]{display:none}
-.mbox{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(780px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
-.mhead h2{margin:0;font-size:26px}
-.mhead button{min-height:38px;width:38px;padding:0}
-.mbody{overflow:auto;padding:6px 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px}
-.mbody h3{font-size:18px;margin:14px 0 6px;color:var(--set)}
-.mbody ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;line-height:1.45}
-.mbody .ccode,.mbody .keys2{list-style:none;padding:0}
-.mbody .keys2 kbd{min-width:28px}
-.mnote{margin:8px 0 0;font-size:15px;color:var(--muted)}
-.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px}
-@media(max-width:700px){.mbody{grid-template-columns:minmax(0,1fr)}}
-/* listening mode for "Son ou bruit ?" */
-.fig .blind{position:absolute;inset:0;z-index:3;display:none;place-items:center;text-align:center;background:var(--screen);color:#d7ebe1;font:600 22px Barlow,sans-serif}
-.fig .blind span{display:block;font-size:56px;margin-bottom:6px}
-.fig.listen .blind{display:grid}
-.bsp{display:flex;flex-direction:column;gap:10px}
-.seg.audans{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)}
-.fig .audg{position:absolute;inset:0;z-index:2;display:none;background:#f6f7f4}
-.fig.aud .audg{display:block}
-.fig .audg svg{width:100%;height:100%;display:block}
-.qh .score{margin-left:auto}
-.qt{font-weight:600}
-.actctl{display:flex;gap:6px;margin-left:auto;flex:none}
-.qh .score+.actctl{margin-left:10px}
-.ic{width:36px;min-height:36px;height:36px;padding:0;display:grid;place-items:center;font-size:17px;line-height:1;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-.ic[data-c=stop]:hover{border-color:#c8423c!important;color:#ef6b6b!important}
-.ic[data-c=reset]:hover{border-color:var(--set)!important;color:var(--set)!important}
-.tag{font-size:15px;background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px}
-@media(max-width:1180px){.pst{font-size:20px;white-space:nowrap}#play{gap:8px;padding:0 10px}.pact{font-size:16px;padding:4px 8px}.proj .bench{grid-template-columns:minmax(0,1fr) min(330px,34vw);gap:0}.bench{grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:12px}.etat{font-size:22px}#projBtn{font-size:15px;padding:0 10px}}
-@media(max-width:860px){.bench{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"scope" "panel" "fr"}.bench>.panel,.bench>.scope{height:auto}.bench>.scope .fig{flex:none;aspect-ratio:10/8}}
-@media(max-width:560px){.readouts{gap:2px 16px}.readouts .card .big{font-size:20px}.marks{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:420px){.card .big{font-size:22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<div class="toast" id="loud" role="alert" hidden>⚠ Plus de 85 dB(A) : attention aux oreilles. Vérifie le volume de la salle.</div>
-<div class="band"><div class="wrap">
-  <header class="head">
-    <div>
-      <h1><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#0e231f" stroke="rgba(190,235,215,.32)" stroke-width="1.5"/><path d="M8 24H40M24 9V39" stroke="rgba(190,235,215,.22)" stroke-width="1.2"/><path d="M7 24C10.5 11 13.5 11 15.5 24S20.5 37 24 24 28.5 11 32 24 37 37 41 24" fill="none" stroke="#c9f5a2" stroke-width="3.2" stroke-linecap="round"/></svg>Sonoscope <span class="tagl">«&nbsp;Enfin un générateur de son qui fera du bruit&nbsp;»</span></h1>
-      <p class="sub">PSE · Sciences · <span id="lvlTxt">Bac Pro</span> · Lycée professionnel</p>
-      <p class="credit">Conçu par <b class="auth">Vivien CAPO</b> · <a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a> · <span class="cr">Code</span> sous <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">licence MIT</a> · <span class="cr">Contenus pédagogiques</span> <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
-    </div>
-    <div class="hright">
-    <div class="hbtns" id="hbtns">
-    <button type="button" id="thBtn" class="info th" aria-pressed="false" title="Passer en thème clair" aria-label="Passer en thème clair">☀</button>
-    <div class="kbwrap" id="kbwrap">
-      <button type="button" id="kbBtn" class="info" aria-haspopup="dialog" title="Mode d'emploi et raccourcis" aria-label="Mode d'emploi et raccourcis clavier">i</button>
-      <div class="kbpop" id="kbPop" hidden>
-        <div class="lab">Raccourcis clavier</div>
-        <ul class="keys">
-            <li><kbd>Espace</kbd> démarrer ou arrêter le son</li>
-            <li><kbd>←</kbd> <kbd>→</kbd> fréquence d'un demi-ton (avec <kbd>Maj</kbd> : une octave)</li>
-            <li><kbd>↑</kbd> <kbd>↓</kbd> intensité de 1 dB (avec <kbd>Maj</kbd> : 6 dB)</li>
-            <li><kbd>P</kbd> projection · <kbd>Échap</kbd> quitter</li>
-          </ul>
-        <button type="button" id="helpBtn" class="helpbtn">📖 Mode d'emploi complet</button>
-      </div>
-    </div>
-    <button type="button" id="projBtn" class="ghost" aria-pressed="false">⛶ Projection</button>
-    </div>
-    </div>
-  </header>
+						<div class="pane" role="tabpanel" id="p-osc" aria-labelledby="t-osc" hidden>
+							<div class="grp">
+								<div class="lab">Réglage</div>
+								<div class="seg three" id="regSeg" role="radiogroup" aria-label="Réglage">
+									<button type="button" role="radio" data-r="osc" aria-checked="true">
+										Oscilloscope
+									</button>
+									<button type="button" role="radio" data-r="niv" aria-checked="false">
+										Niveau
+									</button>
+									<button type="button" role="radio" data-r="fri" aria-checked="false">
+										Frises
+									</button>
+								</div>
+							</div>
+							<div class="regp" id="reg-osc">
+								<div class="grp">
+									<div class="lab">
+										<label for="tb">Base de temps (horizontal)</label>
+										<label class="auto"><input type="checkbox" id="tbAuto" checked /> Auto</label>
+									</div>
+									<select id="tb"></select>
+								</div>
+								<div class="grp">
+									<div class="lab">
+										<label for="vs">Sensibilité verticale</label>
+										<label class="auto"><input type="checkbox" id="vsAuto" checked /> Auto</label>
+									</div>
+									<select id="vs"></select>
+								</div>
+								<div class="grp">
+									<div class="lab">Comparer deux sons</div>
+									<div class="seg sub two">
+										<button type="button" id="mem">Mémoriser la trace</button>
+										<button type="button" id="clr">Tout effacer</button>
+									</div>
+									<p class="warn" style="margin: 0">
+										La trace mémorisée reste affichée en pointillés violets.
+									</p>
+								</div>
+							</div>
+							<div class="regp" id="reg-niv" hidden>
+								<div class="grp">
+									<p class="warn" id="calSt" style="margin: 0"></p>
+									<p class="warn" style="margin: 0">
+										Lance le son, mesure au sonomètre là où sont les élèves, puis saisis la valeur
+										lue.
+									</p>
+									<div class="frow">
+										<input
+											type="number"
+											id="calIn"
+											min="20"
+											max="130"
+											step="0.5"
+											placeholder="Valeur lue"
+											aria-label="Valeur lue au sonomètre en dB(A)"
+										/><span>dB(A)</span>
+										<button type="button" id="calBtn">Calibrer</button>
+									</div>
+									<button type="button" id="calReset" class="linkish">
+										Annuler la calibration
+									</button>
+								</div>
+							</div>
+							<div class="regp" id="reg-fri" hidden>
+								<div class="grp">
+									<div class="ftog">
+										<label class="auto"
+											><input type="checkbox" id="cSrc" checked /> Sources de sons</label
+										>
+										<label class="auto"><input type="checkbox" id="cAni" checked /> Animaux</label>
+									</div>
+								</div>
+							</div>
+						</div>
 
-  <div class="bench" id="bench">
-    <section class="dbtop" id="dbTop" aria-label="Échelle au-dessus de l'oscilloscope" hidden></section>
-    <div class="scope" id="scope">
-      <div class="readouts" id="ro">
-        <div class="card"><span>Période T</span><div class="big" id="rT">–</div></div>
-        <div class="card"><span>Fréquence f</span><div class="big" id="rF">–</div></div>
-        <div class="card"><span>Domaine (spectre)</span><div class="big" id="rD">–</div></div>
-        <div class="card"><span>Hauteur (grave / aigu)</span><div class="big" id="rH">–</div></div>
-        <div class="card lvl"><span id="rLlab">Niveau sonore (intensité)</span><div class="big" id="rL">–</div><div class="mg" id="mgL" aria-hidden="true"><i></i></div></div>
-      </div>
-      <div class="fig" id="fig"><canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
-        <div class="audg" id="audg" aria-label="Audiogramme"></div>
-        <div class="blind" aria-live="polite"><div><span>🎧</span>Écoute bien…<br>l'écran est masqué</div></div>
-      </div>
-      <div class="spec" id="spec" aria-label="Spectre auditif : position de la fréquence jouée"><div class="dbh spech"><span>Spectre auditif</span></div><div class="specw"><div class="specz" id="specZ"></div><div class="spect" id="specT"></div><i class="specm" id="specM"><b id="specV"></b></i></div></div>
-      <div class="scale">
-        <span>Horizontal : <b id="tbTxt">–</b></span>
-        <span>Vertical : <b id="vsTxt">–</b></span>
-        <span class="curhint" id="curTxt"><span>Clic gauche : placer, déplacer</span><span>Clic droit : modifier, supprimer</span></span>
-      </div>
-    </div>
+						<div class="pane" role="tabpanel" id="p-act" aria-labelledby="t-act" hidden>
+							<div class="grp">
+								<div class="lab">Activité</div>
+								<div class="seg four" id="actSeg" role="radiogroup" aria-label="Activité">
+									<button type="button" role="radio" data-a="freq" aria-checked="true">
+										Calcul de fréquence
+									</button>
+									<button type="button" role="radio" data-a="age" aria-checked="false">
+										Âge de l'oreille
+									</button>
+									<button type="button" role="radio" data-a="sob" aria-checked="false">
+										Son ou bruit ?
+									</button>
+									<button type="button" role="radio" data-a="exp" aria-checked="false">
+										Bruit et santé
+									</button>
+									<button
+										type="button"
+										role="radio"
+										data-a="aud"
+										aria-checked="false"
+										class="bponly"
+									>
+										Audiogramme
+									</button>
+								</div>
+							</div>
+							<div class="grp" id="actFreq">
+								<div class="qh">
+									<div class="frow secrow sechd">
+										<input
+											type="password"
+											id="fSec2"
+											inputmode="decimal"
+											autocomplete="off"
+											placeholder="Fréquence secrète"
+											aria-label="Fréquence secrète en hertz, invisible pour la classe"
+										/><span>Hz</span>
+									</div>
+									<span class="actctl" data-a="freq"
+										><button
+											type="button"
+											class="ic qm"
+											id="mys"
+											title="Son mystère : tire un son au hasard et cache les valeurs"
+											aria-label="Son mystère"
+										>
+											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+												<path
+													d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+												/>
+											</svg></button
+										><button
+											type="button"
+											class="ic eyeb"
+											id="exBtn"
+											aria-pressed="false"
+											title="Cacher les valeurs"
+											aria-label="Cacher les valeurs"
+										>
+											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+												<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+												<circle cx="12" cy="12" r="3" />
+												<path class="slash" d="M4 20 20 4" />
+											</svg></button
+										><i class="sep" aria-hidden="true"></i
+										><button
+											type="button"
+											class="ic"
+											data-c="reset"
+											title="Réinitialiser l'activité"
+											aria-label="Réinitialiser"
+										>
+											↻
+										</button></span
+									>
+								</div>
+								<div class="pts" id="pts">
+									<div class="ptsh" id="ptsHead">
+										<span>Points de mesure</span
+										><button type="button" id="ptsClr" class="ghost">Effacer les points</button>
+									</div>
+									<div class="plist" id="plist"></div>
+									<button type="button" id="pAdd" class="padd ghost" aria-label="Ajouter un point">
+										＋ Ajouter un point
+									</button>
+									<p class="ptmax" id="ptMax" hidden>
+										4 points maximum : déplace ou supprime un point.
+									</p>
+								</div>
 
-    <section class="frises" id="frises" aria-label="Frises">
-    <button type="button" id="fdetBtn" class="ghost" aria-pressed="false">Afficher les sources et les animaux</button>
-    <div class="dbscale" hidden>
-      <div class="dbh"><span>Niveau sonore et durée d'exposition <em class="estn" id="estNote">≈ niveau estimé, non calibré au sonomètre</em></span><b id="expTxt">–</b></div>
-      <div class="dbwrap">
-      <div class="dbbar" id="dbbar"></div>
-      <div class="dbticks" id="dbticks"></div>
-      <div class="dbc" id="dbc"><b id="dbcTxt"></b></div>
-      <div class="dbq" id="dbq" hidden><b id="dbqTxt"></b></div>
-      </div>
-      <p class="dbnote">80 dB(A) sur 8 h : seuil de nocivité, protections auditives mises à disposition · 85 dB(A) : port des protections contrôlé, zone signalée · 87 dB(A) : valeur limite à ne jamais dépasser, protections comprises (Code du travail). Chaque fois qu'on ajoute 3 dB, la durée d'exposition sans danger est divisée par 2.</p>
-      </div>
-    <div class="frise" id="frise" aria-label="Frise des fréquences : sources et animaux"></div>
-  </section>
-    <div class="panel">
-      <div class="etat"></div>
-      <div class="lvlsel" role="radiogroup" aria-label="Niveau de la classe">
-        <span>Niveau</span>
-        <div class="seg"><button type="button" role="radio" aria-checked="false" data-lvl="cap">CAP</button><button type="button" role="radio" aria-checked="true" data-lvl="bacpro">Bac Pro</button></div>
-      </div>
-      <button id="play" type="button"><i class="led" id="led"></i><span class="pst" id="ledTxt">Son arrêté</span><span class="pact" id="playAct">▶ Démarrer</span></button>
+								<div class="frow">
+									<input
+										type="number"
+										id="mF"
+										min="0"
+										step="any"
+										placeholder="Ta réponse"
+										aria-label="Ta fréquence calculée en hertz"
+									/><span>Hz</span>
+									<button type="button" id="mChk">Vérifier</button>
+								</div>
+								<p class="warn" id="mFb" style="margin: 0" aria-live="polite"></p>
+								<button type="button" id="mSol" class="linkish">Afficher la correction</button>
+								<p class="warn" id="mSolTxt" style="margin: 0" hidden></p>
+							</div>
+							<div class="grp" id="actSob" hidden>
+								<div class="qh">
+									<span class="qt">Son ou bruit ?</span
+									><span class="score" id="sobScore">0 / 0</span
+									><span class="actctl" data-a="sob"
+										><button
+											type="button"
+											class="ic qm"
+											id="sobNew"
+											title="Nouveau signal mystère"
+											aria-label="Nouveau signal mystère"
+										>
+											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+												<path
+													d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+												/>
+											</svg></button
+										><button
+											type="button"
+											class="ic eyeb"
+											id="sobEye"
+											title="Révéler la réponse"
+											aria-label="Révéler la réponse"
+											disabled
+										>
+											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+												<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+												<circle cx="12" cy="12" r="3" />
+											</svg></button
+										><i class="sep" aria-hidden="true"></i
+										><button
+											type="button"
+											class="ic"
+											data-c="stop"
+											title="Arrêter (le score est conservé)"
+											aria-label="Arrêter"
+										>
+											■</button
+										><button
+											type="button"
+											class="ic"
+											data-c="reset"
+											title="Réinitialiser l'activité"
+											aria-label="Réinitialiser"
+										>
+											↻
+										</button></span
+									>
+								</div>
+								<p class="warn" id="sobQ" style="margin: 0">
+									Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.
+								</p>
+								<div class="seg sub three" id="sobAns">
+									<button type="button" data-k="pur" disabled>Son pur</button>
+									<button type="button" data-k="complexe" disabled>Son complexe</button>
+									<button type="button" data-k="bruit" disabled>Bruit</button>
+								</div>
+								<p class="fb" id="sobFb" aria-live="polite"></p>
+							</div>
+							<div class="grp" id="actExp" hidden>
+								<div class="bsp" id="bsDur">
+									<div class="qh">
+										<span class="qt">Durée d'exposition</span
+										><span class="score" id="expScore">0 / 0</span
+										><span class="actctl" data-a="dur"
+											><button
+												type="button"
+												class="ic qm"
+												id="expNew"
+												title="Nouveau niveau sonore"
+												aria-label="Nouveau niveau sonore"
+											>
+												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+													<path
+														d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+													/>
+												</svg></button
+											><button
+												type="button"
+												class="ic eyeb"
+												id="expEye"
+												title="Révéler la réponse"
+												aria-label="Révéler la réponse"
+												disabled
+											>
+												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+													<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+													<circle cx="12" cy="12" r="3" />
+												</svg></button
+											><i class="sep" aria-hidden="true"></i
+											><button
+												type="button"
+												class="ic"
+												data-c="reset"
+												title="Réinitialiser l'activité"
+												aria-label="Réinitialiser"
+											>
+												↻
+											</button></span
+										>
+									</div>
+									<div class="qbig" id="expL">—</div>
+									<p class="warn" style="margin: 0">
+										Combien de temps peut-on y rester sans dépasser la dose de 8 h à 80 dB(A) ?
+									</p>
+									<div class="seg sub three" id="expAns"></div>
+									<p class="fb" id="expFb" aria-live="polite"></p>
+									<p class="warn" style="margin: 0">
+										Règle : chaque fois qu'on ajoute 3 dB, la durée est divisée par 2. Le niveau
+										n'est pas joué.
+									</p>
+								</div>
+								<div class="bsp" id="bsAud" hidden>
+									<div class="qh">
+										<span class="qt">Audiogramme</span><span class="score" id="audScore">0 / 0</span
+										><span class="actctl" data-a="aud"
+											><button
+												type="button"
+												class="ic qm"
+												id="audNew"
+												title="Nouvel audiogramme"
+												aria-label="Nouvel audiogramme"
+											>
+												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+													<path
+														d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+													/>
+												</svg></button
+											><button
+												type="button"
+												class="ic eyeb"
+												id="audEye"
+												title="Révéler la réponse"
+												aria-label="Révéler la réponse"
+												disabled
+											>
+												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+													<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+													<circle cx="12" cy="12" r="3" />
+												</svg></button
+											><i class="sep" aria-hidden="true"></i
+											><button
+												type="button"
+												class="ic"
+												data-c="reset"
+												title="Réinitialiser l'activité"
+												aria-label="Réinitialiser"
+											>
+												↻
+											</button></span
+										>
+									</div>
+									<p class="warn" style="margin: 0">
+										L'audiogramme s'affiche à la place de l'écran. Quel profil reconnais-tu ?
+									</p>
+									<div class="seg sub audans" id="audAns">
+										<button type="button" data-p="normal" disabled>Audition normale</button>
+										<button type="button" data-p="trans" disabled>Surdité de transmission</button>
+										<button type="button" data-p="percep" disabled>Surdité de perception</button>
+									</div>
+									<p class="fb" id="audFb" aria-live="polite"></p>
+								</div>
+							</div>
+							<div class="grp" id="actAge" hidden>
+								<div class="qh">
+									<span class="qt">Âge de l'oreille</span
+									><span class="actctl" data-a="age"
+										><button
+											type="button"
+											class="ic"
+											data-c="stop"
+											title="Arrêter (le score est conservé)"
+											aria-label="Arrêter"
+										>
+											■</button
+										><button
+											type="button"
+											class="ic"
+											data-c="reset"
+											title="Réinitialiser l'activité"
+											aria-label="Réinitialiser"
+										>
+											↻
+										</button></span
+									>
+								</div>
+								<div class="seg sub two">
+									<button type="button" id="swUp" role="radio" aria-checked="false">
+										↗ Croissant
+									</button>
+									<button type="button" id="swDown" role="radio" aria-checked="false">
+										↘ Décroissant
+									</button>
+								</div>
+								<p class="warn" style="margin: 0">
+									Fréquence croissante : clique quand le son disparaît. Décroissante : clique dès
+									qu'il apparaît.
+								</p>
+								<button type="button" id="swHit" disabled>J'ai cliqué au bon moment</button>
+								<div class="res" id="swRes">Fais les deux : la moyenne est plus fiable.</div>
+								<details class="agesrc">
+									<summary>D'où viennent les âges ?</summary>
+									<p>
+										Avec l'âge, la fréquence la plus aiguë qu'on entend baisse : c'est démontré.
+										Dans une étude sur 162 adultes à l'audition normale (Wang et al., 2021), les
+										21-30 ans entendaient tous jusqu'à 16 kHz ; la limite typique était d'environ 14
+										kHz chez les 31-40 ans, 12,5 kHz chez les 41-50 ans et 11,5 kHz chez les 51-60
+										ans.
+									</p>
+									<p>
+										Ce sont des moyennes de groupe : les écarts entre personnes sont grands, et
+										beaucoup de haut-parleurs ne restituent pas les sons au-delà de 15 à 16 kHz. Ce
+										test ne remplace pas un audiogramme.
+									</p>
+								</details>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="t-gen" aria-selected="true" aria-controls="p-gen">Générateur</button>
-        <button type="button" role="tab" id="t-osc" aria-selected="false" aria-controls="p-osc">Réglages</button>
-        <button type="button" role="tab" id="t-act" aria-selected="false" aria-controls="p-act">Activités</button>
-      </div>
-
-      <div class="pane" role="tabpanel" id="p-gen" aria-labelledby="t-gen">
-        <div class="grp">
-          <div class="lab">Type de signal</div>
-          <div class="seg" id="kind" role="radiogroup" aria-label="Type de signal">
-            <button type="button" role="radio" data-k="pur">Son pur</button>
-            <button type="button" role="radio" data-k="complexe">Son complexe</button>
-            <button type="button" role="radio" data-k="bruit">Bruit</button>
-          </div>
-          <div class="seg sub" id="variant" role="radiogroup" aria-label="Variante" hidden></div>
-        </div>
-        <div class="grp noex">
-          <div class="lab"><label for="fs">Fréquence</label><span class="val" id="fTxt">440 Hz</span></div>
-          <div class="fctl" id="fctl">
-            <input type="range" id="fs" min="0" max="1000" step="1">
-            <div class="frow"><input type="number" id="fn" min="10" max="22000" step="1" aria-label="Fréquence en hertz"><span>Hz</span></div>
-          </div>
-          <div id="nzNote" hidden><p class="warn" style="margin:0"><b id="nzDesc"></b></p><p class="warn" style="margin:6px 0 0">Un bruit mélange de nombreuses fréquences en même temps : il n'a ni fréquence unique, ni période, ni hauteur. Choisis « Son pur » ou « Son complexe » pour régler la fréquence.</p></div>
-          <p class="warn" id="nyq" style="margin:0" hidden>Au-delà d'environ 22 kHz, l'ordinateur ne peut pas émettre de son : l'onde est affichée, mais rien ne sort des haut-parleurs.</p>
-        </div>
-        <div class="grp ex"><div class="lab">Fréquence <span class="tag">cachée</span></div>
-          <p class="warn" style="margin:0">La fréquence est cachée : mesure la période sur l'écran, puis calcule f = 1 / T.</p>
-          <div class="frow secrow"><input type="password" id="fSec" inputmode="decimal" autocomplete="off" placeholder="Fréquence secrète (enseignant)" aria-label="Fréquence secrète en hertz, invisible pour la classe"><span>Hz</span><button type="button" id="fSecOk">OK</button></div></div>
-        <div class="grp">
-          <div class="lab"><label for="as">Niveau sonore <span class="lab2">(intensité)</span></label><span class="val" id="aTxt">–</span></div>
-          <input type="range" id="as" min="-60" max="0" step="1" value="-6">
-        </div>
-        <div class="grp noex" id="presGrp">
-          <div class="lab">Fréquences de référence</div>
-          <div id="presets"></div>
-        </div>
-      </div>
-
-      <div class="pane" role="tabpanel" id="p-osc" aria-labelledby="t-osc" hidden>
-        <div class="grp">
-          <div class="lab">Réglage</div>
-          <div class="seg three" id="regSeg" role="radiogroup" aria-label="Réglage">
-            <button type="button" role="radio" data-r="osc" aria-checked="true">Oscilloscope</button>
-            <button type="button" role="radio" data-r="niv" aria-checked="false">Niveau</button>
-            <button type="button" role="radio" data-r="fri" aria-checked="false">Frises</button>
-          </div>
-        </div>
-        <div class="regp" id="reg-osc">
-          <div class="grp">
-            <div class="lab"><label for="tb">Base de temps (horizontal)</label>
-              <label class="auto"><input type="checkbox" id="tbAuto" checked> Auto</label></div>
-            <select id="tb"></select>
-          </div>
-          <div class="grp">
-            <div class="lab"><label for="vs">Sensibilité verticale</label>
-              <label class="auto"><input type="checkbox" id="vsAuto" checked> Auto</label></div>
-            <select id="vs"></select>
-          </div>
-          <div class="grp">
-            <div class="lab">Comparer deux sons</div>
-            <div class="seg sub two">
-              <button type="button" id="mem">Mémoriser la trace</button>
-              <button type="button" id="clr">Tout effacer</button>
-            </div>
-            <p class="warn" style="margin:0">La trace mémorisée reste affichée en pointillés violets.</p>
-          </div>
-        </div>
-        <div class="regp" id="reg-niv" hidden>
-          <div class="grp">
-            <p class="warn" id="calSt" style="margin:0"></p>
-            <p class="warn" style="margin:0">Lance le son, mesure au sonomètre là où sont les élèves, puis saisis la valeur lue.</p>
-            <div class="frow">
-              <input type="number" id="calIn" min="20" max="130" step="0.5" placeholder="Valeur lue" aria-label="Valeur lue au sonomètre en dB(A)"><span>dB(A)</span>
-              <button type="button" id="calBtn">Calibrer</button>
-            </div>
-            <button type="button" id="calReset" class="linkish">Annuler la calibration</button>
-          </div>
-        </div>
-        <div class="regp" id="reg-fri" hidden>
-          <div class="grp">
-            <div class="ftog">
-              <label class="auto"><input type="checkbox" id="cSrc" checked> Sources de sons</label>
-              <label class="auto"><input type="checkbox" id="cAni" checked> Animaux</label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pane" role="tabpanel" id="p-act" aria-labelledby="t-act" hidden>
-        <div class="grp">
-          <div class="lab">Activité</div>
-          <div class="seg four" id="actSeg" role="radiogroup" aria-label="Activité">
-            <button type="button" role="radio" data-a="freq" aria-checked="true">Calcul de fréquence</button>
-            <button type="button" role="radio" data-a="age" aria-checked="false">Âge de l'oreille</button>
-            <button type="button" role="radio" data-a="sob" aria-checked="false">Son ou bruit ?</button>
-            <button type="button" role="radio" data-a="exp" aria-checked="false">Bruit et santé</button>
-            <button type="button" role="radio" data-a="aud" aria-checked="false" class="bponly">Audiogramme</button>
-          </div>
-        </div>
-        <div class="grp" id="actFreq">
-          <div class="qh"><div class="frow secrow sechd"><input type="password" id="fSec2" inputmode="decimal" autocomplete="off" placeholder="Fréquence secrète" aria-label="Fréquence secrète en hertz, invisible pour la classe"><span>Hz</span></div><span class="actctl" data-a="freq"><button type="button" class="ic qm" id="mys" title="Son mystère : tire un son au hasard et cache les valeurs" aria-label="Son mystère"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button type="button" class="ic eyeb" id="exBtn" aria-pressed="false" title="Cacher les valeurs" aria-label="Cacher les valeurs"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20 20 4"/></svg></button><i class="sep" aria-hidden="true"></i><button type="button" class="ic" data-c="reset" title="Réinitialiser l'activité" aria-label="Réinitialiser">↻</button></span></div>
-          <div class="pts" id="pts">
-            <div class="ptsh" id="ptsHead"><span>Points de mesure</span><button type="button" id="ptsClr" class="ghost">Effacer les points</button></div>
-            <div class="plist" id="plist"></div>
-            <button type="button" id="pAdd" class="padd ghost" aria-label="Ajouter un point">＋ Ajouter un point</button>
-            <p class="ptmax" id="ptMax" hidden>4 points maximum : déplace ou supprime un point.</p>
-          </div>
-
-          <div class="frow">
-            <input type="number" id="mF" min="0" step="any" placeholder="Ta réponse" aria-label="Ta fréquence calculée en hertz"><span>Hz</span>
-            <button type="button" id="mChk">Vérifier</button>
-          </div>
-          <p class="warn" id="mFb" style="margin:0" aria-live="polite"></p>
-          <button type="button" id="mSol" class="linkish">Afficher la correction</button>
-          <p class="warn" id="mSolTxt" style="margin:0" hidden></p>
-        </div>
-        <div class="grp" id="actSob" hidden>
-          <div class="qh"><span class="qt">Son ou bruit ?</span><span class="score" id="sobScore">0 / 0</span><span class="actctl" data-a="sob"><button type="button" class="ic qm" id="sobNew" title="Nouveau signal mystère" aria-label="Nouveau signal mystère"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button type="button" class="ic eyeb" id="sobEye" title="Révéler la réponse" aria-label="Révéler la réponse" disabled><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><i class="sep" aria-hidden="true"></i><button type="button" class="ic" data-c="stop" title="Arrêter (le score est conservé)" aria-label="Arrêter">■</button><button type="button" class="ic" data-c="reset" title="Réinitialiser l'activité" aria-label="Réinitialiser">↻</button></span></div>
-          <p class="warn" id="sobQ" style="margin:0">Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.</p>
-          <div class="seg sub three" id="sobAns">
-            <button type="button" data-k="pur" disabled>Son pur</button>
-            <button type="button" data-k="complexe" disabled>Son complexe</button>
-            <button type="button" data-k="bruit" disabled>Bruit</button>
-          </div>
-          <p class="fb" id="sobFb" aria-live="polite"></p>
-        </div>
-        <div class="grp" id="actExp" hidden>
-          <div class="bsp" id="bsDur">
-            <div class="qh"><span class="qt">Durée d'exposition</span><span class="score" id="expScore">0 / 0</span><span class="actctl" data-a="dur"><button type="button" class="ic qm" id="expNew" title="Nouveau niveau sonore" aria-label="Nouveau niveau sonore"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button type="button" class="ic eyeb" id="expEye" title="Révéler la réponse" aria-label="Révéler la réponse" disabled><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><i class="sep" aria-hidden="true"></i><button type="button" class="ic" data-c="reset" title="Réinitialiser l'activité" aria-label="Réinitialiser">↻</button></span></div>
-            <div class="qbig" id="expL">—</div>
-            <p class="warn" style="margin:0">Combien de temps peut-on y rester sans dépasser la dose de 8 h à 80 dB(A) ?</p>
-            <div class="seg sub three" id="expAns"></div>
-            <p class="fb" id="expFb" aria-live="polite"></p>
-            <p class="warn" style="margin:0">Règle : chaque fois qu'on ajoute 3 dB, la durée est divisée par 2. Le niveau n'est pas joué.</p>
-          </div>
-          <div class="bsp" id="bsAud" hidden>
-            <div class="qh"><span class="qt">Audiogramme</span><span class="score" id="audScore">0 / 0</span><span class="actctl" data-a="aud"><button type="button" class="ic qm" id="audNew" title="Nouvel audiogramme" aria-label="Nouvel audiogramme"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button type="button" class="ic eyeb" id="audEye" title="Révéler la réponse" aria-label="Révéler la réponse" disabled><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><i class="sep" aria-hidden="true"></i><button type="button" class="ic" data-c="reset" title="Réinitialiser l'activité" aria-label="Réinitialiser">↻</button></span></div>
-            <p class="warn" style="margin:0">L'audiogramme s'affiche à la place de l'écran. Quel profil reconnais-tu ?</p>
-            <div class="seg sub audans" id="audAns">
-              <button type="button" data-p="normal" disabled>Audition normale</button>
-              <button type="button" data-p="trans" disabled>Surdité de transmission</button>
-              <button type="button" data-p="percep" disabled>Surdité de perception</button>
-            </div>
-            <p class="fb" id="audFb" aria-live="polite"></p>
-          </div>
-        </div>
-        <div class="grp" id="actAge" hidden>
-          <div class="qh"><span class="qt">Âge de l'oreille</span><span class="actctl" data-a="age"><button type="button" class="ic" data-c="stop" title="Arrêter (le score est conservé)" aria-label="Arrêter">■</button><button type="button" class="ic" data-c="reset" title="Réinitialiser l'activité" aria-label="Réinitialiser">↻</button></span></div>
-          <div class="seg sub two">
-            <button type="button" id="swUp" role="radio" aria-checked="false">↗ Croissant</button>
-            <button type="button" id="swDown" role="radio" aria-checked="false">↘ Décroissant</button>
-          </div>
-          <p class="warn" style="margin:0">Fréquence croissante : clique quand le son disparaît. Décroissante : clique dès qu'il apparaît.</p>
-          <button type="button" id="swHit" disabled>J'ai cliqué au bon moment</button>
-          <div class="res" id="swRes">Fais les deux : la moyenne est plus fiable.</div>
-          <details class="agesrc">
-            <summary>D'où viennent les âges ?</summary>
-            <p>Avec l'âge, la fréquence la plus aiguë qu'on entend baisse : c'est démontré. Dans une étude sur 162 adultes à l'audition normale (Wang et al., 2021), les 21-30 ans entendaient tous jusqu'à 16 kHz ; la limite typique était d'environ 14 kHz chez les 31-40 ans, 12,5 kHz chez les 41-50 ans et 11,5 kHz chez les 51-60 ans.</p>
-            <p>Ce sont des moyennes de groupe : les écarts entre personnes sont grands, et beaucoup de haut-parleurs ne restituent pas les sons au-delà de 15 à 16 kHz. Ce test ne remplace pas un audiogramme.</p>
-          </details>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</div></div>
-
-<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
-  <div class="mbox">
-    <div class="mhead"><h2 id="helpT">Mode d'emploi</h2><button type="button" id="helpX" class="ghost" aria-label="Fermer">✕</button></div>
-    <div class="mbody">
-      <section>
-        <h3>Démarrer</h3>
-        <ul>
-          <li>Baissez le volume de l'ordinateur, puis cliquez sur <b>▶ Démarrer</b> en haut du panneau. Le témoin passe au vert : <b>Son en cours</b>.</li>
-          <li><b>Projection</b> (en haut à droite) affiche l'application en plein écran pour la classe, avec les mesures en gros caractères. <b>✕ Quitter</b> pour en sortir.</li>
-          <li><b>☀ / ☾</b> passe en thème clair ou sombre. Le thème clair est plus lisible dans une salle très éclairée.</li>
-          <li><b>ⓘ</b> ouvre les raccourcis et ce mode d'emploi.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Expérience de base : comparer deux sons</h3>
-        <ul>
-          <li>Jouez un premier son, puis <b>Réglages › Mémoriser la trace</b> : la courbe reste affichée en pointillés violets.</li>
-          <li>Changez la fréquence ou le niveau : les deux courbes se superposent. Plus aigu, les oscillations sont plus serrées (période plus courte) ; plus fort, elles sont plus hautes (amplitude plus grande).</li>
-          <li>C'est la façon la plus directe de faire caractériser un son par sa fréquence et son niveau sonore.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Raccourcis clavier</h3>
-        <ul class="keys2">
-          <li><kbd>Espace</kbd> démarrer ou arrêter le son</li>
-          <li><kbd>←</kbd> <kbd>→</kbd> fréquence d'un demi-ton plus grave ou plus aiguë</li>
-          <li><kbd>Maj</kbd> + <kbd>←</kbd> <kbd>→</kbd> fréquence d'une octave (÷ 2 ou × 2)</li>
-          <li><kbd>↑</kbd> <kbd>↓</kbd> intensité de 1 dB</li>
-          <li><kbd>Maj</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> intensité de 6 dB</li>
-          <li><kbd>P</kbd> entrer en projection ou en sortir</li>
-          <li><kbd>Échap</kbd> fermer une fenêtre, puis quitter la projection</li>
-          <li><kbd>Entrée</kbd> valider une saisie (fréquence, point, calibration)</li>
-        </ul>
-        <p class="mnote">Les raccourcis ne s'appliquent pas pendant qu'on écrit dans un champ.</p>
-      </section>
-      <section>
-        <h3>Niveau Bac Pro / CAP</h3>
-        <ul>
-          <li>Le choix <b>Niveau</b> (CAP ou Bac Pro), en haut du panneau de droite, adapte l'application à la classe. Il est mémorisé dans le navigateur.</li>
-          <li><b>CAP</b> : l'activité Audiogramme est masquée (hors programme de CAP), les sensibilités de l'oscilloscope passent en Auto et la correction du calcul de fréquence rappelle la conversion des ms en s.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Onglet Générateur</h3>
-        <ul>
-          <li><b>Type de signal</b> : <b>Son pur</b> (sinusoïde), <b>Son complexe</b> (triangle, carré, dent de scie) ou <b>Bruit</b> (blanc, rose, brun, bleu, violet, gris). Un bruit n'a pas de fréquence : les réglages de fréquence disparaissent.</li>
-          <li><b>Fréquence</b> : curseur, saisie en Hz (valider avec <kbd>Entrée</kbd>) ou flèches. Au-delà d'environ 22 kHz, l'ordinateur n'émet plus de son.</li>
-          <li><b>Niveau sonore (intensité)</b> : curseur ou flèches, affiché en dB(A). La PSE parle d'« intensité », la physique-chimie de « niveau d'intensité sonore » : c'est la même grandeur. Au-delà de 85 dB(A), une alerte rappelle de vérifier le volume de la salle.</li>
-          <li><b>Fréquences de référence</b> : infrasons, sons audibles et ultrasons en un clic. Le bouton de la fréquence jouée est surligné.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Onglet Réglages</h3>
-        <ul>
-          <li><b>Oscilloscope</b> : base de temps (horizontal) et sensibilité verticale, en manuel ou <b>Auto</b>. <b>Mémoriser la trace</b> garde la courbe en pointillés violets pour comparer deux sons ; <b>Tout effacer</b> la retire avec les points.</li>
-          <li><b>Niveau</b> : sans calibration, les dB(A) sont <b>estimés</b> (signe ≈). Pour des valeurs réelles : lancez un son, mesurez au sonomètre (ou avec une application) à la place des élèves, saisissez la valeur lue et cliquez sur <b>Calibrer</b>. À refaire si vous changez le volume de l'ordinateur.</li>
-          <li><b>Frises</b> : choisissez ce qu'affiche le bouton <b>Afficher les sources et les animaux</b>, sous l'oscilloscope : sources de sons, animaux, ou les deux.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Points de mesure</h3>
-        <ul>
-          <li><b>Clic gauche</b> sur l'écran : placer un point (8 au plus), ou le faire glisser.</li>
-          <li><b>Clic droit</b> sur un point (<b>appui long</b> sur tablette) : changer son nom ou son temps t, ou le supprimer.</li>
-          <li>Les coordonnées s'affichent à côté du point sous la forme <b>A(t ; u)</b> : t en ms, u en u.a. (unité arbitraire : l'écran montre la forme du signal, pas une tension réelle).</li>
-          <li>La liste des points (saisie au clavier, ajout avec <b>＋</b>, suppression avec <b>✕</b>) se trouve dans <b>Activités → Calcul de fréquence</b>. <b>4 points maximum</b> : deux pour une période, deux de plus pour mesurer plusieurs périodes.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Onglet Activités</h3>
-        <ul>
-          <li>Les boutons en haut à droite sont les mêmes partout : le bouton <b>aléatoire</b> (flèches croisées) pose une nouvelle question tirée au hasard, l'<b>œil</b> révèle la réponse sans compter de point, <b>↻</b> réinitialise (score, question et points effacés). <b>■</b> arrête le balayage ou la question en cours : il n'apparaît que dans <b>Âge de l'oreille</b> et <b>Son ou bruit ?</b> ; ailleurs, le bouton <b>Son en cours / Arrêter</b> suffit.</li>
-          <li><b>Calcul de fréquence</b> : le bouton <b>aléatoire</b> tire un son mystère au hasard et cache les valeurs ; l'<b>œil</b> les révèle ou les cache à nouveau, sans changer le son. Les valeurs se cachent automatiquement quand on ouvre l'onglet <b>Activités</b>. Le champ <b>Fréquence secrète</b>, à gauche des boutons (et dans le Générateur quand les valeurs sont cachées), permet de choisir le son de l'exercice : tapez la valeur puis <kbd>Entrée</kbd>, la classe ne voit que des points. L'élève place deux points, calcule T puis f = 1 ÷ T et clique sur <b>Vérifier</b>.</li>
-          <li><b>Âge de l'oreille</b> : balayage de 8 à 20 kHz en fréquence <b>croissante</b> ou <b>décroissante</b>. De préférence au casque : beaucoup de haut-parleurs coupent avant 16 kHz. Repère indicatif, pas un diagnostic.</li>
-          <li><b>Son ou bruit ?</b> : « bruit » au sens physique (signal sans période) ; la correction rappelle le sens PSE (son gênant). L'écran est masqué pendant la question, l'élève répond à l'oreille. La courbe et la fréquence s'affichent avec la correction.</li>
-          <li><b>Bruit et santé</b> : durée d'exposition (règle des 3 dB à partir de 8 h à 80 dB(A) ; le niveau tiré n'est jamais joué). L'échelle des niveaux sonores remplace alors le spectre auditif au-dessus de l'oscilloscope, avec le niveau tiré.</li>
-          <li><b>Audiogramme</b> (Bac Pro) : audiogramme fictif à lire : audition normale, surdité de transmission ou surdité de perception, dont la forme due au bruit avec l'encoche à 4 kHz. Ses seuils sont en dB HL, à ne pas confondre avec les dB(A) du niveau sonore.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Code couleur</h3>
-        <ul class="ccode">
-          <li><span class="sw" style="background:var(--set)"></span><b>Orange</b> : ce que l'on règle (fréquence, intensité, sensibilités, choix sélectionnés).</li>
-          <li>Au-dessus de l'oscilloscope, le <b>spectre auditif</b> (infrasons, audibles, ultrasons, bornes 20 Hz et 20 kHz) montre en permanence où se situe la fréquence jouée ; dans Bruit et santé, il laisse la place à l'échelle des niveaux sonores.</li>
-          <li><span class="sw" style="background:var(--meas)"></span><b>Bleu</b> : ce que l'oscilloscope mesure (période, fréquence, domaine, hauteur, niveau sonore, points). « Hauteur (grave / aigu) » : en physique, la hauteur d'un son est la sensation grave ou aiguë, liée à la fréquence ; ce n'est pas la hauteur de la courbe. « Domaine (spectre) » : la PSE parle de « spectre audible », la physique-chimie de « domaine de fréquences ».</li>
-          <li><span class="sw" style="background:var(--muted)"></span><b>Gris</b> : les noms des grandeurs.</li>
-          <li><span class="sw" style="background:#2f8f4e"></span><b>Vert / rouge</b> : son en cours ou arrêté, bonne ou mauvaise réponse.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Limites à connaître</h3>
-        <ul>
-          <li>Les haut-parleurs d'ordinateur restituent mal les sons très graves et très aigus : un son inaudible peut venir du matériel, pas de l'oreille.</li>
-          <li>L'application n'est ni un sonomètre ni un audiogramme : les valeurs sont pédagogiques.</li>
-          <li>Les réglages de thème, de frises et de calibration sont mémorisés dans le navigateur de cet ordinateur uniquement.</li>
-        </ul>
-      </section>
-      <section>
-        <h3>Auteur et licences</h3>
-        <ul>
-          <li>Conçu par <b class="auth">Vivien CAPO</b>, professeur de lycée professionnel (PSE), avec l'aide de Claude (Anthropic) pour l'écriture du code. <a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a></li>
-          <li><b class="cr">Code</b> : <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">licence MIT</a>, libre d'utilisation, de modification et de redistribution, en conservant le nom de l'auteur.</li>
-          <li><b class="cr">Contenus pédagogiques</b> (textes, activités, corrections) : licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC 4.0</a>, réutilisation libre en citant l'auteur, sans usage commercial.</li>
-        </ul>
-      </section>
-    </div>
-  </div>
-</div>
-<div class="ptpop" id="ptPop" role="dialog" aria-label="Modifier le point" hidden>
-  <div class="pph">Modifier le point</div>
-  <label>Nom<input type="text" id="ppName" maxlength="3" autocomplete="off"></label>
-  <label>t (ms)<input type="number" id="ppT" step="any" min="0"></label>
-  <div class="ppu">u (u.a.) <b id="ppU">–</b><span>se lit sur la courbe</span></div>
-  <div class="ppb"><button type="button" id="ppDel" class="ghost">Supprimer</button><button type="button" id="ppOk">Valider</button></div>
-</div>
-<script>
-{
-  const wrap = els => { const d = document.createElement('div'); d.className = 'stack'; els[0].before(d); els.forEach(e => d.append(e)); };
-  wrap(['p-gen','p-osc','p-act'].map(id => document.getElementById(id)));
-  wrap(['reg-osc','reg-niv','reg-fri'].map(id => document.getElementById(id)));
-  wrap(['actFreq','actSob','actExp','actAge'].map(id => document.getElementById(id)));
-  wrap(['bsDur','bsAud'].map(id => document.getElementById(id)));
-}
-{
-const $ = id => document.getElementById(id);
-const FMIN = 10, FMAX = 22000, LR = Math.log10(FMAX / FMIN);
-const TBS = [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50]; // ms/div
-const VSS = [0.1,0.2,0.5,1,2,5]; // u.a./div
-const PRESETS = [10,20,320,440,2000,15000,20000,22000];
-const nf = (x,d) => x.toLocaleString('fr-FR',{maximumFractionDigits:d});
-const fmtF = f => f < 10 ? nf(f,1)+' Hz' : f < 1000 ? nf(Math.round(f),0)+' Hz' : nf(f/1000,2)+' kHz';
-const fmtT = ms => ms < 1 ? nf(ms*1000, ms*1000 < 10 ? 1 : 0)+' µs' : nf(ms, ms < 10 ? 2 : 1)+' ms';
-
-const st = {f:440, a:50, wave:'sine', tb:0.5, tbAuto:true, vs:1, vsAuto:true, exam:false, ref:null, cur:[], playing:false};
-let ctx = null, osc = null, gain = null;
-
-/* ---------- controls ---------- */
-$('vs').innerHTML = VSS.map(v => `<option value="${v}">${nf(v,1)} u.a. / div</option>`).join('');
-$('tb').innerHTML = TBS.map(v => `<option value="${v}">${fmtT(v)} / div</option>`).join('');
-const PG = [['Infrasons', PRESETS.filter(p => p < 20)], ['Audibles', PRESETS.filter(p => p >= 20 && p <= 20000)], ['Ultrasons', PRESETS.filter(p => p > 20000)]];
-$('presets').innerHTML = PG.map(([t, list]) =>
-  `<div class="pgr"><span>${t}</span><div class="row chips">${list.map(p =>
-    `<button type="button" data-f="${p}"${t !== 'Audibles' ? ' class="out"' : ''}>${fmtF(p)}</button>`).join('')}</div></div>`).join('');
-
-const s2f = s => FMIN * 10 ** (s / 1000 * LR);
-const f2s = f => 1000 * Math.log10(f / FMIN) / LR;
-
-function setF(f, from){
-  f = Math.min(FMAX, Math.max(FMIN, Number(f) || FMIN));
-  if (from !== 'sweep' && st.sweep) endSweep(null);
-  st.f = f;
-  if (from !== 'slider') $('fs').value = f2s(f);
-  if (from !== 'num') $('fn').value = Math.round(f);
-  if (osc && osc.frequency && from !== 'sweep'){ osc.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate / 2), ctx.currentTime, 0.01); gain.gain.setTargetAtTime(outGain(), ctx.currentTime, 0.02); }
-  update();
-}
-/* ---------- coloured noises ---------- */
-// Each noise is built in the frequency domain: random phases, an amplitude that follows the
-// colour's slope, limited to the audible band (20 Hz – 20 kHz), then an inverse FFT.
-// The result loops without a click and is normalised to a peak of 1, like the tones.
-const NOISES = ['white', 'pink', 'brown', 'blue', 'violet', 'grey'];
-const isNoise = w => NOISES.includes(w);
-const NSLOPE = {white:0, pink:-0.5, brown:-1, blue:0.5, violet:1};   // amplitude ∝ f^slope
-function rng32(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function ifft(re, im){
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++){
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j){ [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
-  }
-  for (let len = 2; len <= n; len <<= 1){
-    const ang = 2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len){
-      let cr = 1, ci = 0;
-      for (let k = 0; k < len / 2; k++){
-        const a = i + k, b = a + len / 2;
-        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
-        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
-        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
-      }
-    }
-  }
-}
-// Returns the samples and their A-weighted RMS (used to estimate dB(A)).
-function genNoise(type, n, sr, rnd){
-  const re = new Float64Array(n), im = new Float64Array(n);
-  let pw = 0, pwA = 0;
-  for (let k = 1; k < n / 2; k++){
-    const f = k * sr / n;
-    if (f < 20 || f > 20000) continue;
-    const m = type === 'grey' ? 10 ** (-AW(f) / 20) : (f / 1000) ** NSLOPE[type];
-    const ph = rnd() * 2 * Math.PI, wA = 10 ** (AW(f) / 20);
-    re[k] = m * Math.cos(ph); im[k] = m * Math.sin(ph);
-    re[n - k] = re[k]; im[n - k] = -im[k];
-    pw += m * m; pwA += (m * wA) ** 2;
-  }
-  ifft(re, im);
-  let peak = 0;
-  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(re[i]));
-  const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) out[i] = re[i] / peak;
-  return {data: out, rmsA: Math.sqrt(2 * pwA) / peak};
-}
-const DRAW_SR = 48000, NZ = {}, NZA = {};
-NOISES.forEach((t, i) => { const g = genNoise(t, 65536, DRAW_SR, rng32(7 + i)); NZ[t] = g.data; NZA[t] = 20 * Math.log10(g.rmsA / Math.SQRT1_2); });
-
-/* ---------- sound level in dB(A) ---------- */
-// A-weighting (IEC 61672). Level = calibration + 20·log10(amplitude) + A(f).
-// The speaker's own frequency response is ignored: values are estimates.
-function AW(f){
-  const f2 = f * f;
-  const ra = (12194 ** 2 * f2 * f2) / ((f2 + 20.6 ** 2) * Math.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2));
-  return 20 * Math.log10(ra) + 2.0;
-}
-// One calibration per kind of signal: tones (referred to 1 kHz), white noise, pink noise.
-const rms = arr => Math.sqrt(arr.reduce((t, v) => t + v * v, 0) / arr.length);
-// A noise not calibrated on its own is estimated from the tone calibration and its A-weighted spectrum.
-const CAL0 = () => ({sine:{L:70, ok:false}});   // dB(A) of a 1 kHz tone at 100 %
-let cal = CAL0();
-try { const c = JSON.parse(localStorage.getItem('gs-cal3')); if (c && c.sine) cal = c; } catch(e){}
-const calKey = () => isNoise(st.wave) ? st.wave : 'sine';
-// The A-weighting is defined only up to 20 kHz: no dB(A) value for ultrasounds.
-const dBA = () => {
-  if (st.a <= 0) return null;
-  if (isNoise(st.wave)) return (cal[st.wave]?.ok ? cal[st.wave].L : cal.sine.L + NZA[st.wave]) + 20 * Math.log10(st.a / 100);
-  return st.f > 20000 ? undefined : cal.sine.L + 20 * Math.log10(st.a / 100) + AW(st.f);
-};
-const fmtDB = v => v === null ? 'Silence' : v === undefined ? '— dB(A)' : nf(Math.round(v), 0) + ' dB(A)';
-const rel = a => a > 0 ? Math.max(-60, Math.round(20 * Math.log10(a / 100))) : -60;
-$('calBtn').addEventListener('click', () => {
-  const m = Number($('calIn').value), k = calKey();
-  if (!m || st.a <= 0) return;
-  cal[k] = {L: m - 20 * Math.log10(st.a / 100) - (k === 'sine' ? AW(st.f) : 0), ok: true};
-  try { localStorage.setItem('gs-cal3', JSON.stringify(cal)); } catch(e){}
-  update();
-});
-$('calReset').addEventListener('click', () => {
-  cal = CAL0();
-  try { localStorage.removeItem('gs-cal3'); } catch(e){}
-  update();
-});
-// A sound card cannot emit above half its sample rate (about 22-24 kHz): stay silent there.
-const tooHigh = () => !!ctx && st.f >= ctx.sampleRate / 2;
-const outGain = () => !isNoise(st.wave) && tooHigh() ? 0 : 0.25 * st.a / 100;
-function setA(a){
-  st.a = Number(a);
-  if (gain && st.playing) gain.gain.setTargetAtTime(outGain(), ctx.currentTime, 0.02);
-  update();
-}
-function tbNow(){
-  if (!st.tbAuto) return st.tb;
-  const target = 2.5 * (1000 / st.f) / 10;
-  return TBS.find(v => v >= target) || TBS[TBS.length - 1];
-}
-
-$('fs').addEventListener('input', e => setF(s2f(Number(e.target.value)), 'slider'));
-$('fn').addEventListener('change', e => { const v = Number(String(e.target.value).replace(',', '.')); if (e.target.value === '' || !(v > 0)) $('fn').value = Math.round(st.f); else setF(v, 'num'); });
-$('fn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setF(b.dataset.f); });
-$('as').addEventListener('input', e => setA(100 * 10 ** (Number(e.target.value) / 20)));
-const KINDS = {pur:['sine'], complexe:['triangle','square','sawtooth'], bruit:NOISES};
-const VLAB = {triangle:'Triangulaire', square:'Carré', sawtooth:'Dent de scie', white:'Blanc', pink:'Rose', brown:'Brun', blue:'Bleu', violet:'Violet', grey:'Gris'};
-const NDESC = {
-  white:'Même énergie à toutes les fréquences : un souffle aigu, comme une radio mal réglée.',
-  pink:'Même énergie dans chaque octave : plus doux, proche d\'une pluie ou d\'une cascade.',
-  brown:'Énergie surtout dans les graves : un grondement, comme des vagues ou un orage lointain.',
-  blue:'Plus d\'énergie dans les aigus que le bruit blanc : un sifflement.',
-  violet:'Énergie très concentrée dans les aigus : un chuintement très aigu.',
-  grey:'Corrigé pour que l\'oreille perçoive toutes les fréquences avec la même force (ici d\'après la pondération A).'
-};
-const kindOf = w => Object.keys(KINDS).find(k => KINDS[k].includes(w));
-const lastVar = {pur:'sine', complexe:'triangle', bruit:'white'};
-function setWave(v){
-  const was = st.wave; st.wave = v; lastVar[kindOf(v)] = v;
-  if (st.playing && (isNoise(was) || isNoise(v))){ stop(); start(); }
-  else if (osc && osc.frequency) osc.type = v;
-  update();
-}
-function renderWave(){
-  const k = kindOf(st.wave);
-  document.querySelectorAll('#kind button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === k));
-  $('variant').hidden = k === 'pur';
-  $('variant').innerHTML = k === 'pur' ? '' : KINDS[k].map(w =>
-    `<button type="button" role="radio" data-w="${w}" aria-checked="${w === st.wave}">${VLAB[w]}</button>`).join('');
-}
-$('kind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWave(lastVar[b.dataset.k]); });
-$('variant').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWave(b.dataset.w); });
-$('tb').addEventListener('change', e => { st.tb = Number(e.target.value); update(); });
-$('vs').addEventListener('change', e => { st.vs = Number(e.target.value); update(); });
-$('tbAuto').addEventListener('change', e => { const v = tbNow(); st.tbAuto = e.target.checked; if (!st.tbAuto) st.tb = v; update(); });
-$('vsAuto').addEventListener('change', e => { const v = vsNow(); st.vsAuto = e.target.checked; if (!st.vsAuto) st.vs = v; update(); });
-function vsNow(){
-  if (!st.vsAuto) return st.vs;
-  const ua = 3 * st.a / 100;                 // signal amplitude in u.a.
-  if (!ua) return 1;
-  return VSS.find(v => ua / v <= 3.5) || VSS[VSS.length - 1];
-}
-
-/* ---------- audio ---------- */
-async function start(){
-  try{
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
-    gain = ctx.createGain();
-    if (isNoise(st.wave)){
-      const sr = ctx.sampleRate, n = 131072, buf = ctx.createBuffer(1, n, sr);
-      buf.copyToChannel(genNoise(st.wave, n, sr, Math.random).data, 0);
-      osc = ctx.createBufferSource(); osc.buffer = buf; osc.loop = true;
-    } else {
-      osc = ctx.createOscillator(); osc.type = st.wave; osc.frequency.value = Math.min(st.f, ctx.sampleRate / 2);
-    }
-    gain.gain.value = 0;
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    gain.gain.setTargetAtTime(outGain(), ctx.currentTime, 0.02);
-    st.playing = true;
-  }catch(err){ st.playing = false; $('ledTxt').textContent = 'Son indisponible'; return; }
-  update();
-}
-function stop(){
-  if (st.sweep) endSweep(null);
-  if (osc){
-    const o = osc, t = ctx.currentTime;
-    gain.gain.setTargetAtTime(0, t, 0.02);
-    o.stop(t + 0.15);
-    osc = null;
-  }
-  st.playing = false; update();
-}
-$('play').addEventListener('click', () => st.playing ? stop() : start());
-
-/* ---------- hearing-age sweep ---------- */
-// Wang et al. 2021, 162 adults with normal hearing, calibrated audiometer:
-// upper limit typical of each age group (group trend, not an individual age test).
-const res = {up:null, down:null};
-const AGES = [[16000,'21-30 ans'],[14000,'31-40 ans'],[12500,'41-50 ans'],[11500,'51-60 ans']];
-function meaning(m){
-  const g = AGES.find(([thr]) => m >= thr);
-  return (g
-    ? `Âge de l'oreille ≈ <b>${g[1]}</b>${g[1] === '21-30 ans' ? ' (ou plus jeune)' : ''}`
-    : `Âge de l'oreille ≈ <b>plus de 60 ans</b>`) +
-    ` : c'est la limite typique de ce groupe d'âge dans une étude de 2021. Tendance moyenne, pas une mesure de ton âge : si tout le monde obtient le même résultat, c'est le haut-parleur qui coupe.`;
-}
-function showRes(msg){
-  const done = ['up','down'].filter(k => res[k]);
-  let html = done.map(k => `${k === 'up' ? 'Croissant' : 'Décroissant'} : <b>${fmtF(res[k])}</b>`).join(' · ');
-  if (done.length){
-    const m = done.reduce((s,k) => s + res[k], 0) / done.length;
-    html += `<br>Limite ${done.length === 2 ? 'moyenne ' : ''}≈ <b>${fmtF(m)}</b>.<br>${meaning(m)}`;
-  }
-  $('swRes').innerHTML = (msg ? msg + '<br>' : '') + (html || 'Fais les deux : la moyenne est plus fiable.');
-}
-async function startSweep(dir){
-  if (st.sweep) endSweep(null);
-  if (st.exam) setExam(false);
-  if (isNoise(st.wave)){ st.wave = 'sine'; if (st.playing) stop(); }
-  if (!st.playing) await start();
-  if (!osc || !osc.frequency) return;
-  const from = dir === 'up' ? 8000 : 20000, to = dir === 'up' ? 20000 : 8000, now = ctx.currentTime;
-  osc.type = st.wave = 'sine';
-  osc.frequency.cancelScheduledValues(now);
-  osc.frequency.setValueAtTime(from, now);
-  osc.frequency.exponentialRampToValueAtTime(to, now + 30);
-  st.sweep = {dir, from, to, t0:now, dur:30};
-  $('swUp').setAttribute('aria-checked', dir === 'up'); $('swDown').setAttribute('aria-checked', dir === 'down');
-  $('swHit').disabled = false;
-  $('swHit').textContent = dir === 'up' ? "Je n'entends plus" : "J'entends le son !";
-  requestAnimationFrame(sweepLoop);
-}
-function sweepLoop(){
-  const s = st.sweep; if (!s || !ctx) return;
-  const k = (ctx.currentTime - s.t0) / s.dur;
-  if (k >= 1){ endSweep(null); stop(); showRes('Fin du balayage sans clic.'); return; }
-  setF(s.from * (s.to / s.from) ** k, 'sweep');
-  requestAnimationFrame(sweepLoop);
-}
-function endSweep(f){
-  const s = st.sweep; st.sweep = null;
-  $('swUp').setAttribute('aria-checked', false); $('swDown').setAttribute('aria-checked', false);
-  $('swHit').disabled = true; $('swHit').textContent = "J'ai cliqué au bon moment";
-  if (osc && osc.frequency) { osc.frequency.cancelScheduledValues(ctx.currentTime); osc.frequency.setValueAtTime(st.f, ctx.currentTime); }
-  if (s && f) res[s.dir] = f;
-}
-$('swUp').addEventListener('click', () => startSweep('up'));
-$('swDown').addEventListener('click', () => startSweep('down'));
-$('swHit').addEventListener('click', () => { if (!st.sweep) return; const f = st.f; endSweep(f); stop(); showRes(''); });
-
-/* ---------- memory, cursors, exercise ---------- */
-$('mem').addEventListener('click', () => { st.ref = {f:st.f, a:st.a, wave:st.wave}; draw(); });
-$('clr').addEventListener('click', () => { st.ref = null; clearPts(); pending = 0; update(); });
-$('ptsClr').addEventListener('click', () => { clearPts(); pending = 0; update(); });
-function setExam(on){
-  st.exam = on;
-  $('bench').classList.toggle('exam', on); $('ro').classList.toggle('exam', on);
-  const lab = on ? 'Révéler les valeurs' : 'Cacher les valeurs';
-  $('exBtn').setAttribute('aria-pressed', on); $('exBtn').title = lab; $('exBtn').setAttribute('aria-label', lab);
-  update();
-}
-$('exBtn').addEventListener('click', () => setExam(!st.exam));
-// Secret frequency: the teacher types it while the values are hidden; the class only sees dots.
-function applySecret(id = 'fSec'){
-  const v = Number(String($(id).value).replace(',', '.'));
-  $(id).value = '';
-  if (!(v > 0)) return;
-  if (isNoise(st.wave)) setWave('sine');
-  clearPts(); pending = 0; setF(v);
-}
-$('fSecOk').addEventListener('click', () => applySecret('fSec'));
-['fSec', 'fSec2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); applySecret(id); } e.stopPropagation(); }));
-// Typing a secret frequency in the activity also hides the values, if they were shown.
-$('fSec2').addEventListener('change', () => { if ($('fSec2').value) applySecret('fSec2'); });
-$('fSec2').addEventListener('focus', () => { if (!st.exam) setExam(true); });
-$('mys').addEventListener('click', () => {
-  const f = Math.round(100 * 10 ** (Math.random() * Math.log10(80)) / 10) * 10;
-  setA(30 + Math.round(Math.random() * 60));
-  clearPts(); setF(f); setExam(true);
-});
-
-const cv = $('cv'), fig = $('fig');
-// Left button: drag a marker, or create one on empty screen and drag it. Right button: delete a marker.
-const tAt = e => { const r = fig.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 10 * tbNow(); };
-function nearest(e, tol){
-  const r = fig.getBoundingClientRect(), x = e.clientX - r.left, span = 10 * tbNow();
-  let best = -1, bd = tol;
-  st.cur.forEach((t, i) => { const d = Math.abs(t / span * r.width - x); if (d <= bd){ bd = d; best = i; } });
-  return best;
-}
-let dragI = -1;
-let lpT = 0, lpX = 0, lpY = 0;
-const lpCancel = () => { clearTimeout(lpT); lpT = 0; };
-fig.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
-  dragI = nearest(e, e.pointerType === 'touch' ? 22 : 10);
-  // Touch screens have no right click: a long press on a point opens its editor.
-  if (e.pointerType !== 'mouse' && dragI >= 0){
-    const i = dragI, cx = e.clientX, cy = e.clientY; lpX = cx; lpY = cy; lpCancel();
-    lpT = setTimeout(() => { lpT = 0; dragI = -1; openPop(i, cx, cy); }, 550);
-  }
-  if (dragI < 0){
-    if (!addPt(tAt(e))){ ptFull(true); return; }
-    dragI = st.cur.length - 1; pending = 0;
-  }
-  fig.setPointerCapture(e.pointerId);
-  update();
-});
-fig.addEventListener('pointermove', e => {
-  if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 8) lpCancel();
-  if (lpT) return;
-  if (dragI >= 0){ st.cur[dragI] = tAt(e); update(); return; }
-  fig.style.cursor = nearest(e, 10) >= 0 ? 'ew-resize' : 'crosshair';
-});
-const endDrag = () => { dragI = -1; lpCancel(); };
-fig.addEventListener('pointerup', endDrag);
-fig.addEventListener('pointercancel', endDrag);
-fig.addEventListener('contextmenu', e => {
-  e.preventDefault();
-  if (!$('ptPop').hidden) return;
-  const i = nearest(e, 16);
-  if (i >= 0) openPop(i, e.clientX, e.clientY); else closePop();
-});
-/* ---------- point editor (right click) ---------- */
-let popI = -1;
-function openPop(i, cx, cy){
-  popI = i;
-  $('ppName').value = PN(i); $('ppT').value = msVal(st.cur[i]); ppU();
-  const p = $('ptPop'); p.hidden = false;
-  const w = p.offsetWidth, h = p.offsetHeight;
-  p.style.left = Math.min(cx + 8, innerWidth - w - 8) + 'px';
-  p.style.top = Math.min(cy + 8, innerHeight - h - 8) + 'px';
-  $('ppName').focus(); $('ppName').select();
-}
-function closePop(){ $('ptPop').hidden = true; popI = -1; }
-function ppU(){ const t = Number($('ppT').value); const v = sigAt(isFinite(t) ? t : 0);
-  $('ppU').textContent = (v < 0 ? '−' : '') + nf(Math.abs(v), 2); }
-function applyPop(){
-  if (popI < 0) return;
-  const n = $('ppName').value.trim().slice(0, 3), t = Number(String($('ppT').value).replace(',', '.'));
-  if (n) st.nm[popI] = n;
-  if ($('ppT').value !== '' && t >= 0) st.cur[popI] = t;
-  closePop(); update();
-}
-$('ppT').addEventListener('input', ppU);
-$('ppOk').addEventListener('click', applyPop);
-$('ppDel').addEventListener('click', () => { if (popI >= 0){ delPt(popI); closePop(); update(); } });
-$('ptPop').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); applyPop(); } if (e.key === 'Escape'){ e.stopPropagation(); closePop(); } });
-document.addEventListener('pointerdown', e => { if (!$('ptPop').hidden && !e.target.closest('#ptPop')) closePop(); });
-if (matchMedia('(pointer: coarse)').matches) $('curTxt').innerHTML = '<span>Toucher : placer, déplacer</span><span>Appui long : modifier, supprimer</span>';
-
-/* ---------- signal ---------- */
-function wave(type, ph){
-  const p = ph - Math.floor(ph);
-  if (type === 'square') return p < 0.5 ? 1 : -1;
-  if (type === 'triangle') return 2 / Math.PI * Math.asin(Math.sin(2 * Math.PI * p));
-  if (type === 'sawtooth') return 2 * ((p + 0.5) % 1) - 1;
-  return Math.sin(2 * Math.PI * p);
-}
-
-// Point names: free text (letters), kept in st.nm alongside st.cur. New points take the first free letter.
-st.nm = [];
-const PN = i => st.nm[i] || String.fromCharCode(65 + i);
-function nextName(){ for (let c = 65; c < 91; c++){ const L = String.fromCharCode(c); if (!st.nm.includes(L)) return L; } return '?'; }
-// 4 points are enough: 2 for one period, 2 more to measure several periods.
-const MAXPT = 4;
-function addPt(t){ if (st.cur.length >= MAXPT) return false; st.cur.push(t); st.nm.push(nextName()); return true; }
-function delPt(i){ st.cur.splice(i, 1); st.nm.splice(i, 1); }
-function clearPts(){ st.cur = []; st.nm = []; }
-function sigAt(t){
-  const v = isNoise(st.wave) ? NZ[st.wave][Math.floor(t / 1000 * DRAW_SR) % NZ[st.wave].length] : wave(st.wave, st.f * t / 1000);
-  return 3 * st.a / 100 * v;
-}
-function draw(){
-  if (audP && $('fig').classList.contains('aud')) drawAud(audP);
-  const W = fig.clientWidth, H = fig.clientHeight, dpr = window.devicePixelRatio || 1;
-  if (!W || !H) return;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
-  g.clearRect(0,0,W,H);
-  const dx = W / 10, dy = H / 8, y0 = H / 2, tb = tbNow(), css = getComputedStyle(document.documentElement);
-  const col = n => css.getPropertyValue(n).trim();
-
-  // grid
-  g.strokeStyle = col('--grid'); g.lineWidth = 1; g.beginPath();
-  for (let i = 1; i < 10; i++){ g.moveTo(i*dx+.5,0); g.lineTo(i*dx+.5,H); }
-  for (let j = 1; j < 8; j++){ g.moveTo(0,j*dy+.5); g.lineTo(W,j*dy+.5); }
-  g.stroke();
-  g.strokeStyle = col('--axis'); g.beginPath();
-  for (let k = 0; k <= 50; k++){ const x = k*dx/5; g.moveTo(x,y0-4); g.lineTo(x,y0+4); }
-  for (let k = 0; k <= 40; k++){ const y = k*dy/5; g.moveTo(W/2-4,y); g.lineTo(W/2+4,y); }
-  g.moveTo(0,y0+.5); g.lineTo(W,y0+.5); g.moveTo(W/2+.5,0); g.lineTo(W/2+.5,H);
-  g.stroke();
-
-  const N = Math.ceil(W * 2), span = 10 * tb;
-  function trace(s, color, dash, glow){
-    const nz = isNoise(s.wave), arr = nz ? NZ[s.wave] : null;
-    const periods = span * s.f / 1000;
-    if (!nz && periods > W / 3) return false;
-    const amp = 3 * s.a / 100 / vsNow() * dy;
-    g.save(); g.strokeStyle = color; g.lineWidth = 2.2; g.setLineDash(dash);
-    if (glow){ g.shadowColor = color; g.shadowBlur = 10; }
-    g.beginPath();
-    for (let i = 0; i <= N; i++){
-      const t = i / N * span;
-      const v = nz ? arr[Math.floor(t / 1000 * DRAW_SR) % arr.length] : wave(s.wave, s.f * t / 1000);
-      const y = y0 - amp * v;
-      i ? g.lineTo(i / N * W, y) : g.moveTo(0, y);
-    }
-    g.stroke(); g.restore(); return true;
-  }
-  if (st.ref) trace(st.ref, col('--ref'), [7,6], false);
-  const ok = trace(st, col('--trace'), [], st.playing);
-  if (!ok){
-    g.fillStyle = 'rgba(14,35,31,.85)'; g.fillRect(0, y0-28, W, 56);
-    g.fillStyle = '#fff'; g.font = '600 15px Barlow, sans-serif'; g.textAlign = 'center';
-    g.fillText('Trop de périodes à l\'écran : choisis une base de temps plus petite', W/2, y0+5);
-  }
-  // cursors
-  const cc = col('--cur');
-  st.cur.forEach((t, i) => {
-    const x = t / span * W; if (x < 0 || x > W) return;
-    const y = y0 - sigAt(t) / vsNow() * dy;
-    g.strokeStyle = cc; g.lineWidth = 1.5; g.setLineDash([4,4]);
-    g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); g.setLineDash([]);
-    if (y >= 0 && y <= H){
-      g.fillStyle = cc; g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.fill();
-      g.strokeStyle = '#0e231f'; g.lineWidth = 1.5; g.stroke();
-    }
-    // Label in French notation: A(t ; u), units given on the axes
-    const v = sigAt(t), txt = `${PN(i)}(${nf(t, 2)} ; ${(v < 0 ? '−' : '') + nf(Math.abs(v), 2)})`;
-    g.font = '600 15px Barlow, sans-serif';
-    const tw = g.measureText(txt).width, right = x + 10 + tw + 12 > W;
-    const bx = right ? x - 10 - tw - 12 : x + 10, by = Math.min(H - 28, Math.max(4, (y >= 0 && y <= H ? y : H / 2) - 32));
-    g.fillStyle = 'rgba(9,24,21,.85)'; g.strokeStyle = cc; g.lineWidth = 1;
-    g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + 12, 24, 5) : g.rect(bx, by, tw + 12, 24); g.fill(); g.stroke();
-    g.fillStyle = cc; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, bx + 6, by + 12); g.textBaseline = 'alphabetic';
-  });
-  // axis names
-  g.font = '600 14px Barlow, sans-serif'; g.fillStyle = 'rgba(215,235,225,.75)';
-  g.textAlign = 'right'; g.fillText('t (ms)', W - 8, y0 + 20);
-  g.textAlign = 'left'; g.fillText('u (u.a.)', W / 2 + 8, 18);
-}
-
-/* ---------- frequency frieze (log scale 0.1 Hz – 300 kHz) ---------- */
-const XLO = 0.1, XHI = 300000, XL = Math.log10(XHI / XLO);
-const px = f => Math.max(0, Math.min(100, Math.log10(f / XLO) / XL * 100));
-const SOURCES = [
-  ['Tempête en mer', 0.1, 10], ['Éruption volcanique', 0.5, 20], ['Tonnerre', 0.5, 20],
-  ['Sifflet pour chien', 25000, 40000], ['Capteur de recul', 40000, 48000], ['Écholocation chauve-souris', 20000, 200000]
-];
-const RANGES = [
-  ['Éléphant', 16, 12000], ['Chat', 45, 64000], ['Chien', 67, 45000],
-  ['Souris', 2300, 92000], ['Chauve-souris', 2000, 110000], ['Dauphin', 20, 150000]
-];
-const MARKS = [['← Baleine : 7 Hz', 7, 'start'], ['Papillon de nuit : 300 kHz →', 300000, 'end']];
-const ALL = [];
-// Spectrum band under the screen: the three domains, the limits of human hearing and the frequency played.
-{
-  const z = [[XLO,20,'Infrasons','#4a5558'],[20,20000,'Audibles (humain)','#2f8f6f'],[20000,XHI,'Ultrasons','#4a5558']];
-  $('specZ').innerHTML = z.map(([a,b,t,c]) => `<div style="flex:${px(b)-px(a)};background:${c}">${t}</div>`).join('');
-  $('specT').innerHTML = [[20,'lim'],[100],[1000],[10000,'l'],[20000,'lim r']].map(([f, c]) => `<span style="left:${px(f)}%"${c ? ` class="${c}"` : ''}>${fmtF(f)}</span>`).join('');
-}
-function bar([n, a, b], cls){
-  const i = ALL.push([a, b]) - 1, l = px(a), w = px(b) - l;
-  return `<div class="rw"><div class="br ${cls}" id="br${i}" data-c="${l + w / 2}" title="${n} : ${fmtF(a)} – ${fmtF(b)}" style="left:${l}%;width:${w}%"><span>${n}</span></div></div>`;
-}
-{
-  const z = [[XLO,20,'Infrasons','#4a5558'],[20,20000,'Audibles (humain)','#2f8f6f'],[20000,XHI,'Ultrasons','#4a5558']];
-  $('frise').innerHTML =
-    `<div class="ticks">${[[1],[20,'lim'],[100],[1000],[10000,'l'],[20000,'lim r'],[100000]].map(([f, c]) => `<span style="left:${px(f)}%"${c ? ` class="${c}"` : ''}>${fmtF(f)}</span>`).join('')}</div>` +
-    `<div class="rows"><div class="gsrc"><div class="cap">Sources de sons</div>` +
-      SOURCES.map(r => bar(r, 'src')).join('') +
-      `</div><div class="gani"><div class="cap">Ce qu'entendent les animaux</div>` +
-      RANGES.map(r => bar(r, '')).join('') +
-      MARKS.map(([n,f,side]) =>
-        `<div class="rw"><div class="mk" style="${side === 'start' ? 'left:' + px(f) : 'right:' + (100 - px(f))}%">${n}</div></div>`).join('') +
-    `</div></div>` +
-    `<div class="fc" id="fc"><b id="fcTxt"></b></div>`;
-}
-// A label that does not fit inside its bar moves beside it, on the side with room.
-function fitLabels(){
-  document.querySelectorAll('.br').forEach(b => {
-    b.classList.remove('out', 'r');
-    const sp = b.firstElementChild;
-    if (sp.scrollWidth + 12 > b.clientWidth){ b.classList.add('out'); if (Number(b.dataset.c) < 50) b.classList.add('r'); }
-  });
-}
-const roF = new ResizeObserver(fitLabels); roF.observe($('frise'));
-function updateFrise(){
-  const x = px(st.f);
-  $('fc').style.left = x + '%';
-  $('fc').classList.toggle('flip', x > 75);
-  $('fcTxt').textContent = fmtF(st.f);
-  const nz = isNoise(st.wave);
-  $('fc').style.display = nz ? 'none' : '';
-  ALL.forEach(([a, b], i) => $('br' + i).classList.toggle('on', !nz && !st.exam && st.f >= a && st.f <= b));
-}
-
-/* ---------- sound level scale (0 – 130 dB(A)) ---------- */
-const dbx = L => Math.max(0, Math.min(100, L / 130 * 100));
-{
-  const Z = [[0,80,'Sous le seuil de nocivité (8 h par jour)','#2f8f6f'],[80,85,'','#c9a227'],[85,87,'','#e07b2a'],[87,120,'Dangereux','#c8423c'],[120,130,'Douleur','#8e1f1f']];
-  $('dbbar').innerHTML = Z.map(([a,b,t,c]) => `<div style="flex:${b-a};background:${c}" title="${a} – ${b} dB(A)">${t}</div>`).join('');
-  $('dbticks').innerHTML = [[0,'0'],[30,'30','mh'],[50,'50<i class="mh"> conversation</i>'],[80,'80'],[87,'87','mh'],[120,'120']]
-    .map(([v,t,c]) => `<span style="left:${dbx(v)}%"${c ? ` class="${c}"` : ''}>${t}</span>`).join('');
-}
-// Mini gauges: same colours and scales as the two friezes.
-function grad(zs, x){ return 'linear-gradient(90deg,' + zs.map(([a, b, , c]) => `${c} ${x(a)}%,${c} ${x(b)}%`).join(',') + ')'; }
-$('mgL').style.background = grad([[0,80,'','#2f8f6f'],[80,85,'','#c9a227'],[85,87,'','#e07b2a'],[87,120,'','#c8423c'],[120,130,'','#8e1f1f']], dbx);
-function fmtDur(h){
-  if (h >= 1){ const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm ? `${hh} h ${mm} min` : `${hh} h`; }
-  const m = h * 60;
-  return m >= 1 ? nf(m, m < 10 ? 1 : 0) + ' min' : Math.max(1, Math.round(m * 60)) + ' s';
-}
-function updateDb(L){
-  const show = typeof L === 'number';
-  $('dbc').style.display = show ? '' : 'none';
-  if (show){ const x = dbx(L); $('dbc').style.left = x + '%'; $('dbc').classList.toggle('flip', x > 75); $('dbcTxt').textContent = fmtDB(L); }
-  $('expTxt').textContent = L === null ? 'Silence'
-    : L === undefined ? 'Ultrason : pas de valeur en dB(A)'
-    : L < 80 ? 'Sous 80 dB(A) : sous le seuil de nocivité sur 8 h'
-    : 'Même dose que 8 h à 80 dB(A) en ' + fmtDur(8 / 2 ** ((L - 80) / 3));
-}
-
-/* ---------- frieze details in projection ---------- */
-$('fdetBtn').addEventListener('click', () => {
-  const on = !document.body.classList.contains('fdet');
-  document.body.classList.toggle('fdet', on);
-  $('fdetBtn').setAttribute('aria-pressed', on);
-  $('fdetBtn').textContent = on ? 'Masquer les sources et les animaux' : 'Afficher les sources et les animaux';
-  requestAnimationFrame(() => { fitLabels(); draw(); });
-});
-
-/* ---------- frieze toggles (remembered in this browser) ---------- */
-const FT = {cSrc:'hide-src', cAni:'hide-ani'};
-try { const v = JSON.parse(localStorage.getItem('gs-frises')); if (v) Object.keys(FT).forEach(k => { if (k in v) $(k).checked = v[k]; }); } catch(e){}
-function applyFT(){
-  const box = $('frises'), saved = {};
-  Object.entries(FT).forEach(([k, c]) => { box.classList.toggle(c, !$(k).checked); saved[k] = $(k).checked; });
-  try { localStorage.setItem('gs-frises', JSON.stringify(saved)); } catch(e){}
-  requestAnimationFrame(() => { fitLabels(); draw(); });
-}
-Object.keys(FT).forEach(k => $(k).addEventListener('change', applyFT));
-$('dbTop').append(document.querySelector('.dbscale'), $('spec'));
-$('dbTop').hidden = false; $('bench').classList.add('dbt');
-applyFT();
-
-/* ---------- frequency measurement activity ---------- */
-// One editable row per point: type t in ms, or click on the screen. An empty row waits for a value.
-let pending = 0;
-const msVal = t => String(Math.round(t * 1000) / 1000);
-function renderMeasure(){
-  const rows = st.cur.length + pending, list = $('plist');
-  list.hidden = $('ptsHead').hidden = !rows;
-  const amp = v => (v < 0 ? '−' : '') + nf(Math.abs(v), 2) + ' u.a.';
-  const grew = rows > list.children.length;
-  if (list.children.length !== rows){
-    list.innerHTML = Array.from({length: rows}, (_, i) => `<div class="prow">
-      <input type="text" class="pname" maxlength="3" data-n="${i}" aria-label="Nom du point">
-      <label>t =<input type="number" step="any" min="0" data-i="${i}" aria-label="Temps du point ${PN(i)} en ms"> ms</label>
-      <span class="amp" id="pa${i}"></span>
-      <button type="button" class="del" data-i="${i}" aria-label="Supprimer le point ${PN(i)}">✕</button></div>`).join('');
-  }
-  list.querySelectorAll('.pname').forEach(inp => { const i = Number(inp.dataset.n); if (document.activeElement !== inp) inp.value = i < st.cur.length ? PN(i) : ''; inp.disabled = i >= st.cur.length; });
-  list.querySelectorAll('input[data-i]').forEach(inp => {
-    const i = Number(inp.dataset.i), t = st.cur[i];
-    if (document.activeElement !== inp) inp.value = t === undefined ? '' : msVal(t);
-    { const v = sigAt(t ?? 0); $('pa' + i).innerHTML = t === undefined ? '' : `<span class="ul">u =</span><span class="uv">${(v < 0 ? '−' : '') + nf(Math.abs(v), 2)}</span><span class="uu">u.a.</span>`; }
-  });
-  const full = st.cur.length + pending >= MAXPT;
-  $('pAdd').disabled = full;
-  if (!full) ptFull(false);
-  fitPlist();
-  if (grew) list.scrollTop = list.scrollHeight;
-}
-// Shown when the student tries to place a fifth point.
-let ptFullT = 0;
-function ptFull(on){
-  clearTimeout(ptFullT); $('ptMax').hidden = !on;
-  if (on) ptFullT = setTimeout(() => { $('ptMax').hidden = true; fitPlist(); }, 4000);
-  fitPlist();
-}
-// Only the list of points scrolls: it gets the room left in the Activités tab, so neither the panel nor the screen grows.
-function fitPlist(){
-  const list = $('plist'), pane = $('p-act'), cell = pane.parentElement, panel = document.querySelector('.panel');
-  list.style.maxHeight = '0px';
-  // The activities share one cell too: measure the content of Calcul de fréquence itself.
-  let bottom = $('actFreq').getBoundingClientRect().top;
-  for (const c of $('actFreq').children){ const r = c.getBoundingClientRect(); if (r.height) bottom = Math.max(bottom, r.bottom); }
-  // In projection the panel is as tall as the screen: the list may use all the room down to its bottom edge.
-  const limit = document.body.classList.contains('proj')
-    ? panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom)
-    : cell.getBoundingClientRect().bottom;
-  const free = limit - bottom;
-  list.style.maxHeight = Math.max(46, Math.floor(free)) + 'px';   // at least one row stays visible
-}
-addEventListener('resize', () => fitPlist());
-// Feedback and correction texts change the height of the activity: refit the list after each click on Vérifier.
-$('mChk').addEventListener('click', () => requestAnimationFrame(fitPlist));
-$('plist').addEventListener('change', e => {
-  const nm = e.target.closest('.pname');
-  if (nm){ const i = Number(nm.dataset.n), v = nm.value.trim().slice(0, 3); if (v && i < st.cur.length) st.nm[i] = v; update(); return; }
-  const inp = e.target.closest('input[data-i]'); if (!inp) return;
-  const i = Number(inp.dataset.i), v = Number(inp.value);
-  if (inp.value === '' || !(v >= 0)) return;
-  if (i < st.cur.length) st.cur[i] = v; else { addPt(v); pending = 0; }
-  update();
-});
-$('plist').addEventListener('click', e => {
-  const b = e.target.closest('.del'); if (!b) return;
-  const i = Number(b.dataset.i);
-  if (i < st.cur.length) delPt(i); else pending = 0;
-  update();
-});
-$('pAdd').addEventListener('click', () => {
-  if (!pending && st.cur.length < MAXPT) pending = 1;
-  update();
-  const last = $('plist').querySelector('.prow:last-child input'); if (last) last.focus();
-});
-$('mChk').addEventListener('click', () => {
-  const fb = $('mFb'), u = Number($('mF').value);
-  fb.className = 'warn';
-  if (isNoise(st.wave)){ fb.textContent = 'Un bruit n\'a pas de fréquence unique : choisis un son pour cette activité.'; return; }
-  if (!u){ fb.textContent = 'Saisis d\'abord ta fréquence en hertz.'; return; }
-  const err = Math.abs(u - st.f) / st.f;
-  if (err <= 0.05){ fb.className = 'warn ok'; fb.textContent = `Juste ! Ton résultat est à ${nf(err * 100, 1)} % de la fréquence réglée.`; }
-  else if (err <= 0.15){ fb.className = 'warn ko'; fb.textContent = 'Presque : vérifie le placement des points sur les sommets, ou le nombre de périodes.'; }
-  else { fb.className = 'warn ko'; fb.textContent = 'Pas encore : vérifie la conversion de T en secondes, puis le calcul f = 1 ÷ T.'; }
-});
-// More precise method: measure several periods visible on the screen, then divide.
-function nPer(T){
-  const n = Math.min(5, Math.floor(10 * tbNow() / T));
-  return n < 2 ? '' : ` Plus précis : mesure ${n} périodes d'un coup. Ici ${n} × T = ${fmtT(n * T)}, donc T = ${fmtT(n * T)} ÷ ${n} ≈ ${fmtT(T)}.`;
-}
-$('mSol').addEventListener('click', () => {
-  const el = $('mSolTxt'), T = 1000 / st.f;
-  el.hidden = false;
-  el.textContent = isNoise(st.wave) ? 'Un bruit n\'a pas de période.'
-    : `T = ${fmtT(T)} = ${nf(T / 1000, 6)} s ; f = 1 ÷ T = ${fmtF(st.f)}.` + (lvl === 'cap' ? ' Rappel : 1 ms = 0,001 s (on divise par 1 000).' : '') + nPer(T);
-  fitPlist();
-});
-
-/* ---------- light / dark theme (remembered in this browser) ---------- */
-function setTheme(light){
-  document.documentElement.classList.toggle('light', light);
-  $('thBtn').textContent = light ? '☾' : '☀';
-  const t = light ? 'Passer en thème sombre' : 'Passer en thème clair';
-  $('thBtn').title = t; $('thBtn').setAttribute('aria-label', t); $('thBtn').setAttribute('aria-pressed', light);
-  try { localStorage.setItem('gs-theme', light ? 'light' : 'dark'); } catch(e){}
-  requestAnimationFrame(() => { fitLabels(); draw(); });
-}
-$('thBtn').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('light')));
-try { if (localStorage.getItem('gs-theme') === 'light') setTheme(true); } catch(e){}
-
-/* ---------- custom dropdowns (the hidden <select> stays the source of value) ---------- */
-var DD = [];
-document.querySelectorAll('#p-osc select').forEach(sel => {
-  const wrap = document.createElement('div'); wrap.className = 'dd';
-  sel.before(wrap); wrap.append(sel);
-  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ddb';
-  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
-  const lab = document.querySelector(`label[for="${sel.id}"]`); if (lab) btn.setAttribute('aria-label', lab.textContent);
-  const list = document.createElement('ul'); list.className = 'ddl'; list.setAttribute('role', 'listbox'); list.hidden = true;
-  wrap.append(btn, list);
-  let act = -1;
-  const opts = () => [...sel.options];
-  function render(){
-    list.innerHTML = opts().map((o, i) => `<li role="option" data-i="${i}" aria-selected="${o.value === sel.value}"${i === act ? ' class="act"' : ''}>${o.textContent}</li>`).join('');
-  }
-  function sync(){ btn.textContent = sel.options[sel.selectedIndex]?.textContent || ''; btn.disabled = sel.disabled; if (sel.disabled) close(); }
-  function open(){ DD.forEach(d => d.close()); act = sel.selectedIndex; render(); list.hidden = false; wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
-    list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'}); }
-  function close(){ list.hidden = true; wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
-  function pick(i){ sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); sync(); close(); btn.focus(); }
-  btn.addEventListener('click', () => list.hidden ? open() : close());
-  list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(Number(li.dataset.i)); });
-  btn.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
-      e.preventDefault(); e.stopPropagation();
-      if (list.hidden){ open(); return; }
-      act = Math.max(0, Math.min(sel.options.length - 1, act + (e.key === 'ArrowDown' ? 1 : -1))); render();
-      list.querySelector('.act')?.scrollIntoView({block:'nearest'});
-    } else if ((e.key === 'Enter' || e.key === ' ') && !list.hidden){ e.preventDefault(); e.stopPropagation(); pick(act); }
-    else if (e.key === 'Escape' && !list.hidden){ e.stopPropagation(); close(); }
-  });
-  DD.push({sync, close, wrap});
-});
-document.addEventListener('click', e => DD.forEach(d => { if (!d.wrap.contains(e.target)) d.close(); }));
-function ddSync(){ if (DD) DD.forEach(d => d.sync()); }
-
-/* ---------- settings sub-tabs ---------- */
-$('regSeg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  document.querySelectorAll('#regSeg button').forEach(x => x.setAttribute('aria-checked', x === b));
-  ['osc', 'niv', 'fri'].forEach(k => $('reg-' + k).hidden = k !== b.dataset.r);
-});
-
-/* ---------- activity sub-tabs ---------- */
-let bsK = 'dur';
-let curAct = 'freq';
-function setAct(k){
-  curAct = k;
-  const sel = k === 'exp' && bsK === 'aud' ? 'aud' : k;
-  document.querySelectorAll('#actSeg button').forEach(b => b.setAttribute('aria-checked', b.dataset.a === sel));
-  $('actFreq').hidden = k !== 'freq'; $('actAge').hidden = k !== 'age';
-  $('actSob').hidden = k !== 'sob'; $('actExp').hidden = k !== 'exp';
-  if (k !== 'sob') $('fig').classList.remove('listen');
-  $('dbq').hidden = k !== 'exp' || bsK !== 'dur' || expQ === null;
-  $('fig').classList.toggle('aud', k === 'exp' && bsK === 'aud' && audQ !== null);
-  syncDbTop();
-}
-// The sound-level scale is shown only for Bruit et santé, at the top, across the screen and the panel.
-// The top slot always shows a scale above the oscilloscope: the hearing spectrum, or the sound-level scale in Bruit et santé.
-function syncDbTop(){
-  const on = !$('p-act').hidden && curAct === 'exp' && bsK === 'dur';
-  if (on === !document.querySelector('#dbTop .dbscale').hidden) return;
-  document.querySelector('#dbTop .dbscale').hidden = !on; $('spec').hidden = on;
-  requestAnimationFrame(() => { draw(); fitLabels(); fitPlist(); });
-}
-function setBs(k){
-  bsK = k;
-  $('bsDur').hidden = k !== 'dur'; $('bsAud').hidden = k !== 'aud';
-  setAct('exp');
-}
-
-/* ---------- activity: audiogramme (fictitious profiles, never a measurement) ---------- */
-// Hearing thresholds in dB HL. AC = air conduction (125 Hz – 8 kHz), BC = bone conduction (250 Hz – 4 kHz).
-const AF = [125, 250, 500, 1000, 2000, 4000, 8000];
-// "ans" is the expected answer: noise-induced loss is one kind of perceptive (sensorineural) loss.
-const APROF = {
-  normal: {ans:'normal', ac:[10,10,5,5,10,10,15], bc:[null,5,5,5,10,10,null],
-    why:'seuils entre 0 et 20 dB, courbes superposées.'},
-  trans: {ans:'trans', ac:[50,45,45,40,35,30,35], bc:[null,5,10,10,10,15,null],
-    why:'conduction osseuse normale, conduction aérienne avec des seuils élevés : les courbes sont écartées. L\'oreille externe ou moyenne transmet mal le son (bouchon, otite…).'},
-  percep: {ans:'percep', ac:[25,30,40,50,60,70,80], bc:[null,25,35,45,55,65,null],
-    why:'seuils élevés sur les deux conductions, courbes superposées : l\'oreille interne ou le nerf auditif est atteint, le plus souvent définitivement.'},
-  bruit: {ans:'percep', ac:[10,10,15,15,30,60,30], bc:[null,10,15,15,30,55,null],
-    why:'courbes superposées avec une encoche à 4 kHz, forme typique de la surdité due au bruit. Elle est définitive, d\'où la prévention.'}
-};
-const ANAME = {normal:'une audition normale', trans:'une surdité de transmission', percep:'une surdité de perception', bruit:'une surdité de perception due au bruit'};
-const audS = {ok:0, n:0};
-let audQ = null;
-let audP = null;
-function drawAud(p){
-  audP = p;
-  const fw = fig.clientWidth || 1000, fh = fig.clientHeight || 640;
-  const H = Math.max(420, Math.round(fh)), W = Math.max(600, Math.round(fw)), L = 90, Rr = 40, T = 90, B = 70, pw = W - L - Rr, ph = H - T - B;
-  const X = i => L + i / (AF.length - 1) * pw, Y = db => T + (db + 10) / 130 * ph;
-  let g = '';
-  g += `<rect x="${L}" y="${Y(-10)}" width="${pw}" height="${Y(20) - Y(-10)}" fill="#d9efe0"/>`;
-  for (let db = -10; db <= 120; db += 10){
-    g += `<line x1="${L}" x2="${L + pw}" y1="${Y(db)}" y2="${Y(db)}" stroke="#c8cdc9" stroke-width="${db === 0 ? 2 : 1}"/>`;
-    g += `<text x="${L - 12}" y="${Y(db) + 7}" text-anchor="end" font-size="17" fill="#4a5256">${db}</text>`;
-  }
-  AF.forEach((f, i) => {
-    g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T + ph}" stroke="#c8cdc9"/>`;
-    g += `<text x="${X(i)}" y="${T - 14}" text-anchor="middle" font-size="17" fill="#4a5256">${f >= 1000 ? f / 1000 + ' k' : f}</text>`;
-  });
-  g += `<text x="${L + pw}" y="30" text-anchor="end" font-size="19" fill="#1c2023" font-weight="600">Fréquence (Hz)</text>`;
-  g += `<text transform="translate(26 ${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="19" fill="#1c2023" font-weight="600">Seuil d'audition (dB HL)</text>`;
-  const ac = p.ac.map((v, i) => [X(i), Y(v)]);
-  g += `<polyline points="${ac.map(q => q.join(',')).join(' ')}" fill="none" stroke="#c8423c" stroke-width="4"/>`;
-  ac.forEach(([x, y]) => g += `<circle cx="${x}" cy="${y}" r="9" fill="#c8423c"/>`);
-  const bc = p.bc.map((v, i) => v === null ? null : [X(i), Y(v)]).filter(Boolean);
-  g += `<polyline points="${bc.map(q => q.join(',')).join(' ')}" fill="none" stroke="#1f6fb8" stroke-width="3.5" stroke-dasharray="12 8"/>`;
-  bc.forEach(([x, y]) => g += `<circle cx="${x}" cy="${y}" r="8" fill="#1f6fb8"/>`);
-  g += `<g font-size="17" fill="#1c2023"><line x1="${L + 6}" x2="${L + 40}" y1="${H - 29}" y2="${H - 29}" stroke="#c8423c" stroke-width="4"/><circle cx="${L + 23}" cy="${H - 29}" r="8" fill="#c8423c"/><text x="${L + 50}" y="${H - 23}">conduction aérienne (casque)</text>`;
-  g += `<line x1="${L + 320}" x2="${L + 354}" y1="${H - 29}" y2="${H - 29}" stroke="#1f6fb8" stroke-width="3.5" stroke-dasharray="8 5"/><circle cx="${L + 337}" cy="${H - 29}" r="7" fill="#1f6fb8"/><text x="${L + 364}" y="${H - 23}">conduction osseuse (vibreur)</text>`;
-  g += `</g><g font-size="17" fill="#1c2023"><rect x="${L}" y="16" width="26" height="16" fill="#d9efe0" stroke="#9fcfb0"/><text x="${L + 34}" y="30">audition normale (0 à 20 dB)</text></g>`;
-  $('audg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" font-family="Barlow, sans-serif">${g}</svg>`;
-}
-$('audNew').addEventListener('click', () => {
-  const keys = Object.keys(APROF); let k; do { k = pick(keys); } while (audQ && k === audQ && keys.length > 1);
-  audQ = k;
-  const j = v => v === null ? null : Math.max(-5, v + Math.round((Math.random() * 2 - 1) * 1) * 5);
-  const ac = APROF[k].ac.map(j);
-  // bone conduction is never worse than air conduction
-  const bc = APROF[k].bc.map((v, i) => v === null ? null
-    : APROF[k].ans === 'trans' ? Math.min(j(v), ac[i]) : Math.max(-5, ac[i] - pick([0, 5])));
-  drawAud({ac, bc});
-  $('fig').classList.add('aud');
-  document.querySelectorAll('#audAns button').forEach(b => { b.disabled = false; b.classList.remove('qa-ok', 'qa-ko'); });
-  $('audFb').className = 'fb'; $('audFb').textContent = '';
-  eyeSync();
-});
-function audAnswer(b){
-  const ans = APROF[audQ].ans, good = b ? b.dataset.p === ans : null;
-  if (b){ audS.n++; if (good) audS.ok++; }
-  $('audScore').textContent = `${audS.ok} / ${audS.n}`;
-  document.querySelectorAll('#audAns button').forEach(x => { x.disabled = true; if (x.dataset.p === ans) x.classList.add('qa-ok'); });
-  if (b && !good) b.classList.add('qa-ko');
-  $('audFb').className = 'fb ' + (good === null ? '' : good ? 'ok' : 'ko');
-  $('audFb').textContent = (good === null ? 'Réponse : c' : good ? 'Juste ! C' : 'Non. C') + `'était ${ANAME[audQ]} : ${APROF[audQ].why}`;
-  eyeSync();
-}
-$('audAns').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !audQ || b.disabled) return;
-  audAnswer(b);
-});
-$('audEye').addEventListener('click', () => { if (audQ && !$('audEye').disabled) audAnswer(null); });
-
-/* ---------- activity: son ou bruit ? ---------- */
-const sobS = {ok:0, n:0, ans:null};
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const KLAB = {pur:'un son pur', complexe:'un son complexe', bruit:'un bruit'};
-$('sobNew').addEventListener('click', async () => {
-  const k = pick(['pur', 'complexe', 'bruit']);
-  const w = k === 'pur' ? 'sine' : k === 'complexe' ? pick(['triangle', 'square', 'sawtooth']) : pick(NOISES);
-  sobS.ans = k;
-  setExam(true);
-  $('fig').classList.add('listen');
-  setF(Math.round(150 * 10 ** (Math.random() * Math.log10(20)) / 10) * 10);
-  setWave(w);
-  if (!st.playing) await start();
-  document.querySelectorAll('#sobAns button').forEach(b => { b.disabled = false; b.classList.remove('qa-ok', 'qa-ko'); });
-  $('sobFb').className = 'fb'; $('sobFb').textContent = '';
-  $('sobQ').textContent = 'Écoute : son pur, son complexe ou bruit (au sens physique) ?';
-  eyeSync();
-});
-function sobAnswer(b){
-  const good = b ? b.dataset.k === sobS.ans : null;
-  if (b){ sobS.n++; if (good) sobS.ok++; }
-  $('sobScore').textContent = `${sobS.ok} / ${sobS.n}`;
-  document.querySelectorAll('#sobAns button').forEach(x => { x.disabled = true; if (x.dataset.k === sobS.ans) x.classList.add('qa-ok'); });
-  if (b && !good) b.classList.add('qa-ko');
-  const what = sobS.ans === 'pur' ? 'un son pur' : sobS.ans === 'complexe' ? 'un son complexe (' + VLAB[st.wave].toLowerCase() + ')' : 'un bruit ' + VLAB[st.wave].toLowerCase();
-  const why = sobS.ans === 'pur' ? 'une seule fréquence, la courbe est une sinusoïde régulière.'
-    : sobS.ans === 'complexe' ? 'la courbe se répète (elle a une période), mais ce n\'est pas une sinusoïde.'
-    : 'de nombreuses fréquences mélangées, la courbe est irrégulière et ne se répète pas.';
-  $('sobFb').className = 'fb ' + (good === null ? '' : good ? 'ok' : 'ko');
-  const fq = sobS.ans === 'bruit' ? 'Fréquence : aucune fréquence unique.' : `Fréquence : ${fmtF(st.f)}.`;
-  $('sobFb').innerHTML = '';
-  $('sobFb').append((good === null ? 'Réponse : c' : good ? 'Juste ! C' : 'Non. C') + `'était ${what} : ${why}`, document.createElement('br'));
-  const fb = document.createElement('b'); fb.className = 'sobf'; fb.textContent = fq; $('sobFb').append(fb);
-  // Physics calls "noise" a signal with no period; in PSE a noise is also any unwanted sound.
-  const nt = document.createElement('span'); nt.className = 'sobn'; nt.textContent = 'En PSE, on appelle aussi « bruit » tout son gênant ou désagréable, même s\'il est périodique.';
-  $('sobFb').append(document.createElement('br'), nt);
-  sobS.ans = null;
-  $('fig').classList.remove('listen');
-  setExam(false);
-  eyeSync();
-}
-$('sobAns').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !sobS.ans) return;
-  sobAnswer(b);
-});
-$('sobEye').addEventListener('click', () => { if (sobS.ans) sobAnswer(null); });
-
-/* ---------- activity: durée d'exposition ---------- */
-// Equal-energy rule: 8 h at 80 dB(A); each +3 dB halves the duration.
-const expS = {ok:0, n:0};
-let expQ = null;
-const EXP = [[83,'4 h'],[86,'2 h'],[89,'1 h'],[92,'30 min'],[95,'15 min'],[98,'7 min 30 s'],[101,'3 min 45 s']];
-const EXPCH = ['8 h','4 h','2 h','1 h','30 min','15 min','7 min 30 s','3 min 45 s'];
-$('expAns').innerHTML = EXPCH.map(d => `<button type="button" data-d="${d}" disabled>${d}</button>`).join('');
-$('expNew').addEventListener('click', () => {
-  let q; do { q = pick(EXP); } while (expQ && q[0] === expQ[0]);
-  expQ = q;
-  $('expL').textContent = q[0] + ' dB(A)';
-  document.querySelectorAll('#expAns button').forEach(b => { b.disabled = false; b.classList.remove('qa-ok', 'qa-ko'); });
-  $('expFb').className = 'fb'; $('expFb').textContent = '';
-  const x = dbx(q[0]); $('dbq').style.left = x + '%'; $('dbq').classList.toggle('flip', x > 75);
-  $('dbqTxt').textContent = q[0] + ' dB(A)'; $('dbq').hidden = false;
-  eyeSync();
-});
-function expAnswer(b){
-  const good = b ? b.dataset.d === expQ[1] : null;
-  if (b){ expS.n++; if (good) expS.ok++; }
-  $('expScore').textContent = `${expS.ok} / ${expS.n}`;
-  document.querySelectorAll('#expAns button').forEach(x => { x.disabled = true; if (x.dataset.d === expQ[1]) x.classList.add('qa-ok'); });
-  if (b && !good) b.classList.add('qa-ko');
-  const steps = (expQ[0] - 80) / 3;
-  $('expFb').className = 'fb ' + (good === null ? '' : good ? 'ok' : 'ko');
-  $('expFb').textContent = (good === null ? 'Réponse : ' : good ? 'Juste ! ' : 'Non. ') + `${expQ[0]} dB(A), c'est 80 + ${steps} × 3 dB : on divise 8 h par 2, ${steps} fois → ${expQ[1]}.`;
-  eyeSync();
-}
-$('expAns').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !expQ || b.disabled) return;
-  expAnswer(b);
-});
-$('expEye').addEventListener('click', () => { if (expQ && !$('expEye').disabled) expAnswer(null); });
-// The eye is usable only while a question waits for an answer.
-function eyeSync(){
-  $('sobEye').disabled = !sobS.ans;
-  $('expEye').disabled = !document.querySelector('#expAns button:not(:disabled)');
-  $('audEye').disabled = !document.querySelector('#audAns button:not(:disabled)');
-}
-$('actSeg').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const a = b.dataset.a;
-  if (a === 'aud') setBs('aud'); else if (a === 'exp') setBs('dur'); else setAct(a);
-});
-
-/* ---------- help ---------- */
-function setHelp(open){ $('help').hidden = !open; $('kbBtn').classList.toggle('on', open); if (open){ setKb(false); $('helpX').focus(); } else $('kbBtn').focus(); }
-$('helpBtn').addEventListener('click', () => setHelp(true));
-$('helpX').addEventListener('click', () => setHelp(false));
-$('help').addEventListener('click', e => { if (e.target === $('help')) setHelp(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('help').hidden){ setHelp(false); e.kbHandled = true; } }, true);
-
-/* ---------- activity stop / restart ---------- */
-function quietAll(){ if (st.sweep) endSweep(null); if (st.playing) stop(); }
-const ACT = {
-  freq: {
-    stop(){ quietAll(); },
-    reset(){ quietAll(); clearPts(); pending = 0; $('mF').value = '';   // values stay hidden: only the eye reveals them
-      $('mFb').textContent = ''; $('mFb').className = 'warn'; $('mSolTxt').hidden = true; update(); }
-  },
-  age: {
-    stop(){ quietAll(); },
-    reset(){ quietAll(); res.up = res.down = null; showRes(''); }
-  },
-  sob: {
-    stop(){ quietAll(); if (sobS.ans){ sobS.ans = null; $('fig').classList.remove('listen'); setExam(false);
-      document.querySelectorAll('#sobAns button').forEach(b => b.disabled = true); $('sobQ').innerHTML = 'Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.'; } },
-    reset(){ ACT.sob.stop(); sobS.ok = sobS.n = 0; $('sobScore').textContent = '0 / 0';
-      document.querySelectorAll('#sobAns button').forEach(b => { b.disabled = true; b.classList.remove('qa-ok', 'qa-ko'); });
-      $('sobFb').className = 'fb'; $('sobFb').textContent = ''; $('sobQ').textContent = 'Écoute le signal et observe l\'oscilloscope.'; }
-  },
-  dur: {
-    stop(){ quietAll(); document.querySelectorAll('#expAns button').forEach(b => b.disabled = true); },
-    reset(){ quietAll(); expS.ok = expS.n = 0; $('expScore').textContent = '0 / 0'; expQ = null; $('expL').textContent = '—';
-      document.querySelectorAll('#expAns button').forEach(b => { b.disabled = true; b.classList.remove('qa-ok', 'qa-ko'); });
-      $('expFb').className = 'fb'; $('expFb').textContent = ''; $('dbq').hidden = true; }
-  },
-  aud: {
-    stop(){ quietAll(); document.querySelectorAll('#audAns button').forEach(b => b.disabled = true); },
-    reset(){ quietAll(); audS.ok = audS.n = 0; $('audScore').textContent = '0 / 0'; audQ = null; audP = null; $('fig').classList.remove('aud');
-      document.querySelectorAll('#audAns button').forEach(b => { b.disabled = true; b.classList.remove('qa-ok', 'qa-ko'); });
-      $('audFb').className = 'fb'; $('audFb').textContent = ''; draw(); }
-  }
-};
-document.querySelector('.panel').addEventListener('click', e => {
-  const b = e.target.closest('.ic[data-c]'); if (!b) return;
-  const k = b.closest('.actctl').dataset.a;
-  ACT[k][b.dataset.c]();   // ■ stop (score kept) · ↻ reset (score, question, points)
-  eyeSync();
-});
-
-/* ---------- class level: Bac Pro or CAP (remembered in this browser) ---------- */
-// CAP: no audiogram (not in the CAP programme), oscilloscope set to Auto, unit conversion recalled in corrections.
-let lvl = 'bacpro';
-function setLvl(v){
-  lvl = v;
-  document.body.classList.toggle('lvl-cap', v === 'cap');
-  document.querySelectorAll('[data-lvl]').forEach(b => b.setAttribute('aria-checked', b.dataset.lvl === v));
-  $('lvlTxt').textContent = v === 'cap' ? 'CAP' : 'Bac Pro';
-  if (v === 'cap'){
-    if (bsK === 'aud') setBs('dur');
-    st.tbAuto = st.vsAuto = true; $('tbAuto').checked = $('vsAuto').checked = true;
-  }
-  try { localStorage.setItem('gs-lvl', v); } catch(e){}
-  update();
-}
-document.querySelectorAll('[data-lvl]').forEach(b => b.addEventListener('click', () => { setLvl(b.dataset.lvl); b.blur(); }));
-try { const v = localStorage.getItem('gs-lvl'); if (v === 'cap') setLvl('cap'); } catch(e){}
-
-/* ---------- keyboard shortcuts ---------- */
-function setKb(open){ $('kbPop').hidden = !open; $('kbBtn').setAttribute('aria-expanded', open); }
-$('kbBtn').addEventListener('click', e => { e.stopPropagation(); setHelp(true); });
-document.addEventListener('click', e => { if (!e.target.closest('.kbwrap')) setKb(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('kbPop').hidden){ setKb(false); e.kbHandled = true; } });
-document.addEventListener('keydown', e => {
-  const t = e.target;
-  if (e.ctrlKey || e.metaKey || e.altKey || t.closest('input, select, textarea')) return;
-  if (e.key.startsWith('Arrow') && t.closest('[role=tab], .dd')) return;
-  let done = true;
-  if (e.key === ' ' && t.tagName !== 'BUTTON') $('play').click();
-  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !isNoise(st.wave))
-    setF(st.f * (e.shiftKey ? 2 : 2 ** (1 / 12)) ** (e.key === 'ArrowRight' ? 1 : -1));
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){
-    const d = Math.max(-60, Math.min(0, rel(st.a) + (e.shiftKey ? 6 : 1) * (e.key === 'ArrowUp' ? 1 : -1)));
-    setA(100 * 10 ** (d / 20));
-  }
-  else if (e.key === 'p' || e.key === 'P') $('projBtn').click();
-
-  else done = false;
-  if (done) e.preventDefault();
-});
-
-/* ---------- tabs and projection ---------- */
-const TABS = ['gen', 'osc', 'act'];
-function showTab(k){
-  // Entering Activités hides the values: the class must measure. Only the eye reveals them.
-  if (k === 'act' && $('p-act').hidden && !st.exam && !st.sweep) setExam(true);
-  TABS.forEach(t => { $('t-' + t).setAttribute('aria-selected', t === k); $('p-' + t).hidden = t !== k; });
-  syncDbTop();
-}
-TABS.forEach((t, i) => {
-  $('t-' + t).addEventListener('click', () => showTab(t));
-  $('t-' + t).addEventListener('keydown', e => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (d){ const n = TABS[(i + d + 3) % 3]; showTab(n); $('t-' + n).focus(); }
-  });
-});
-function setProj(on){
-  const hb = document.querySelector('.hbtns');
-  if (on) document.querySelector('.etat').append(hb); else document.querySelector('.hright').prepend(hb);
-  document.body.classList.toggle('proj', on);
-  $('projBtn').textContent = on ? '✕ Quitter' : '⛶ Projection';
-  $('projBtn').setAttribute('aria-pressed', on);
-  if (on){ try { const p = document.documentElement.requestFullscreen?.(); if (p) p.catch(() => {}); } catch(e){} }
-  else if (document.fullscreenElement){ try { document.exitFullscreen().catch(() => {}); } catch(e){} }
-  requestAnimationFrame(() => { draw(); fitLabels(); fitPlist(); });
-}
-$('projBtn').addEventListener('click', () => setProj(!document.body.classList.contains('proj')));
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('proj')) setProj(false); });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !e.kbHandled && document.body.classList.contains('proj')) setProj(false);
-});
-
-/* ---------- readouts ---------- */
-/* ---------- loud warning: shown each time the level goes above 85 dB(A) while sound plays ---------- */
-let loudOn = false, loudT = 0;
-function loudWarn(L){
-  const hi = st.playing && typeof L === 'number' && L > 85;
-  if (hi && !loudOn){ $('loud').hidden = false; clearTimeout(loudT); loudT = setTimeout(() => { $('loud').hidden = true; }, 5000); }
-  if (!hi){ $('loud').hidden = true; clearTimeout(loudT); }
-  loudOn = hi;
-}
-function update(){
-  const f = st.f, T = 1000 / f, tb = tbNow();
-  renderWave();
-  const nz = isNoise(st.wave);
-  $('fTxt').textContent = nz ? '—' : fmtF(f);
-  $('nzNote').hidden = !nz;
-  if (nz) $('nzDesc').textContent = 'Bruit ' + VLAB[st.wave].toLowerCase() + ' : ' + NDESC[st.wave][0].toLowerCase() + NDESC[st.wave].slice(1);
-  $('fctl').hidden = nz; $('presGrp').hidden = nz;
-  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', !nz && Math.abs(Number(b.dataset.f) - f) < 0.5));
-  const L = dBA();
-  $('as').value = rel(st.a);
-  $('calSt').textContent = !!cal[calKey()]?.ok
-    ? 'Niveau calculé à partir de ta mesure au sonomètre (estimation).'
-    : 'Valeurs indicatives tant que tu n\'as pas calibré ce ' + (nz ? 'bruit' : 'son') + ' avec un sonomètre.';
-  $('tbTxt').textContent = fmtT(tb) + ' / div' + (st.tbAuto ? ' (auto)' : '');
-  const vs = vsNow();
-  $('vsTxt').textContent = nf(vs,1) + ' u.a. / div' + (st.vsAuto ? ' (auto)' : '');
-  $('tb').value = String(tb); $('tb').disabled = st.tbAuto;
-  $('vs').value = String(vs); $('vs').disabled = st.vsAuto;
-  $('playAct').textContent = st.playing ? '■ Arrêter' : '▶ Démarrer';
-  $('led').classList.toggle('on', st.playing);
-  $('nyq').hidden = f <= 22000;
-  $('ledTxt').textContent = st.playing ? 'Son en cours' : 'Son arrêté';
-
-  const hide = (id, txt) => { const el = $(id); el.textContent = st.exam ? '?' : txt; el.classList.toggle('hidden-val', st.exam); };
-  const dom = f < 20 ? 'Infrason' : f > 20000 ? 'Ultrason' : 'Audible';
-  hide('rT', nz ? '—' : fmtT(T));
-  hide('rF', nz ? '—' : fmtF(f));
-  $('specM').hidden = nz || st.exam; $('specM').style.left = px(f) + '%';
-  $('specV').textContent = fmtF(f); $('specM').classList.toggle('flipL', px(f) > 88); $('specM').classList.toggle('flipR', px(f) < 6);
-  { const m = $('mgL').firstChild; m.hidden = typeof L !== 'number'; if (!m.hidden) m.style.left = dbx(L) + '%'; }
-  hide('rD', nz ? 'Bruit ' + VLAB[st.wave].toLowerCase() : dom);
-  hide('rH', nz ? 'Aucune' : dom !== 'Audible' ? 'Inaudible' : f < 200 ? 'Grave' : f <= 2000 ? 'Médium' : 'Aigu');
-  $('rL').textContent = (typeof L === 'number' && !cal[calKey()]?.ok ? '≈ ' : '') + fmtDB(L).replace('-', '−');
-  $('rLlab').title = cal[calKey()]?.ok ? 'Niveau calibré au sonomètre' : 'Niveau estimé (non calibré)';
-  $('estNote').hidden = typeof L !== 'number' || !!cal[calKey()]?.ok;
-  $('aTxt').textContent = (typeof L === 'number' && !cal[calKey()]?.ok ? '≈ ' : '') + fmtDB(L);
-  loudWarn(L);
-  updateDb(L);
-  $('rL').classList.remove('hidden-val');
-  renderMeasure();
-  updateFrise();
-  ddSync();
-  draw();
-}
-
-const ro = new ResizeObserver(draw); ro.observe(fig);
-setF(440);
-}
-</script>
-</body>
+		<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
+			<div class="mbox">
+				<div class="mhead">
+					<h2 id="helpT">Mode d'emploi</h2>
+					<button type="button" id="helpX" class="ghost" aria-label="Fermer">✕</button>
+				</div>
+				<div class="mbody">
+					<section>
+						<h3>Démarrer</h3>
+						<ul>
+							<li>
+								Baissez le volume de l'ordinateur, puis cliquez sur <b>▶ Démarrer</b> en haut du
+								panneau. Le témoin passe au vert : <b>Son en cours</b>.
+							</li>
+							<li>
+								<b>Projection</b> (en haut à droite) affiche l'application en plein écran pour la
+								classe, avec les mesures en gros caractères. <b>✕ Quitter</b> pour en sortir.
+							</li>
+							<li>
+								<b>☀ / ☾</b> passe en thème clair ou sombre. Le thème clair est plus lisible dans
+								une salle très éclairée.
+							</li>
+							<li><b>ⓘ</b> ouvre les raccourcis et ce mode d'emploi.</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Expérience de base : comparer deux sons</h3>
+						<ul>
+							<li>
+								Jouez un premier son, puis <b>Réglages › Mémoriser la trace</b> : la courbe reste
+								affichée en pointillés violets.
+							</li>
+							<li>
+								Changez la fréquence ou le niveau : les deux courbes se superposent. Plus aigu, les
+								oscillations sont plus serrées (période plus courte) ; plus fort, elles sont plus
+								hautes (amplitude plus grande).
+							</li>
+							<li>
+								C'est la façon la plus directe de faire caractériser un son par sa fréquence et son
+								niveau sonore.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Raccourcis clavier</h3>
+						<ul class="keys2">
+							<li><kbd>Espace</kbd> démarrer ou arrêter le son</li>
+							<li><kbd>←</kbd> <kbd>→</kbd> fréquence d'un demi-ton plus grave ou plus aiguë</li>
+							<li>
+								<kbd>Maj</kbd> + <kbd>←</kbd> <kbd>→</kbd> fréquence d'une octave (÷ 2 ou × 2)
+							</li>
+							<li><kbd>↑</kbd> <kbd>↓</kbd> intensité de 1 dB</li>
+							<li><kbd>Maj</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> intensité de 6 dB</li>
+							<li><kbd>P</kbd> entrer en projection ou en sortir</li>
+							<li><kbd>Échap</kbd> fermer une fenêtre, puis quitter la projection</li>
+							<li><kbd>Entrée</kbd> valider une saisie (fréquence, point, calibration)</li>
+						</ul>
+						<p class="mnote">
+							Les raccourcis ne s'appliquent pas pendant qu'on écrit dans un champ.
+						</p>
+					</section>
+					<section>
+						<h3>Niveau Bac Pro / CAP</h3>
+						<ul>
+							<li>
+								Le choix <b>Niveau</b> (CAP ou Bac Pro), en haut du panneau de droite, adapte
+								l'application à la classe. Il est mémorisé dans le navigateur.
+							</li>
+							<li>
+								<b>CAP</b> : l'activité Audiogramme est masquée (hors programme de CAP), les
+								sensibilités de l'oscilloscope passent en Auto et la correction du calcul de
+								fréquence rappelle la conversion des ms en s.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Onglet Générateur</h3>
+						<ul>
+							<li>
+								<b>Type de signal</b> : <b>Son pur</b> (sinusoïde), <b>Son complexe</b> (triangle,
+								carré, dent de scie) ou <b>Bruit</b> (blanc, rose, brun, bleu, violet, gris). Un
+								bruit n'a pas de fréquence : les réglages de fréquence disparaissent.
+							</li>
+							<li>
+								<b>Fréquence</b> : curseur, saisie en Hz (valider avec <kbd>Entrée</kbd>) ou
+								flèches. Au-delà d'environ 22 kHz, l'ordinateur n'émet plus de son.
+							</li>
+							<li>
+								<b>Niveau sonore (intensité)</b> : curseur ou flèches, affiché en dB(A). La PSE
+								parle d'« intensité », la physique-chimie de « niveau d'intensité sonore » : c'est
+								la même grandeur. Au-delà de 85 dB(A), une alerte rappelle de vérifier le volume de
+								la salle.
+							</li>
+							<li>
+								<b>Fréquences de référence</b> : infrasons, sons audibles et ultrasons en un clic.
+								Le bouton de la fréquence jouée est surligné.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Onglet Réglages</h3>
+						<ul>
+							<li>
+								<b>Oscilloscope</b> : base de temps (horizontal) et sensibilité verticale, en manuel
+								ou <b>Auto</b>. <b>Mémoriser la trace</b> garde la courbe en pointillés violets pour
+								comparer deux sons ; <b>Tout effacer</b> la retire avec les points.
+							</li>
+							<li>
+								<b>Niveau</b> : sans calibration, les dB(A) sont <b>estimés</b> (signe ≈). Pour des
+								valeurs réelles : lancez un son, mesurez au sonomètre (ou avec une application) à la
+								place des élèves, saisissez la valeur lue et cliquez sur <b>Calibrer</b>. À refaire
+								si vous changez le volume de l'ordinateur.
+							</li>
+							<li>
+								<b>Frises</b> : choisissez ce qu'affiche le bouton
+								<b>Afficher les sources et les animaux</b>, sous l'oscilloscope : sources de sons,
+								animaux, ou les deux.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Points de mesure</h3>
+						<ul>
+							<li>
+								<b>Clic gauche</b> sur l'écran : placer un point (8 au plus), ou le faire glisser.
+							</li>
+							<li>
+								<b>Clic droit</b> sur un point (<b>appui long</b> sur tablette) : changer son nom ou
+								son temps t, ou le supprimer.
+							</li>
+							<li>
+								Les coordonnées s'affichent à côté du point sous la forme <b>A(t ; u)</b> : t en ms,
+								u en u.a. (unité arbitraire : l'écran montre la forme du signal, pas une tension
+								réelle).
+							</li>
+							<li>
+								La liste des points (saisie au clavier, ajout avec <b>＋</b>, suppression avec
+								<b>✕</b>) se trouve dans <b>Activités → Calcul de fréquence</b>.
+								<b>4 points maximum</b> : deux pour une période, deux de plus pour mesurer plusieurs
+								périodes.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Onglet Activités</h3>
+						<ul>
+							<li>
+								Les boutons en haut à droite sont les mêmes partout : le bouton
+								<b>aléatoire</b> (flèches croisées) pose une nouvelle question tirée au hasard, l'<b
+									>œil</b
+								>
+								révèle la réponse sans compter de point, <b>↻</b> réinitialise (score, question et
+								points effacés). <b>■</b> arrête le balayage ou la question en cours : il n'apparaît
+								que dans <b>Âge de l'oreille</b> et <b>Son ou bruit ?</b> ; ailleurs, le bouton
+								<b>Son en cours / Arrêter</b> suffit.
+							</li>
+							<li>
+								<b>Calcul de fréquence</b> : le bouton <b>aléatoire</b> tire un son mystère au
+								hasard et cache les valeurs ; l'<b>œil</b> les révèle ou les cache à nouveau, sans
+								changer le son. Les valeurs se cachent automatiquement quand on ouvre l'onglet
+								<b>Activités</b>. Le champ <b>Fréquence secrète</b>, à gauche des boutons (et dans
+								le Générateur quand les valeurs sont cachées), permet de choisir le son de
+								l'exercice : tapez la valeur puis <kbd>Entrée</kbd>, la classe ne voit que des
+								points. L'élève place deux points, calcule T puis f = 1 ÷ T et clique sur
+								<b>Vérifier</b>.
+							</li>
+							<li>
+								<b>Âge de l'oreille</b> : balayage de 8 à 20 kHz en fréquence <b>croissante</b> ou
+								<b>décroissante</b>. De préférence au casque : beaucoup de haut-parleurs coupent
+								avant 16 kHz. Repère indicatif, pas un diagnostic.
+							</li>
+							<li>
+								<b>Son ou bruit ?</b> : « bruit » au sens physique (signal sans période) ; la
+								correction rappelle le sens PSE (son gênant). L'écran est masqué pendant la
+								question, l'élève répond à l'oreille. La courbe et la fréquence s'affichent avec la
+								correction.
+							</li>
+							<li>
+								<b>Bruit et santé</b> : durée d'exposition (règle des 3 dB à partir de 8 h à 80
+								dB(A) ; le niveau tiré n'est jamais joué). L'échelle des niveaux sonores remplace
+								alors le spectre auditif au-dessus de l'oscilloscope, avec le niveau tiré.
+							</li>
+							<li>
+								<b>Audiogramme</b> (Bac Pro) : audiogramme fictif à lire : audition normale, surdité
+								de transmission ou surdité de perception, dont la forme due au bruit avec l'encoche
+								à 4 kHz. Ses seuils sont en dB HL, à ne pas confondre avec les dB(A) du niveau
+								sonore.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Code couleur</h3>
+						<ul class="ccode">
+							<li>
+								<span class="sw" style="background: var(--set)"></span><b>Orange</b> : ce que l'on
+								règle (fréquence, intensité, sensibilités, choix sélectionnés).
+							</li>
+							<li>
+								Au-dessus de l'oscilloscope, le <b>spectre auditif</b> (infrasons, audibles,
+								ultrasons, bornes 20 Hz et 20 kHz) montre en permanence où se situe la fréquence
+								jouée ; dans Bruit et santé, il laisse la place à l'échelle des niveaux sonores.
+							</li>
+							<li>
+								<span class="sw" style="background: var(--meas)"></span><b>Bleu</b> : ce que
+								l'oscilloscope mesure (période, fréquence, domaine, hauteur, niveau sonore, points).
+								« Hauteur (grave / aigu) » : en physique, la hauteur d'un son est la sensation grave
+								ou aiguë, liée à la fréquence ; ce n'est pas la hauteur de la courbe. « Domaine
+								(spectre) » : la PSE parle de « spectre audible », la physique-chimie de « domaine
+								de fréquences ».
+							</li>
+							<li>
+								<span class="sw" style="background: var(--muted)"></span><b>Gris</b> : les noms des
+								grandeurs.
+							</li>
+							<li>
+								<span class="sw" style="background: #2f8f4e"></span><b>Vert / rouge</b> : son en
+								cours ou arrêté, bonne ou mauvaise réponse.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Limites à connaître</h3>
+						<ul>
+							<li>
+								Les haut-parleurs d'ordinateur restituent mal les sons très graves et très aigus :
+								un son inaudible peut venir du matériel, pas de l'oreille.
+							</li>
+							<li>
+								L'application n'est ni un sonomètre ni un audiogramme : les valeurs sont
+								pédagogiques.
+							</li>
+							<li>
+								Les réglages de thème, de frises et de calibration sont mémorisés dans le navigateur
+								de cet ordinateur uniquement.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Auteur et licences</h3>
+						<ul>
+							<li>
+								Conçu par <b class="auth">Vivien CAPO</b>, professeur de lycée professionnel (PSE),
+								avec l'aide de Claude (Anthropic) pour l'écriture du code.
+								<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a>
+							</li>
+							<li>
+								<b class="cr">Code</b> :
+								<a href="https://opensource.org/license/mit" target="_blank" rel="noopener"
+									>licence MIT</a
+								>, libre d'utilisation, de modification et de redistribution, en conservant le nom
+								de l'auteur.
+							</li>
+							<li>
+								<b class="cr">Contenus pédagogiques</b> (textes, activités, corrections) : licence
+								<a
+									href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr"
+									target="_blank"
+									rel="noopener"
+									>CC BY-NC 4.0</a
+								>, réutilisation libre en citant l'auteur, sans usage commercial.
+							</li>
+						</ul>
+					</section>
+				</div>
+			</div>
+		</div>
+		<div class="ptpop" id="ptPop" role="dialog" aria-label="Modifier le point" hidden>
+			<div class="pph">Modifier le point</div>
+			<label>Nom<input type="text" id="ppName" maxlength="3" autocomplete="off" /></label>
+			<label>t (ms)<input type="number" id="ppT" step="any" min="0" /></label>
+			<div class="ppu">u (u.a.) <b id="ppU">–</b><span>se lit sur la courbe</span></div>
+			<div class="ppb">
+				<button type="button" id="ppDel" class="ghost">Supprimer</button
+				><button type="button" id="ppOk">Valider</button>
+			</div>
+		</div>
+		<script type="module" src="/src/main.js"></script>
+	</body>
 </html>

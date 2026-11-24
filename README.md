@@ -6,14 +6,14 @@ Application web pédagogique pour **voir et entendre** un son : un générateur 
 
 Conçue pour la **PSE** en **Bac Pro** (1re, module B3) et en **CAP** (module B4), ainsi que pour la **physique-chimie** en **2nde Bac Pro** et en **CAP** (module « Acoustique »).
 
-L'application tient en un seul fichier `index.html` : aucune installation, aucun compte, aucune donnée envoyée.
+L'application distribuée tient en un seul fichier `index.html` : aucune installation, aucun compte, aucune donnée envoyée.
 
 ---
 
 ## Utilisation
 
 - **En ligne** : ouvrir la page publiée sur GitHub Pages.
-- **Hors ligne** : télécharger `index.html` et l'ouvrir dans un navigateur récent (Chrome, Edge, Firefox).
+- **Hors ligne** : télécharger le fichier `index.html` construit (`dist/index.html`) et l'ouvrir dans un navigateur récent (Chrome, Edge, Firefox).
 
 Avant de démarrer un son, **baisser le volume de l'ordinateur**.
 
@@ -24,11 +24,13 @@ Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les racco
 ## Fonctionnalités
 
 ### Générateur
+
 - **Son pur** (sinusoïde), **son complexe** (triangle, carré, dent de scie) et **bruits colorés** (blanc, rose, brun, bleu, violet, gris).
 - Fréquence de 10 Hz à 22 kHz : curseur, saisie en Hz ou fréquences de référence (infrasons, audibles, ultrasons).
 - Intensité affichée en **dB(A)**, estimée ou **calibrée au sonomètre**.
 
 ### Oscilloscope
+
 - Base de temps et sensibilité verticale réglables, en manuel ou automatique.
 - Mesures affichées au-dessus de l'écran, à position fixe : **période T, fréquence f, domaine (spectre)** (infrason, audible, ultrason, bruit), **hauteur (grave / aigu)** et **niveau sonore (intensité)** avec une mini-jauge.
 - Base de temps et sensibilité en **Auto par défaut**.
@@ -36,22 +38,25 @@ Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les racco
 - Trace mémorisée pour comparer deux sons.
 
 ### Frises
+
 - **Spectre auditif**, affiché en permanence au-dessus de l'oscilloscope (échelle logarithmique) : infrasons / audibles / ultrasons, bornes 20 Hz et 20 kHz, repère 10 kHz et repère bleu de la fréquence jouée.
 - **Échelle des niveaux sonores** de 0 à 130 dB(A), à la même place, dans Bruit et santé : seuils du Code du travail (80, 85 et 87 dB(A)) et durée d'exposition équivalente.
 - **Sources et animaux**, sous l'oscilloscope, sur demande (« Afficher les sources et les animaux ») : sources de sons (tempête, volcan, tonnerre, sifflet pour chien, capteur de recul, chauve-souris) et plages d'audition de plusieurs animaux.
 
 ### Activités
-| Activité | Discipline | Objectif |
-|---|---|---|
-| **Calcul de fréquence** | Maths-sciences | Lire la période sur l'écran et calculer f = 1 / T, avec vérification |
-| **Âge de l'oreille** | PSE | Balayage de 8 à 20 kHz pour repérer sa limite d'audition (repère indicatif) |
-| **Son ou bruit ?** | PSE, maths-sciences | Reconnaître à l'oreille un son pur, un son complexe ou un bruit (écran masqué) |
-| **Bruit et santé** | PSE | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué) |
-| **Audiogramme** (Bac Pro) | PSE | Lire un audiogramme fictif : audition normale, surdité de transmission, surdité de perception |
+
+| Activité                  | Discipline          | Objectif                                                                                      |
+| ------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
+| **Calcul de fréquence**   | Maths-sciences      | Lire la période sur l'écran et calculer f = 1 / T, avec vérification                          |
+| **Âge de l'oreille**      | PSE                 | Balayage de 8 à 20 kHz pour repérer sa limite d'audition (repère indicatif)                   |
+| **Son ou bruit ?**        | PSE, maths-sciences | Reconnaître à l'oreille un son pur, un son complexe ou un bruit (écran masqué)                |
+| **Bruit et santé**        | PSE                 | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué)          |
+| **Audiogramme** (Bac Pro) | PSE                 | Lire un audiogramme fictif : audition normale, surdité de transmission, surdité de perception |
 
 Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire** (nouveau son ou nouvelle question), **œil** (révéler ou cacher les valeurs), **↻ Réinitialiser** ; **■ Arrêter** dans Âge de l'oreille et Son ou bruit ?. Une **fréquence secrète** (champ masqué) permet à l'enseignant de choisir le son de Calcul de fréquence sans que la classe la voie.
 
 ### Classe
+
 - **Niveau CAP ou Bac Pro**, choisi en haut du panneau de droite et mémorisé dans le navigateur. En CAP : activité Audiogramme masquée (hors programme), sensibilités de l'oscilloscope en automatique, rappel de la conversion ms → s dans la correction.
 - **Mode projection** plein écran, mesures en gros caractères.
 - **Thème sombre ou clair**.
@@ -63,36 +68,36 @@ Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire*
 
 ### PSE – 1re Bac Pro, module B3 « Le bruit au quotidien »
 
-| Objectif ciblé | Dans l'application |
-|---|---|
-| Indiquer les caractéristiques physiques du son | Générateur, oscilloscope, « Son ou bruit ? » |
-| Identifier les paramètres de dangerosité du son | Échelle des niveaux, « Durée d'exposition » |
-| Décrire le mécanisme de perception auditive | Frise des fréquences, « Âge de l'oreille » (en partie) |
+| Objectif ciblé                                                          | Dans l'application                                        |
+| ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Indiquer les caractéristiques physiques du son                          | Générateur, oscilloscope, « Son ou bruit ? »              |
+| Identifier les paramètres de dangerosité du son                         | Échelle des niveaux, « Durée d'exposition »               |
+| Décrire le mécanisme de perception auditive                             | Frise des fréquences, « Âge de l'oreille » (en partie)    |
 | Identifier les conséquences du bruit sur la santé et sur la vie sociale | « Audiogramme » (surdité de transmission / de perception) |
-| Mesures collectives, prévention, protection | À traiter avec d'autres supports |
+| Mesures collectives, prévention, protection                             | À traiter avec d'autres supports                          |
 
 ### PSE – CAP, module B4 « Le bruit au quotidien »
 
-| Objectif ciblé | Dans l'application |
-|---|---|
-| Caractériser le bruit par son intensité et sa fréquence | Générateur, oscilloscope, « Son ou bruit ? », frise des fréquences |
-| Identifier les deux grandeurs à prendre en compte pour préserver son audition | Échelle des niveaux, « Durée d'exposition » |
-| Identifier les effets du bruit sur l'organisme | « Âge de l'oreille » |
-| Trajet du son dans l'oreille, prévention, protecteurs individuels | À traiter avec d'autres supports |
+| Objectif ciblé                                                                | Dans l'application                                                 |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Caractériser le bruit par son intensité et sa fréquence                       | Générateur, oscilloscope, « Son ou bruit ? », frise des fréquences |
+| Identifier les deux grandeurs à prendre en compte pour préserver son audition | Échelle des niveaux, « Durée d'exposition »                        |
+| Identifier les effets du bruit sur l'organisme                                | « Âge de l'oreille »                                               |
+| Trajet du son dans l'oreille, prévention, protecteurs individuels             | À traiter avec d'autres supports                                   |
 
 L'audiogramme dépasse les attendus du CAP : il est masqué au niveau CAP.
 
 ### Physique-chimie – 2nde Bac Pro et CAP, « Acoustique : comment caractériser et exploiter un signal sonore ? »
 
-| Capacité | Dans l'application |
-|---|---|
-| Déterminer la période ou la fréquence d'un son pur | Points de mesure, « Calcul de fréquence » |
-| Caractériser un son par sa fréquence et son niveau d'intensité acoustique | Générateur, mesures |
-| Exploiter une échelle de niveau d'intensité acoustique | Échelle des niveaux sonores |
-| Classer les sons du plus grave au plus aigu | Fréquences de référence, hauteur affichée |
-| Connaître les seuils de dangerosité et de douleur | Échelle des niveaux sonores |
-| Mesurer le niveau d'intensité acoustique | Non : nécessite un vrai sonomètre |
-| Atténuation phonique, capteurs piézoélectriques, transmission par canal sonore | Non : manipulations avec du matériel |
+| Capacité                                                                       | Dans l'application                        |
+| ------------------------------------------------------------------------------ | ----------------------------------------- |
+| Déterminer la période ou la fréquence d'un son pur                             | Points de mesure, « Calcul de fréquence » |
+| Caractériser un son par sa fréquence et son niveau d'intensité acoustique      | Générateur, mesures                       |
+| Exploiter une échelle de niveau d'intensité acoustique                         | Échelle des niveaux sonores               |
+| Classer les sons du plus grave au plus aigu                                    | Fréquences de référence, hauteur affichée |
+| Connaître les seuils de dangerosité et de douleur                              | Échelle des niveaux sonores               |
+| Mesurer le niveau d'intensité acoustique                                       | Non : nécessite un vrai sonomètre         |
+| Atténuation phonique, capteurs piézoélectriques, transmission par canal sonore | Non : manipulations avec du matériel      |
 
 Vocabulaire : l'application affiche des **dB(A)** (vocabulaire de la PSE) ; la physique-chimie parle de **niveau d'intensité acoustique** en **dB**.
 
@@ -112,9 +117,32 @@ Vocabulaire : l'application affiche des **dB(A)** (vocabulaire de la PSE) ; la p
 ## Sources
 
 - Seuils d'exposition au bruit : Code du travail, articles R4431-2 et suivants ; INRS, dossier « Bruit » (règle des 3 dB, 80 / 85 / 87 dB(A)).
-- Âge de l'oreille : Wang M. et al. (2021), *Extended high-frequency audiometry in healthy adults with different age groups*, Journal of Otolaryngology – Head & Neck Surgery.
+- Âge de l'oreille : Wang M. et al. (2021), _Extended high-frequency audiometry in healthy adults with different age groups_, Journal of Otolaryngology – Head & Neck Surgery.
 - Plages d'audition des animaux : données compilées par l'université d'État de Louisiane (LSU) et IFAW.
 - Pondération A : norme IEC 61672.
+
+---
+
+## Développement
+
+Le code source est dans `src/` ; l'application distribuée reste **un seul fichier** `index.html`, produit par le build.
+
+```
+index.html        page (structure)
+src/style.css     styles
+src/main.js       interface (DOM, audio, oscilloscope, activités)
+src/lib/          logique pure testée : format, scales, acoustics, signal, exercises
+tests/            tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)
+```
+
+| Commande        | Rôle                                                  |
+| --------------- | ----------------------------------------------------- |
+| `npm install`   | installe les outils                                   |
+| `npm run dev`   | serveur de développement                              |
+| `npm run build` | produit `dist/index.html` (fichier unique)            |
+| `npm run check` | format + lint + tests + build + tests de bout en bout |
+
+Les tests de bout en bout demandent les navigateurs Playwright (`npx playwright install chromium firefox`).
 
 ---
 
@@ -124,7 +152,7 @@ Outil conçu par **Vivien CAPO** ([vivien-capo.fr](https://vivien-capo.fr)), pro
 
 Les choix pédagogiques, la vérification des contenus et les tests en classe relèvent de l'enseignant.
 
-Technologies : HTML, CSS et JavaScript, Web Audio API, sans bibliothèque externe.
+Technologies : HTML, CSS et JavaScript, Web Audio API, sans bibliothèque externe à l'exécution (Vite, Vitest et Playwright servent seulement au développement).
 
 L'historique des versions est dans [`CHANGELOG.md`](CHANGELOG.md).
 

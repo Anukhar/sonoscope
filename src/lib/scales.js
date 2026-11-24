@@ -1,0 +1,37 @@
+// Échelles : fréquence (curseur logarithmique, frise), base de temps, sensibilité, niveau sonore.
+
+export const FMIN = 10;
+export const FMAX = 22000;
+const LR = Math.log10(FMAX / FMIN);
+
+export const TBS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]; // ms/div
+export const VSS = [0.1, 0.2, 0.5, 1, 2, 5]; // u.a./div
+
+// Curseur (0 à 1000) <-> fréquence (10 Hz à 22 kHz), échelle logarithmique.
+export const s2f = (s) => FMIN * 10 ** ((s / 1000) * LR);
+export const f2s = (f) => (1000 * Math.log10(f / FMIN)) / LR;
+
+// Frise des fréquences : 0,1 Hz à 300 kHz, position en %.
+export const XLO = 0.1;
+export const XHI = 300000;
+const XL = Math.log10(XHI / XLO);
+export const px = (f) => Math.max(0, Math.min(100, (Math.log10(f / XLO) / XL) * 100));
+
+// Échelle des niveaux : 0 à 130 dB(A), position en %.
+export const dbx = (L) => Math.max(0, Math.min(100, (L / 130) * 100));
+
+// Base de temps automatique : environ 2,5 périodes sur les 10 divisions.
+export function autoTimebase(f) {
+	const target = (2.5 * (1000 / f)) / 10;
+	return TBS.find((v) => v >= target) || TBS[TBS.length - 1];
+}
+
+// Sensibilité automatique : le signal (amplitude 3 u.a. à 100 %) tient dans 3,5 divisions.
+export function autoSensitivity(a) {
+	const ua = (3 * a) / 100;
+	if (!ua) return 1;
+	return VSS.find((v) => ua / v <= 3.5) || VSS[VSS.length - 1];
+}
+
+// Intensité relative en dB par rapport à 100 %, bornée à -60.
+export const rel = (a) => (a > 0 ? Math.max(-60, Math.round(20 * Math.log10(a / 100))) : -60);
