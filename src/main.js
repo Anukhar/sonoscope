@@ -1,5 +1,5 @@
 import './style.css';
-import { nf, fmtF, fmtT, fmtDB, fmtDur, fmtU } from './lib/format.js';
+import { nf, fmtF, fmtT, fmtDB, fmtU } from './lib/format.js';
 import {
 	FMIN,
 	FMAX,
@@ -7,23 +7,21 @@ import {
 	VSS,
 	s2f,
 	f2s,
-	XLO,
-	XHI,
-	px,
 	dbx,
 	autoTimebase,
 	autoSensitivity,
 	rel
 } from './lib/scales.js';
-import { NOISES, isNoise, AW, levelDBA, exposureHours } from './lib/acoustics.js';
+import { NOISES, isNoise, AW, levelDBA } from './lib/acoustics.js';
 import { signalAt } from './lib/signal.js';
 import { addPoint, clearPoints, deletePoint, msVal, pointName, MAXPT } from './lib/points.js';
 import { NZA, noise } from './noise-tables.js';
 import { drawScope } from './scope.js';
+import { initFriezes } from './friezes.js';
 import { initPoints } from './points-ui.js';
 import { st, cal, saveCal, resetCal } from './state.js';
 import { createAudio } from './audio.js';
-import { readJSON, readText, writeJSON, writeText } from './storage.js';
+import { readText, writeText } from './storage.js';
 import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 {
 	const wrap = (els) => {
@@ -367,187 +365,8 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		drawScope({ cv, fig, st, tb: tbNow(), vs: vsNow(), noise });
 	}
 
-	/* ---------- frequency frieze (log scale 0.1 Hz – 300 kHz) ---------- */
-	const SOURCES = [
-		['Tempête en mer', 0.1, 10],
-		['Éruption volcanique', 0.5, 20],
-		['Tonnerre', 0.5, 20],
-		['Sifflet pour chien', 25000, 40000],
-		['Capteur de recul', 40000, 48000],
-		['Écholocation chauve-souris', 20000, 200000]
-	];
-	const RANGES = [
-		['Éléphant', 16, 12000],
-		['Chat', 45, 64000],
-		['Chien', 67, 45000],
-		['Souris', 2300, 92000],
-		['Chauve-souris', 2000, 110000],
-		['Dauphin', 20, 150000]
-	];
-	const MARKS = [
-		['← Baleine : 7 Hz', 7, 'start'],
-		['Papillon de nuit : 300 kHz →', 300000, 'end']
-	];
-	const ALL = [];
-	// Spectrum band under the screen: the three domains, the limits of human hearing and the frequency played.
-	{
-		const z = [
-			[XLO, 20, 'Infrasons', '#4a5558'],
-			[20, 20000, 'Audibles (humain)', '#2f8f6f'],
-			[20000, XHI, 'Ultrasons', '#4a5558']
-		];
-		$('specZ').innerHTML = z
-			.map(([a, b, t, c]) => `<div style="flex:${px(b) - px(a)};background:${c}">${t}</div>`)
-			.join('');
-		$('specT').innerHTML = [[20, 'lim'], [100], [1000], [10000, 'l'], [20000, 'lim r']]
-			.map(([f, c]) => `<span style="left:${px(f)}%"${c ? ` class="${c}"` : ''}>${fmtF(f)}</span>`)
-			.join('');
-	}
-	function bar([n, a, b], cls) {
-		const i = ALL.push([a, b]) - 1,
-			l = px(a),
-			w = px(b) - l;
-		return `<div class="rw"><div class="br ${cls}" id="br${i}" data-c="${l + w / 2}" title="${n} : ${fmtF(a)} – ${fmtF(b)}" style="left:${l}%;width:${w}%"><span>${n}</span></div></div>`;
-	}
-	{
-		$('frise').innerHTML =
-			`<div class="ticks">${[[1], [20, 'lim'], [100], [1000], [10000, 'l'], [20000, 'lim r'], [100000]].map(([f, c]) => `<span style="left:${px(f)}%"${c ? ` class="${c}"` : ''}>${fmtF(f)}</span>`).join('')}</div>` +
-			`<div class="rows"><div class="gsrc"><div class="cap">Sources de sons</div>` +
-			SOURCES.map((r) => bar(r, 'src')).join('') +
-			`</div><div class="gani"><div class="cap">Ce qu'entendent les animaux</div>` +
-			RANGES.map((r) => bar(r, '')).join('') +
-			MARKS.map(
-				([n, f, side]) =>
-					`<div class="rw"><div class="mk" style="${side === 'start' ? 'left:' + px(f) : 'right:' + (100 - px(f))}%">${n}</div></div>`
-			).join('') +
-			`</div></div>` +
-			`<div class="fc" id="fc"><b id="fcTxt"></b></div>`;
-	}
-	// A label that does not fit inside its bar moves beside it, on the side with room.
-	function fitLabels() {
-		document.querySelectorAll('.br').forEach((b) => {
-			b.classList.remove('out', 'r');
-			const sp = b.firstElementChild;
-			if (sp.scrollWidth + 12 > b.clientWidth) {
-				b.classList.add('out');
-				if (Number(b.dataset.c) < 50) b.classList.add('r');
-			}
-		});
-	}
-	const roF = new ResizeObserver(fitLabels);
-	roF.observe($('frise'));
-	function updateFrise() {
-		const x = px(st.f);
-		$('fc').style.left = x + '%';
-		$('fc').classList.toggle('flip', x > 75);
-		$('fcTxt').textContent = fmtF(st.f);
-		const nz = isNoise(st.wave);
-		$('fc').style.display = nz ? 'none' : '';
-		ALL.forEach(([a, b], i) =>
-			$('br' + i).classList.toggle('on', !nz && !st.exam && st.f >= a && st.f <= b)
-		);
-	}
-
-	/* ---------- sound level scale (0 – 130 dB(A)) ---------- */
-	{
-		const Z = [
-			[0, 80, 'Sous le seuil de nocivité (8 h par jour)', '#2f8f6f'],
-			[80, 85, '', '#c9a227'],
-			[85, 87, '', '#e07b2a'],
-			[87, 120, 'Dangereux', '#c8423c'],
-			[120, 130, 'Douleur', '#8e1f1f']
-		];
-		$('dbbar').innerHTML = Z.map(
-			([a, b, t, c]) =>
-				`<div style="flex:${b - a};background:${c}" title="${a} – ${b} dB(A)">${t}</div>`
-		).join('');
-		$('dbticks').innerHTML = [
-			[0, '0'],
-			[30, '30', 'mh'],
-			[50, '50<i class="mh"> conversation</i>'],
-			[80, '80'],
-			[87, '87', 'mh'],
-			[120, '120']
-		]
-			.map(([v, t, c]) => `<span style="left:${dbx(v)}%"${c ? ` class="${c}"` : ''}>${t}</span>`)
-			.join('');
-	}
-	// Mini gauges: same colours and scales as the two friezes.
-	function grad(zs, x) {
-		return (
-			'linear-gradient(90deg,' +
-			zs.map(([a, b, , c]) => `${c} ${x(a)}%,${c} ${x(b)}%`).join(',') +
-			')'
-		);
-	}
-	$('mgL').style.background = grad(
-		[
-			[0, 80, '', '#2f8f6f'],
-			[80, 85, '', '#c9a227'],
-			[85, 87, '', '#e07b2a'],
-			[87, 120, '', '#c8423c'],
-			[120, 130, '', '#8e1f1f']
-		],
-		dbx
-	);
-	function updateDb(L) {
-		const show = typeof L === 'number';
-		$('dbc').style.display = show ? '' : 'none';
-		if (show) {
-			const x = dbx(L);
-			$('dbc').style.left = x + '%';
-			$('dbc').classList.toggle('flip', x > 75);
-			$('dbcTxt').textContent = fmtDB(L);
-		}
-		$('expTxt').textContent =
-			L === null
-				? 'Silence'
-				: L === undefined
-					? 'Ultrason : pas de valeur en dB(A)'
-					: L < 80
-						? 'Sous 80 dB(A) : sous le seuil de nocivité sur 8 h'
-						: 'Même dose que 8 h à 80 dB(A) en ' + fmtDur(exposureHours(L));
-	}
-
-	/* ---------- frieze details in projection ---------- */
-	$('fdetBtn').addEventListener('click', () => {
-		const on = !document.body.classList.contains('fdet');
-		document.body.classList.toggle('fdet', on);
-		$('fdetBtn').setAttribute('aria-pressed', on);
-		$('fdetBtn').textContent = on
-			? 'Masquer les sources et les animaux'
-			: 'Afficher les sources et les animaux';
-		requestAnimationFrame(() => {
-			fitLabels();
-			draw();
-		});
-	});
-
-	/* ---------- frieze toggles (remembered in this browser) ---------- */
-	const FT = { cSrc: 'hide-src', cAni: 'hide-ani' };
-	const savedFT = readJSON('gs-frises');
-	if (savedFT)
-		Object.keys(FT).forEach((k) => {
-			if (k in savedFT) $(k).checked = savedFT[k];
-		});
-	function applyFT() {
-		const box = $('frises'),
-			saved = {};
-		Object.entries(FT).forEach(([k, c]) => {
-			box.classList.toggle(c, !$(k).checked);
-			saved[k] = $(k).checked;
-		});
-		writeJSON('gs-frises', saved);
-		requestAnimationFrame(() => {
-			fitLabels();
-			draw();
-		});
-	}
-	Object.keys(FT).forEach((k) => $(k).addEventListener('change', applyFT));
-	$('dbTop').append(document.querySelector('.dbscale'), $('spec'));
-	$('dbTop').hidden = false;
-	$('bench').classList.add('dbt');
-	applyFT();
+	const friezes = initFriezes({ st, redraw: () => draw() });
+	const fitLabels = friezes.fitLabels;
 
 	/* ---------- frequency measurement activity ---------- */
 	// One editable row per point: type t in ms, or click on the screen. An empty row waits for a value.
@@ -1429,16 +1248,6 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		const dom = f < 20 ? 'Infrason' : f > 20000 ? 'Ultrason' : 'Audible';
 		hide('rT', nz ? '—' : fmtT(T));
 		hide('rF', nz ? '—' : fmtF(f));
-		$('specM').hidden = nz || st.exam;
-		$('specM').style.left = px(f) + '%';
-		$('specV').textContent = fmtF(f);
-		$('specM').classList.toggle('flipL', px(f) > 88);
-		$('specM').classList.toggle('flipR', px(f) < 6);
-		{
-			const m = $('mgL').firstChild;
-			m.hidden = typeof L !== 'number';
-			if (!m.hidden) m.style.left = dbx(L) + '%';
-		}
 		hide('rD', nz ? 'Bruit ' + VLAB[st.wave].toLowerCase() : dom);
 		hide(
 			'rH',
@@ -1460,10 +1269,9 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		$('estNote').hidden = typeof L !== 'number' || !!cal[calKey()]?.ok;
 		$('aTxt').textContent = (typeof L === 'number' && !cal[calKey()]?.ok ? '≈ ' : '') + fmtDB(L);
 		loudWarn(L);
-		updateDb(L);
+		friezes.update(L);
 		$('rL').classList.remove('hidden-val');
 		renderMeasure();
-		updateFrise();
 		ddSync();
 		draw();
 	}
