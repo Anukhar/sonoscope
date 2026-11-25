@@ -8,6 +8,7 @@ import { signalAt } from './lib/signal.js';
 import { noise } from './noise-tables.js';
 import { initPoints } from './points-ui.js';
 import { initReadouts } from './readouts.js';
+import { initSpot } from './spot.js';
 import { drawScope } from './scope.js';
 import { st } from './state.js';
 import { initDropdowns } from './ui/dropdowns.js';
@@ -22,6 +23,8 @@ const cv = document.getElementById('cv'),
 	fig = document.getElementById('fig');
 
 stackPanels();
+
+const spot = initSpot({ st, draw });
 
 const generator = initGenerator({ st, update, endSweep: () => activities.age.endSweep(null) });
 const { setF, setA, setWave, start, stop, tbNow, vsNow } = generator;
@@ -80,6 +83,7 @@ function update() {
 	friezes.update(L);
 	activities.measure.render();
 	dropdowns.sync();
+	spot.sync();
 	draw();
 }
 

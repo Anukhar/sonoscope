@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openActivity } from './helpers.js';
 
 // Parcours de base : l'application démarre, aucune erreur, les mesures réagissent aux réglages.
 test.beforeEach(async ({ page }) => {
@@ -43,7 +44,7 @@ test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page 
 	await page.locator('#t-act').click();
 	await expect(page.locator('#p-act')).toBeVisible();
 	await expect(page.locator('#rF')).toHaveText('?');
-	await page.locator('#ah-exp').click();
+	await openActivity(page, 'exp');
 	await expect(page.locator('#bsDur')).toBeVisible();
 	await page.locator('#expNew').click();
 	await expect(page.locator('#expL')).toContainText('dB(A)');
@@ -64,7 +65,7 @@ test('Âge de l’oreille : un balayage puis un clic donnent un résultat', asyn
 	const errors = watchErrors(page);
 	await page.goto('/');
 	await page.locator('#t-act').click();
-	await page.locator('#ah-age').click();
+	await openActivity(page, 'age');
 	await page.locator('#swUp').click();
 	await expect(page.locator('#swHit')).toBeEnabled();
 	await page.locator('#swHit').click();

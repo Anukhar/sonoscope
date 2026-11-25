@@ -355,6 +355,19 @@
 									<select id="vs"></select>
 								</div>
 								<div class="grp">
+									<div class="lab">
+										<label class="auto"
+											><input type="checkbox" id="spot" /> Spot (balayage animé)</label
+										>
+									</div>
+									<div class="lab">
+										<label for="sw">Vitesse du balayage</label>
+										<label class="auto"><input type="checkbox" id="swAuto" checked /> Auto</label>
+									</div>
+									<select id="sw"></select>
+									<p class="warn" id="swTxt" style="margin: 0"></p>
+								</div>
+								<div class="grp">
 									<div class="lab">Comparer deux sons</div>
 									<div class="seg sub two">
 										<button type="button" id="mem">Mémoriser la trace</button>
@@ -413,13 +426,21 @@
 											data-a="freq"
 											aria-expanded="true"
 											aria-controls="actFreq"
-											aria-disabled="true"
 										>
-											Calcul de fréquence
+											<span class="acctt">Calcul de fréquence</span>
+											<span class="qt"><span class="pill">MSP</span></span>
+										</button>
+										<button
+											type="button"
+											class="accx"
+											data-a="freq"
+											title="Fermer l'activité (sans la réinitialiser)"
+											aria-label="Fermer l'activité Calcul de fréquence"
+										>
+											×
 										</button>
 									</h4>
 									<div class="grp abody" id="actFreq" role="region" aria-labelledby="ah-freq">
-										<p class="tags"><span class="pill">MSP</span></p>
 										<div class="qh">
 											<div class="frow secrow sechd">
 												<input
@@ -514,14 +535,24 @@
 											aria-expanded="false"
 											aria-controls="actSob"
 										>
-											Son ou bruit ?
+											<span class="acctt">Son ou bruit ?</span>
+											<span class="qt"
+												><span class="pill">PSE</span><span class="pill">MSP</span></span
+											>
+										</button>
+										<button
+											type="button"
+											class="accx"
+											data-a="sob"
+											title="Fermer l'activité (sans la réinitialiser)"
+											aria-label="Fermer l'activité Son ou bruit ?"
+										>
+											×
 										</button>
 									</h4>
 									<div class="grp abody" id="actSob" role="region" aria-labelledby="ah-sob" hidden>
 										<div class="qh">
-											<span class="qt"
-												><span class="pill">PSE</span><span class="pill">MSP</span></span
-											><span class="score" id="sobScore">0 / 0</span
+											<span class="score" id="sobScore">0 / 0</span
 											><span class="actctl" data-a="sob"
 												><button
 													type="button"
@@ -589,13 +620,22 @@
 											aria-expanded="false"
 											aria-controls="actAge"
 										>
-											Âge de l'oreille
+											<span class="acctt">Âge de l'oreille</span>
+											<span class="qt"><span class="pill">PSE</span></span>
+										</button>
+										<button
+											type="button"
+											class="accx"
+											data-a="age"
+											title="Fermer l'activité (sans la réinitialiser)"
+											aria-label="Fermer l'activité Âge de l'oreille"
+										>
+											×
 										</button>
 									</h4>
 									<div class="grp abody" id="actAge" role="region" aria-labelledby="ah-age" hidden>
 										<div class="qh">
-											<span class="qt"><span class="pill">PSE</span></span
-											><span class="actctl" data-a="age"
+											<span class="actctl" data-a="age"
 												><button
 													type="button"
 													class="ic"
@@ -656,14 +696,23 @@
 											aria-expanded="false"
 											aria-controls="actExp"
 										>
-											Bruit et santé
+											<span class="acctt">Bruit et santé</span>
+											<span class="qt"><span class="pill">PSE</span></span>
+										</button>
+										<button
+											type="button"
+											class="accx"
+											data-a="exp"
+											title="Fermer l'activité (sans la réinitialiser)"
+											aria-label="Fermer l'activité Bruit et santé"
+										>
+											×
 										</button>
 									</h4>
 									<div class="grp abody" id="actExp" role="region" aria-labelledby="ah-exp" hidden>
 										<div class="bsp" id="bsDur">
 											<div class="qh">
-												<span class="qt"><span class="pill">PSE</span></span
-												><span class="score" id="expScore">0 / 0</span
+												<span class="score" id="expScore">0 / 0</span
 												><span class="actctl" data-a="dur"
 													><button
 														type="button"
@@ -724,14 +773,24 @@
 											aria-expanded="false"
 											aria-controls="bsAud"
 										>
-											Audiogramme
+											<span class="acctt">Audiogramme</span>
+											<span class="qt"
+												><span class="pill">PSE</span><span class="pill">Bac Pro</span></span
+											>
+										</button>
+										<button
+											type="button"
+											class="accx"
+											data-a="aud"
+											title="Fermer l'activité (sans la réinitialiser)"
+											aria-label="Fermer l'activité Audiogramme"
+										>
+											×
 										</button>
 									</h4>
 									<div class="bsp abody" id="bsAud" role="region" aria-labelledby="ah-aud" hidden>
 										<div class="qh">
-											<span class="qt"
-												><span class="pill">PSE</span><span class="pill">Bac Pro</span></span
-											><span class="score" id="audScore">0 / 0</span
+											<span class="score" id="audScore">0 / 0</span
 											><span class="actctl" data-a="aud"
 												><button
 													type="button"

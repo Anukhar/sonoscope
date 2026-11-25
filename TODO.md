@@ -16,7 +16,10 @@
 ## Interface
 
 - [x] Activités en accordéon, tag MSP, tag et score dans le volet (2026-11-25).
+- [x] Tags de matière dans l'en-tête ; le volet ouvert masque les autres, croix pour le refermer sans réinitialiser (2026-11-25).
+- [x] Spot animé avec vitesse de balayage Auto, delta time (2026-11-25). Retour possible : « vitesse verticale » interprétée comme la sensibilité existante.
 - [ ] **Bug (déjà présent dans la version d'origine)** : entre 600 et 860 px de large (tablette en portrait), la colonne de l'oscilloscope s'écrase à environ 66 px, car la règle `.bench.dbt` (bandeau du haut) l'emporte sur le repli en une colonne. À corriger dans `src/styles/overrides.css`.
+- [ ] Idée (rendu du spot plus réaliste) : décroissance exponentielle de la rémanence, léger halo / flou du fond de l'écran, intensité du spot qui pâlit quand le balayage est rapide. Non prioritaire : le rendu actuel suffit pour l'usage pédagogique.
 - [ ] Nouvelles activités à ajouter (liste à définir avec Vivien) ; l'accordéon tient jusqu'à environ 10 volets, au-delà prévoir des cartes filtrables (voir la maquette).
 
 ## Avant la mise en ligne (projet pas encore publié ; version 1.0.0 à la mise en ligne)

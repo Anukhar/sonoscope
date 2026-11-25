@@ -9,6 +9,11 @@ export const st = {
 	tbAuto: true,
 	vs: 1,
 	vsAuto: true,
+	spot: false, // affichage en spot (balayage animé) plutôt que la trace entière
+	spotPhase: 0, // position du spot sur l'écran, de 0 à 1
+	sw: 2, // durée d'un balayage (s)
+	swAuto: true,
+	swReal: false, // balayage à la vitesse réelle (10 × base de temps) : la trace paraît continue
 	exam: false,
 	ref: null,
 	cur: [], // points de mesure (temps en ms)

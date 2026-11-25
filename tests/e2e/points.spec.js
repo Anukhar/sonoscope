@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { openActivity } from './helpers.js';
 
 // Points de mesure de l'oscilloscope : placer, déplacer, renommer, supprimer (activité Calcul de fréquence).
 test.beforeEach(async ({ page }) => {
 	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.goto('/');
 	await page.locator('#t-act').click();
+	await openActivity(page, 'freq');
 	await expect(page.locator('#actFreq')).toBeVisible();
 });
 

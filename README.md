@@ -53,7 +53,7 @@ Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les racco
 | **Bruit et santé**        | PSE                  | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué)          |
 | **Audiogramme** (Bac Pro) | PSE                  | Lire un audiogramme fictif : audition normale, surdité de transmission, surdité de perception |
 
-Les activités se présentent en **accordéon** : un seul volet ouvert à la fois, regroupées en « Physique du son » et « Santé auditive ». Le tag de chaque activité (PSE, MSP, Bac Pro) et son score sont dans le volet déplié ; au clavier, ↑ ↓ Début Fin passent d'un en-tête à l'autre.
+Les activités se présentent en **accordéon** : un seul volet ouvert à la fois, qui masque les autres ; la croix × le referme sans réinitialiser l'activité ; au départ, toute la liste est visible. Elles sont regroupées en « Physique du son » et « Santé auditive ». Le tag de chaque activité (PSE, MSP, Bac Pro) est dans son en-tête, son score dans le volet déplié ; au clavier, ↑ ↓ Début Fin passent d'un en-tête à l'autre.
 
 Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire** (nouveau son ou nouvelle question), **œil** (révéler ou cacher les valeurs), **↻ Réinitialiser** ; **■ Arrêter** dans Âge de l'oreille et Son ou bruit ?. Une **fréquence secrète** (champ masqué) permet à l'enseignant de choisir le son de Calcul de fréquence sans que la classe la voie.
 

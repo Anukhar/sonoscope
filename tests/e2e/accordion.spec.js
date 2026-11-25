@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { openActivity } from './helpers.js';
 
 // Accordéon des activités : un volet ouvert à la fois, tags et scores dans le volet, hauteur fixe.
 const KEYS = ['freq', 'sob', 'age', 'exp', 'aud'];
 const BODY = { freq: 'actFreq', sob: 'actSob', age: 'actAge', exp: 'actExp', aud: 'bsAud' };
 
-const open = (page, k) => page.locator(`#ah-${k}`).click({ force: true });
+const open = (page, k) => openActivity(page, k);
 
 test.beforeEach(async ({ page }) => {
 	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
@@ -12,54 +13,60 @@ test.beforeEach(async ({ page }) => {
 	await page.locator('#t-act').click();
 });
 
-test('au départ : Calcul de fréquence est ouvert, les autres sont fermés', async ({ page }) => {
+test('au départ : toute la liste est visible, aucune activité n’est ouverte', async ({ page }) => {
 	for (const k of KEYS) {
-		await expect(page.locator(`#ah-${k}`)).toHaveAttribute('aria-expanded', String(k === 'freq'));
-		if (k === 'freq') await expect(page.locator(`#${BODY[k]}`)).toBeVisible();
-		else await expect(page.locator(`#${BODY[k]}`)).toBeHidden();
+		await expect(page.locator(`#ah-${k}`)).toBeVisible();
+		await expect(page.locator(`#ah-${k}`)).toHaveAttribute('aria-expanded', 'false');
+		await expect(page.locator(`#${BODY[k]}`)).toBeHidden();
 	}
+	await expect(page.locator('#actAcc .accg').first()).toBeVisible();
+	await expect(page.locator('.accx:visible')).toHaveCount(0);
 });
 
-test('un seul volet ouvert : ouvrir un volet ferme l’autre', async ({ page }) => {
-	await page.locator('#ah-sob').click();
-	await expect(page.locator('#actFreq')).toBeHidden();
-	await expect(page.locator('#actSob')).toBeVisible();
-	await expect(page.locator('#ah-freq')).toHaveAttribute('aria-expanded', 'false');
-	await expect(page.locator('#ah-sob')).toHaveAttribute('aria-expanded', 'true');
-	await expect(page.locator('#ah-sob')).toHaveAttribute('aria-disabled', 'true');
-	await expect(page.locator('#ah-freq')).not.toHaveAttribute('aria-disabled', 'true');
-});
-
-test('le volet ouvert ne se referme pas : il y en a toujours un', async ({ page }) => {
+test('la croix referme le volet et réaffiche toutes les activités', async ({ page }) => {
 	await open(page, 'freq');
-	await expect(page.locator('#actFreq')).toBeVisible();
-	await expect(page.locator('#ah-freq')).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.locator('#ah-sob')).toBeHidden();
+	await page.locator('.accx[data-a="freq"]').click();
+	await expect(page.locator('#actFreq')).toBeHidden();
+	for (const k of KEYS) {
+		await expect(page.locator(`#ah-${k}`)).toBeVisible();
+		await expect(page.locator(`#ah-${k}`)).toHaveAttribute('aria-expanded', 'false');
+	}
+	await expect(page.locator('.accx:visible')).toHaveCount(0);
+	await openActivity(page, 'sob');
+	await expect(page.locator('#actSob')).toBeVisible();
+	await expect(page.locator('#ah-freq')).toBeHidden();
+	await expect(page.locator('.accx:visible')).toHaveCount(1);
 });
 
-test('les en-têtes ne contiennent que le titre ; tags et scores sont dans le volet', async ({
+test('fermer une activité ne la réinitialise pas', async ({ page }) => {
+	await openActivity(page, 'sob');
+	await page.locator('#sobNew').click();
+	await page.locator('.accx[data-a="sob"]').click();
+	await page.locator('#ah-sob').click();
+	await expect(page.locator('#sobNew')).toBeVisible();
+	await expect(page.locator('#actSob')).toBeVisible();
+	await expect(page.locator('#sobScore')).toHaveText('0 / 0');
+});
+
+test('les en-têtes portent le titre et les tags de matière ; le score est dans le volet', async ({
 	page
 }) => {
-	const titles = {
-		freq: 'Calcul de fréquence',
-		sob: 'Son ou bruit ?',
-		age: "Âge de l'oreille",
-		exp: 'Bruit et santé',
-		aud: 'Audiogramme'
+	const heads = {
+		freq: ['Calcul de fréquence', ['MSP']],
+		sob: ['Son ou bruit ?', ['PSE', 'MSP']],
+		age: ["Âge de l'oreille", ['PSE']],
+		exp: ['Bruit et santé', ['PSE']],
+		aud: ['Audiogramme', ['PSE', 'Bac Pro']]
 	};
 	for (const k of KEYS) {
-		await expect(page.locator(`#ah-${k}`)).toHaveText(titles[k]);
-		await expect(page.locator(`#ah-${k} .pill`)).toHaveCount(0);
+		await expect(page.locator(`#ah-${k} .acctt`)).toHaveText(heads[k][0]);
+		await expect(page.locator(`#ah-${k} .pill`)).toHaveText(heads[k][1]);
+		await expect(page.locator(`#${BODY[k]} .pill`)).toHaveCount(0);
 		await expect(page.locator(`#ah-${k} .score`)).toHaveCount(0);
 	}
-	// tags dans le volet (MSP, et non « Maths-sciences »)
-	await expect(page.locator('#actFreq .pill')).toHaveText(['MSP']);
-	await expect(page.locator('#actSob .pill')).toHaveText(['PSE', 'MSP']);
-	await expect(page.locator('#actAge .pill')).toHaveText(['PSE']);
-	await expect(page.locator('#actExp .pill')).toHaveText(['PSE']);
-	await expect(page.locator('#bsAud .pill')).toHaveText(['PSE', 'Bac Pro']);
 	await expect(page.locator('#p-act')).not.toContainText(/Maths-?sciences/i);
-	// score dans le volet de « Son ou bruit ? »
-	await page.locator('#ah-sob').click();
+	await openActivity(page, 'sob');
 	await expect(page.locator('#actSob .score')).toBeVisible();
 	await expect(page.locator('#sobScore')).toHaveText('0 / 0');
 });
@@ -98,11 +105,10 @@ test('clavier : flèches, Début et Fin passent d’un en-tête à l’autre', a
 	await expect(page.locator('#ah-aud')).toBeFocused();
 	await page.keyboard.press('Home');
 	await expect(page.locator('#ah-freq')).toBeFocused();
-	await page.keyboard.press('Enter'); // activer l'en-tête sans l'ouvrir : déjà ouvert
-	await expect(page.locator('#actFreq')).toBeVisible();
 	await page.locator('#ah-age').focus();
 	await page.keyboard.press('Enter');
 	await expect(page.locator('#actAge')).toBeVisible();
+	await expect(page.locator('#ah-aud')).toBeHidden();
 });
 
 test('les flèches ↑ ↓ des en-têtes ne changent pas l’intensité du son', async ({ page }) => {
@@ -118,24 +124,25 @@ test('Bruit et santé remplace le spectre par l’échelle ; Audiogramme remplac
 	page
 }) => {
 	await expect(page.locator('#spec')).toBeVisible();
-	await page.locator('#ah-exp').click();
+	await openActivity(page, 'exp');
 	await expect(page.locator('#spec')).toBeHidden();
 	await expect(page.locator('#dbTop .dbscale')).toBeVisible();
-	await page.locator('#ah-aud').click();
+	await openActivity(page, 'aud');
 	await expect(page.locator('#spec')).toBeVisible();
 	await page.locator('#audNew').click();
 	await expect(page.locator('#fig')).toHaveClass(/aud/);
-	await page.locator('#ah-sob').click();
+	await openActivity(page, 'sob');
 	await expect(page.locator('#fig')).not.toHaveClass(/aud/);
 });
 
 test('niveau CAP : Audiogramme masqué ; s’il était ouvert, on passe à Bruit et santé', async ({
 	page
 }) => {
-	await page.locator('#ah-aud').click();
+	await openActivity(page, 'aud');
 	await page.locator('[data-lvl="cap"]').first().click();
 	await expect(page.locator('#ah-aud')).toBeHidden();
 	await expect(page.locator('#ah-exp')).toHaveAttribute('aria-expanded', 'true');
+	await page.locator('.accx:visible').click();
 	await page.locator('#ah-freq').focus();
 	await page.keyboard.press('End'); // le dernier en-tête visible est « Bruit et santé »
 	await expect(page.locator('#ah-exp')).toBeFocused();

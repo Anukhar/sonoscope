@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openActivity } from './helpers.js';
 
 // Activités et réglages : Son ou bruit ?, Durée d'exposition, Audiogramme, calibration, frises.
 test.beforeEach(async ({ page }) => {
@@ -8,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 const goActivity = async (page, key) => {
 	await page.locator('#t-act').click();
-	await page.locator(`#ah-${key}`).click();
+	await openActivity(page, key);
 };
 const reset = (page, key) => page.locator(`.actctl[data-a="${key}"] .ic[data-c="reset"]`).click();
 
@@ -137,7 +138,7 @@ test('Bruit et santé : l’échelle des niveaux remplace le spectre', async ({ 
 	await goActivity(page, 'exp');
 	await expect(page.locator('#spec')).toBeHidden();
 	await expect(page.locator('#dbTop .dbscale')).toBeVisible();
-	await page.locator('#ah-freq').click();
+	await openActivity(page, 'freq');
 	await expect(page.locator('#spec')).toBeVisible();
 });
 

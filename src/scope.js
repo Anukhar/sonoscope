@@ -3,6 +3,7 @@ import { fmtU, nf } from './lib/format.js';
 import { pointName } from './lib/points.js';
 import { signalAt, wave } from './lib/signal.js';
 import { isNoise } from './lib/acoustics.js';
+import { currentSweep, trailFraction } from './lib/spot.js';
 
 const GRID_X = 10; // divisions horizontales
 const GRID_Y = 8; // divisions verticales
@@ -53,12 +54,20 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 
 	// traces
 	const N = Math.ceil(W * 2);
-	function trace(s, color, dash, glow) {
+	// Valeur du signal s à l'instant t (ms) ; null si la trace est illisible (trop de périodes à l'écran).
+	function sampler(s) {
 		const nz = isNoise(s.wave),
 			arr = nz ? noise.tables[s.wave] : null;
-		const periods = (span * s.f) / 1000;
-		if (!nz && periods > W * MAX_PERIODS_PER_PIXEL) return false;
-		const amp = ((3 * s.a) / 100 / vs) * dy;
+		if (!nz && (span * s.f) / 1000 > W * MAX_PERIODS_PER_PIXEL) return null;
+		return nz
+			? (t) => arr[Math.floor((t / 1000) * noise.sr) % arr.length]
+			: (t) => wave(s.wave, (s.f * t) / 1000);
+	}
+	const ampOf = (s) => ((3 * s.a) / 100 / vs) * dy;
+	function trace(s, color, dash, glow) {
+		const v = sampler(s);
+		if (!v) return false;
+		const amp = ampOf(s);
 		g.save();
 		g.strokeStyle = color;
 		g.lineWidth = 2.2;
@@ -69,11 +78,7 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 		}
 		g.beginPath();
 		for (let i = 0; i <= N; i++) {
-			const t = (i / N) * span;
-			const v = nz
-				? arr[Math.floor((t / 1000) * noise.sr) % arr.length]
-				: wave(s.wave, (s.f * t) / 1000);
-			const y = y0 - amp * v;
+			const y = y0 - amp * v((i / N) * span);
 			if (i) g.lineTo((i / N) * W, y);
 			else g.moveTo(0, y);
 		}
@@ -81,8 +86,51 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 		g.restore();
 		return true;
 	}
+	// Spot : la trace récente s'estompe derrière un point lumineux qui avance avec la phase du balayage.
+	// La traînée peut passer le bord droit et reprendre à gauche (écran entier en Auto).
+	const BANDS = 24;
+	function spotTrace(s, color) {
+		const v = sampler(s);
+		if (!v) return false;
+		const amp = ampOf(s),
+			x1 = st.spotPhase * W,
+			len = trailFraction(currentSweep(st), st.swAuto) * W,
+			n = Math.max(1, Math.ceil(len * 2)),
+			wrap = (x) => ((x % W) + W) % W,
+			yAt = (x) => y0 - amp * v((wrap(x) / W) * span);
+		g.save();
+		g.strokeStyle = color;
+		g.lineWidth = 2.2;
+		g.lineCap = 'butt'; // des bouts ronds se superposent entre bandes et marquent des points
+		for (let b = 0; b < BANDS; b++) {
+			const i0 = Math.floor((b * n) / BANDS),
+				i1 = Math.floor(((b + 1) * n) / BANDS);
+			if (i1 === i0) continue;
+			g.globalAlpha = 0.15 + 0.85 * ((b + 1) / BANDS) ** 2;
+			g.beginPath();
+			let prev = null;
+			for (let i = i0; i <= i1; i++) {
+				const x = x1 - len + (len * i) / n,
+					px = wrap(x);
+				if (prev === null || px < prev) g.moveTo(px, yAt(x));
+				else g.lineTo(px, yAt(x));
+				prev = px;
+			}
+			g.stroke();
+		}
+		g.globalAlpha = 1;
+		g.fillStyle = color;
+		g.shadowColor = color;
+		g.shadowBlur = 16;
+		g.beginPath();
+		g.arc(x1, yAt(x1), 5, 0, 2 * Math.PI);
+		g.fill();
+		g.restore();
+		return true;
+	}
 	if (st.ref) trace(st.ref, colors.ref, [7, 6], false);
-	if (!trace(st, colors.trace, [], st.playing)) {
+	const slow = st.spot && !st.swReal;
+	if (!(slow ? spotTrace(st, colors.trace) : trace(st, colors.trace, [], st.playing || st.spot))) {
 		g.fillStyle = 'rgba(14,35,31,.85)';
 		g.fillRect(0, y0 - 28, W, 56);
 		g.fillStyle = '#fff';

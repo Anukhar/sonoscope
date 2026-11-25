@@ -100,3 +100,44 @@ test('oscilloscope : base de temps manuelle, mémoriser la trace', async ({ page
 	await page.locator('#vsAuto').uncheck();
 	await expect(page.locator('#vsTxt')).not.toContainText('auto');
 });
+
+test('spot : désactivé au départ, vitesse en Auto, la trace s’anime', async ({ page }) => {
+	await page.locator('#t-osc').click();
+	await expect(page.locator('#spot')).not.toBeChecked();
+	await expect(page.locator('#swAuto')).toBeChecked();
+	await expect(page.locator('#sw')).toBeDisabled();
+	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
+	const still = await shot();
+	await page.waitForTimeout(250);
+	expect(await shot()).toBe(still); // sans spot, l'écran ne bouge pas
+	await page.locator('#spot').check();
+	await expect(page.locator('#sw')).toBeDisabled(); // Auto
+	const a = await shot();
+	await page.waitForTimeout(250);
+	expect(await shot()).not.toBe(a);
+	await page.locator('#swAuto').uncheck();
+	await expect(page.locator('#sw')).toBeEnabled();
+	await page.locator('#spot').uncheck();
+	const b = await shot();
+	await page.waitForTimeout(250);
+	expect(await shot()).toBe(b);
+});
+
+test('spot : le ralenti est affiché ; le mode réel montre une trace continue', async ({ page }) => {
+	await page.locator('#t-osc').click();
+	await expect(page.locator('#swTxt')).toHaveText('');
+	await page.locator('#spot').check();
+	await expect(page.locator('#swTxt')).toContainText('Ralenti ×');
+	await page.locator('#swAuto').uncheck();
+	await page.locator('#sw').evaluate((el) => {
+		el.value = 'real';
+		el.dispatchEvent(new Event('change', { bubbles: true }));
+	});
+	await expect(page.locator('#swTxt')).toHaveText('Vitesse réelle');
+	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
+	const a = await shot();
+	await page.waitForTimeout(250);
+	expect(await shot()).toBe(a); // balayage trop rapide pour être vu : trace fixe
+	await page.locator('#swAuto').check();
+	await expect(page.locator('#swTxt')).toContainText('Ralenti ×');
+});

@@ -15,6 +15,7 @@ import {
 	rel,
 	s2f
 } from './lib/scales.js';
+import { SWEEPS, currentSweep, realSweep, slowdown } from './lib/spot.js';
 import { KINDS, VLAB, kindOf } from './lib/waves.js';
 import { NZA } from './noise-tables.js';
 import { cal, resetCal, saveCal } from './state.js';
@@ -38,6 +39,9 @@ export function initGenerator({ st, update, endSweep }) {
 	$('vs').innerHTML = VSS.map((v) => `<option value="${v}">${nf(v, 1)} u.a. / div</option>`).join(
 		''
 	);
+	$('sw').innerHTML =
+		SWEEPS.map((v) => `<option value="${v}">${nf(v, 1)} s / écran</option>`).join('') +
+		'<option value="real">Réel (10 × base de temps)</option>';
 	$('tb').innerHTML = TBS.map((v) => `<option value="${v}">${fmtT(v)} / div</option>`).join('');
 	$('presets').innerHTML = PRESET_GROUPS.map(
 		([t, list]) =>
@@ -146,6 +150,25 @@ export function initGenerator({ st, update, endSweep }) {
 		update();
 	});
 
+	// --- spot : balayage animé, de vitesse manuelle ou automatique
+	$('spot').addEventListener('change', (e) => {
+		st.spot = e.target.checked;
+		st.spotPhase = 0;
+		update();
+	});
+	$('sw').addEventListener('change', (e) => {
+		st.swReal = e.target.value === 'real';
+		if (!st.swReal) st.sw = Number(e.target.value);
+		update();
+	});
+	$('swAuto').addEventListener('change', (e) => {
+		const v = currentSweep(st);
+		st.swAuto = e.target.checked;
+		if (!st.swAuto) st.sw = v;
+		st.swReal = false;
+		update();
+	});
+
 	// --- étalonnage au sonomètre (un par type de signal)
 	$('calBtn').addEventListener('click', () => {
 		const m = Number($('calIn').value),
@@ -218,6 +241,20 @@ export function initGenerator({ st, update, endSweep }) {
 			$('tb').disabled = st.tbAuto;
 			$('vs').value = String(vs);
 			$('vs').disabled = st.vsAuto;
+			$('spot').checked = st.spot;
+			const real = st.spot && st.swReal && !st.swAuto,
+				sweep = real ? realSweep(tb) : currentSweep(st),
+				ratio = slowdown(sweep, tb);
+			$('sw').value = real ? 'real' : String(currentSweep(st));
+			$('swTxt').textContent = !st.spot
+				? ''
+				: real || Math.abs(ratio - 1) < 0.005
+					? 'Vitesse réelle'
+					: ratio > 1
+						? `Ralenti × ${nf(ratio, ratio < 10 ? 1 : 0)}`
+						: `Accéléré × ${nf(1 / ratio, 1 / ratio < 10 ? 1 : 0)}`;
+			$('sw').disabled = st.swAuto || !st.spot;
+			$('swAuto').disabled = !st.spot;
 			$('playAct').textContent = st.playing ? '■ Arrêter' : '▶ Démarrer';
 			$('led').classList.toggle('on', st.playing);
 			$('nyq').hidden = f <= 22000;

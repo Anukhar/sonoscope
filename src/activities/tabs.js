@@ -1,4 +1,5 @@
-// Accordéon des activités : un seul volet ouvert à la fois, toujours un d'ouvert.
+// Accordéon des activités : un volet ouvert à la fois ; il masque les autres pour avoir toute la place,
+// et une croix le referme (sans réinitialiser l'activité) en réaffichant la liste.
 // Ouvrir un volet change aussi l'écran (audiogramme, échelle des niveaux, mode écoute).
 import { $ } from './common.js';
 
@@ -8,13 +9,20 @@ const BODIES = { freq: 'actFreq', sob: 'actSob', age: 'actAge', exp: 'actExp', a
 // env = { fig, redrawScope, fitLabels, fitPlist, hasExposureQuestion, hasAudiogramQuestion }
 export function initActivityTabs(env) {
 	const { fig, redrawScope, fitLabels, fitPlist } = env;
-	let current = 'freq';
+	let current = 'freq'; // activité courante : elle reste celle de l'écran même quand son volet est refermé
+	let expanded = false; // au départ : toute la liste, aucun volet ouvert
 
-	// Place l'en-tête du volet ouvert en haut de la liste : il dispose ainsi de toute la hauteur.
-	function scrollToOpen() {
-		const acc = $('actAcc'),
-			item = document.querySelector('#actAcc .item.open');
-		acc.scrollTop = item.offsetTop - acc.offsetTop;
+	// Affiche le volet de l'activité courante seul (expanded) ou la liste des en-têtes, tous refermés.
+	function render() {
+		$('actAcc').classList.toggle('solo', expanded);
+		for (const [key, body] of Object.entries(BODIES)) {
+			const open = expanded && key === current,
+				head = $('ah-' + key);
+			head.setAttribute('aria-expanded', open);
+			head.closest('.item').classList.toggle('open', open);
+			$(body).hidden = !open;
+		}
+		$('actAcc').scrollTop = 0;
 	}
 
 	function setAct(k) {
@@ -24,21 +32,12 @@ export function initActivityTabs(env) {
 			);
 		}
 		current = k;
-		for (const [key, body] of Object.entries(BODIES)) {
-			const open = key === k,
-				head = $('ah-' + key);
-			head.setAttribute('aria-expanded', open);
-			// Le volet ouvert ne se referme pas : il y en a toujours un (modèle d'accordéon à volet obligatoire).
-			if (open) head.setAttribute('aria-disabled', 'true');
-			else head.removeAttribute('aria-disabled');
-			head.closest('.item').classList.toggle('open', open);
-			$(body).hidden = !open;
-		}
+		expanded = true;
+		render();
 		if (k !== 'sob') fig.classList.remove('listen');
 		$('dbq').hidden = k !== 'exp' || !env.hasExposureQuestion();
 		fig.classList.toggle('aud', k === 'aud' && env.hasAudiogramQuestion());
 		syncDbTop();
-		scrollToOpen();
 		requestAnimationFrame(fitPlist);
 	}
 
@@ -58,8 +57,16 @@ export function initActivityTabs(env) {
 	}
 
 	$('actAcc').addEventListener('click', (e) => {
+		const x = e.target.closest('.accx');
+		if (x) {
+			expanded = false;
+			render();
+			requestAnimationFrame(fitPlist);
+			$('ah-' + x.dataset.a).focus();
+			return;
+		}
 		const b = e.target.closest('.acct');
-		if (b && b.dataset.a !== current) setAct(b.dataset.a);
+		if (b && !(expanded && b.dataset.a === current)) setAct(b.dataset.a);
 	});
 
 	// Flèches ↑ ↓, Début et Fin : passent d'un en-tête à l'autre (ceux qui sont visibles).
@@ -79,5 +86,6 @@ export function initActivityTabs(env) {
 		heads[n].focus();
 	});
 
-	return { setAct, syncDbTop, current: () => current };
+	render();
+	return { setAct, syncDbTop, current: () => current, isExpanded: () => expanded };
 }
