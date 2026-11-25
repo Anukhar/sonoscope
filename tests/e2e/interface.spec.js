@@ -1,0 +1,102 @@
+import { test, expect } from '@playwright/test';
+
+// Interface : raccourcis clavier, menus déroulants, aide, thème, projection, réglages de l'oscilloscope.
+test.beforeEach(async ({ page }) => {
+	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+	await page.goto('/');
+});
+
+test('raccourcis : ← → changent la fréquence, ↑ ↓ l’intensité', async ({ page }) => {
+	await page.keyboard.press('Shift+ArrowRight');
+	await expect(page.locator('#rF')).toHaveText('880 Hz');
+	await page.keyboard.press('Shift+ArrowLeft');
+	await page.keyboard.press('Shift+ArrowLeft');
+	await expect(page.locator('#rF')).toHaveText('220 Hz');
+	const before = await page.locator('#aTxt').textContent();
+	await page.keyboard.press('Shift+ArrowUp');
+	await expect(page.locator('#aTxt')).not.toHaveText(before);
+});
+
+test('raccourci Espace : démarre puis arrête le son', async ({ page }) => {
+	await page.keyboard.press(' ');
+	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
+	await page.keyboard.press(' ');
+	await expect(page.locator('#ledTxt')).toHaveText('Son arrêté');
+});
+
+test('un bruit n’a pas de fréquence : ← → sans effet, description affichée', async ({ page }) => {
+	await page.locator('#kind button[data-k="bruit"]').click();
+	await expect(page.locator('#rF')).toHaveText('—');
+	await expect(page.locator('#nzNote')).toBeVisible();
+	await expect(page.locator('#nzDesc')).toContainText('Bruit blanc');
+	await page.keyboard.press('ArrowRight');
+	await expect(page.locator('#rF')).toHaveText('—');
+	await page.locator('#variant button[data-w="pink"]').click();
+	await expect(page.locator('#rD')).toHaveText('Bruit rose');
+	await page.locator('#kind button[data-k="pur"]').click();
+	await expect(page.locator('#rF')).toHaveText('440 Hz');
+});
+
+test('fréquence saisie : décimale acceptée, valeur invalide remplacée par la fréquence actuelle', async ({
+	page
+}) => {
+	await page.locator('#fn').fill('1000.5');
+	await page.locator('#fn').press('Enter');
+	await expect(page.locator('#rF')).toHaveText('1 kHz');
+	await page.locator('#fn').fill('-3');
+	await page.locator('#fn').press('Enter');
+	await expect(page.locator('#fn')).toHaveValue('1001');
+});
+
+test('menu déroulant de la base de temps : clavier et souris', async ({ page }) => {
+	await page.locator('#t-osc').click();
+	await page.locator('#tbAuto').uncheck();
+	const btn = page.locator('.dd .ddb').first();
+	await btn.focus();
+	await page.keyboard.press('ArrowDown');
+	await expect(page.locator('.dd.open')).toHaveCount(1);
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.dd.open')).toHaveCount(0);
+	await expect(page.locator('#tbTxt')).not.toContainText('auto');
+	await btn.click();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.dd.open')).toHaveCount(0);
+});
+
+test('aide : s’ouvre avec ⓘ, se ferme avec Échap', async ({ page }) => {
+	await page.locator('#kbBtn').click();
+	await expect(page.locator('#help')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#help')).toBeHidden();
+});
+
+test('thème clair mémorisé après rechargement', async ({ page }) => {
+	await page.locator('#thBtn').click();
+	await expect(page.locator('html')).toHaveClass(/light/);
+	await page.reload();
+	await expect(page.locator('html')).toHaveClass(/light/);
+	await page.locator('#thBtn').click();
+	await page.reload();
+	await expect(page.locator('html')).not.toHaveClass(/light/);
+});
+
+test('projection : P entre, Échap sort', async ({ page }) => {
+	await page.keyboard.press('p');
+	await expect(page.locator('body')).toHaveClass(/proj/);
+	await expect(page.locator('#projBtn')).toHaveText(/Quitter/);
+	await page.keyboard.press('Escape');
+	await expect(page.locator('body')).not.toHaveClass(/proj/);
+	await expect(page.locator('#projBtn')).toHaveText(/Projection/);
+});
+
+test('oscilloscope : base de temps manuelle, mémoriser la trace', async ({ page }) => {
+	await page.locator('#t-osc').click();
+	await expect(page.locator('#tbTxt')).toContainText('auto');
+	await page.locator('#tbAuto').uncheck();
+	await expect(page.locator('#tb')).toBeEnabled();
+	await page.locator('#mem').click();
+	await page.locator('#clr').click();
+	await page.locator('#vsAuto').uncheck();
+	await expect(page.locator('#vsTxt')).not.toContainText('auto');
+});
