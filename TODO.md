@@ -31,6 +31,39 @@
 - [ ] Workflow GitHub Pages qui publie `dist/` (le fichier unique construit).
 - [ ] Polices Google (Barlow) chargées depuis le réseau : le README annonce « aucune donnée envoyée » et un usage hors ligne. Les embarquer dans le build (ou retirer la mention).
 
+## Audit pertinence (2026-11-25)
+
+Priorités issues de l'analyse accessibilité / sécurité / exactitude / ergonomie.
+
+### Priorité haute
+
+- [ ] Embarquer les polices Barlow dans le build (sécurité, RGPD, hors ligne réel) : voir aussi « Avant la mise en ligne ».
+- [ ] Avertissement de volume au premier lancement (balayage, bruits, casque).
+- [ ] Libellés texte sur les zones 80–85 et 85–87 de l'échelle des niveaux (aujourd'hui couleur seule).
+- [ ] Audit axe-core avec Playwright, ajouté au `check`.
+- [ ] Nuancer « Dangereux » à 87 dB(A) (valeur limite en tenant compte des protections) ; préciser que « Âge de l'oreille » et l'audiogramme sont des simulations, pas un test d'audition.
+
+### Accessibilité
+
+- [ ] Description textuelle (forme d'onde, frises, audiogramme, résultat « Limites ») à la place du simple `aria-label` générique.
+- [ ] Alternative visuelle à l'écoute pour élèves sourds ou malentendants ; pistes pour élèves malvoyants.
+- [ ] `prefers-reduced-motion` aussi pour le spot animé et le balayage.
+- [ ] Vérifier contrastes, taille des cibles tactiles, ordre de tabulation de l'accordéon.
+
+### Sécurité
+
+- [ ] Content-Security-Policy ; relire les 19 usages de `innerHTML` (contenus internes uniquement).
+
+### Exactitude disciplinaire
+
+- [ ] Mentionner le niveau de crête (135 dB(C)) en plus de la dose moyenne.
+- [ ] « Limites du matériel » : seuils et conclusion moins affirmés (voir `docs/ideas/limits-activity-improvements.md`).
+
+### Ergonomie
+
+- [ ] Garde-fou CAP pour l'Audiogramme (dépasse les attendus du CAP) maintenant que le mode de niveau est supprimé.
+- [ ] « Limites du matériel » : mode où le professeur clique pour la classe.
+
 ## Fait
 
 - [x] Dépôt git initialisé (2026-11-25).
