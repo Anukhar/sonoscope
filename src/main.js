@@ -1,5 +1,5 @@
 import './style.css';
-import { nf, fmtF, fmtT, fmtDB, fmtU } from './lib/format.js';
+import { nf, fmtF, fmtT, fmtDB } from './lib/format.js';
 import {
 	FMIN,
 	FMAX,
@@ -14,15 +14,16 @@ import {
 } from './lib/scales.js';
 import { NOISES, isNoise, AW, levelDBA } from './lib/acoustics.js';
 import { signalAt } from './lib/signal.js';
-import { addPoint, clearPoints, deletePoint, msVal, pointName, MAXPT } from './lib/points.js';
+import { clearPoints } from './lib/points.js';
 import { NZA, noise } from './noise-tables.js';
 import { drawScope } from './scope.js';
 import { initFriezes } from './friezes.js';
+import { initMeasure } from './activities/measure.js';
 import { initPoints } from './points-ui.js';
 import { st, cal, saveCal, resetCal } from './state.js';
 import { createAudio } from './audio.js';
 import { readText, writeText } from './storage.js';
-import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
+import { ageGroup, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 {
 	const wrap = (els) => {
 		const d = document.createElement('div');
@@ -320,45 +321,11 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		update();
 	}
 	$('exBtn').addEventListener('click', () => setExam(!st.exam));
-	// Secret frequency: the teacher types it while the values are hidden; the class only sees dots.
-	function applySecret(id = 'fSec') {
-		const v = Number(String($(id).value).replace(',', '.'));
-		$(id).value = '';
-		if (!(v > 0)) return;
-		if (isNoise(st.wave)) setWave('sine');
-		clearPoints(st);
-		st.pending = 0;
-		setF(v);
-	}
-	$('fSecOk').addEventListener('click', () => applySecret('fSec'));
-	['fSec', 'fSec2'].forEach((id) =>
-		$(id).addEventListener('keydown', (e) => {
-			if (e.key === 'Enter') {
-				e.preventDefault();
-				applySecret(id);
-			}
-			e.stopPropagation();
-		})
-	);
-	// Typing a secret frequency in the activity also hides the values, if they were shown.
-	$('fSec2').addEventListener('change', () => {
-		if ($('fSec2').value) applySecret('fSec2');
-	});
-	$('fSec2').addEventListener('focus', () => {
-		if (!st.exam) setExam(true);
-	});
-	$('mys').addEventListener('click', () => {
-		const f = Math.round((100 * 10 ** (Math.random() * Math.log10(80))) / 10) * 10;
-		setA(30 + Math.round(Math.random() * 60));
-		clearPoints(st);
-		setF(f);
-		setExam(true);
-	});
 
 	const cv = $('cv'),
 		fig = $('fig');
 	const sigAt = (t) => signalAt(st, t, noise);
-	initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => ptFull(on) });
+	initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => measure.ptFull(on) });
 
 	function draw() {
 		if (audP && fig.classList.contains('aud')) drawAud(audP);
@@ -368,161 +335,18 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	const friezes = initFriezes({ st, redraw: () => draw() });
 	const fitLabels = friezes.fitLabels;
 
-	/* ---------- frequency measurement activity ---------- */
-	// One editable row per point: type t in ms, or click on the screen. An empty row waits for a value.
-
-	function renderMeasure() {
-		const rows = st.cur.length + st.pending,
-			list = $('plist');
-		list.hidden = $('ptsHead').hidden = !rows;
-		const grew = rows > list.children.length;
-		if (list.children.length !== rows) {
-			list.innerHTML = Array.from(
-				{ length: rows },
-				(_, i) => `<div class="prow">
-      <input type="text" class="pname" maxlength="3" data-n="${i}" aria-label="Nom du point">
-      <label>t =<input type="number" step="any" min="0" data-i="${i}" aria-label="Temps du point ${pointName(st, i)} en ms"> ms</label>
-      <span class="amp" id="pa${i}"></span>
-      <button type="button" class="del" data-i="${i}" aria-label="Supprimer le point ${pointName(st, i)}">✕</button></div>`
-			).join('');
-		}
-		list.querySelectorAll('.pname').forEach((inp) => {
-			const i = Number(inp.dataset.n);
-			if (document.activeElement !== inp) inp.value = i < st.cur.length ? pointName(st, i) : '';
-			inp.disabled = i >= st.cur.length;
-		});
-		list.querySelectorAll('input[data-i]').forEach((inp) => {
-			const i = Number(inp.dataset.i),
-				t = st.cur[i];
-			if (document.activeElement !== inp) inp.value = t === undefined ? '' : msVal(t);
-			{
-				const v = sigAt(t ?? 0);
-				$('pa' + i).innerHTML =
-					t === undefined
-						? ''
-						: `<span class="ul">u =</span><span class="uv">${fmtU(v)}</span><span class="uu">u.a.</span>`;
-			}
-		});
-		const full = st.cur.length + st.pending >= MAXPT;
-		$('pAdd').disabled = full;
-		if (!full) ptFull(false);
-		fitPlist();
-		if (grew) list.scrollTop = list.scrollHeight;
-	}
-	// Shown when the student tries to place a fifth point.
-	let ptFullT = 0;
-	function ptFull(on) {
-		clearTimeout(ptFullT);
-		$('ptMax').hidden = !on;
-		if (on)
-			ptFullT = setTimeout(() => {
-				$('ptMax').hidden = true;
-				fitPlist();
-			}, 4000);
-		fitPlist();
-	}
-	// Only the list of points scrolls: it gets the room left in the Activités tab, so neither the panel nor the screen grows.
-	function fitPlist() {
-		const list = $('plist'),
-			pane = $('p-act'),
-			cell = pane.parentElement,
-			panel = document.querySelector('.panel');
-		list.style.maxHeight = '0px';
-		// The activities share one cell too: measure the content of Calcul de fréquence itself.
-		let bottom = $('actFreq').getBoundingClientRect().top;
-		for (const c of $('actFreq').children) {
-			const r = c.getBoundingClientRect();
-			if (r.height) bottom = Math.max(bottom, r.bottom);
-		}
-		// In projection the panel is as tall as the screen: the list may use all the room down to its bottom edge.
-		const limit = document.body.classList.contains('proj')
-			? panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom)
-			: cell.getBoundingClientRect().bottom;
-		const free = limit - bottom;
-		list.style.maxHeight = Math.max(46, Math.floor(free)) + 'px'; // at least one row stays visible
-	}
-	addEventListener('resize', () => fitPlist());
-	// Feedback and correction texts change the height of the activity: refit the list after each click on Vérifier.
-	$('mChk').addEventListener('click', () => requestAnimationFrame(fitPlist));
-	$('plist').addEventListener('change', (e) => {
-		const nm = e.target.closest('.pname');
-		if (nm) {
-			const i = Number(nm.dataset.n),
-				v = nm.value.trim().slice(0, 3);
-			if (v && i < st.cur.length) st.nm[i] = v;
-			update();
-			return;
-		}
-		const inp = e.target.closest('input[data-i]');
-		if (!inp) return;
-		const i = Number(inp.dataset.i),
-			v = Number(inp.value);
-		if (inp.value === '' || !(v >= 0)) return;
-		if (i < st.cur.length) st.cur[i] = v;
-		else {
-			addPoint(st, v);
-			st.pending = 0;
-		}
-		update();
+	const measure = initMeasure({
+		st,
+		update,
+		setWave,
+		setF,
+		setA,
+		setExam,
+		sigAt,
+		tbNow,
+		level: () => lvl
 	});
-	$('plist').addEventListener('click', (e) => {
-		const b = e.target.closest('.del');
-		if (!b) return;
-		const i = Number(b.dataset.i);
-		if (i < st.cur.length) deletePoint(st, i);
-		else st.pending = 0;
-		update();
-	});
-	$('pAdd').addEventListener('click', () => {
-		if (!st.pending && st.cur.length < MAXPT) st.pending = 1;
-		update();
-		const last = $('plist').querySelector('.prow:last-child input');
-		if (last) last.focus();
-	});
-	$('mChk').addEventListener('click', () => {
-		const fb = $('mFb'),
-			u = Number($('mF').value);
-		fb.className = 'warn';
-		if (isNoise(st.wave)) {
-			fb.textContent = "Un bruit n'a pas de fréquence unique : choisis un son pour cette activité.";
-			return;
-		}
-		if (!u) {
-			fb.textContent = "Saisis d'abord ta fréquence en hertz.";
-			return;
-		}
-		const { err, verdict } = judgeFrequency(u, st.f);
-		if (verdict === 'ok') {
-			fb.className = 'warn ok';
-			fb.textContent = `Juste ! Ton résultat est à ${nf(err * 100, 1)} % de la fréquence réglée.`;
-		} else if (verdict === 'near') {
-			fb.className = 'warn ko';
-			fb.textContent =
-				'Presque : vérifie le placement des points sur les sommets, ou le nombre de périodes.';
-		} else {
-			fb.className = 'warn ko';
-			fb.textContent =
-				'Pas encore : vérifie la conversion de T en secondes, puis le calcul f = 1 ÷ T.';
-		}
-	});
-	// More precise method: measure several periods visible on the screen, then divide.
-	function nPer(T) {
-		const n = Math.min(5, Math.floor((10 * tbNow()) / T));
-		return n < 2
-			? ''
-			: ` Plus précis : mesure ${n} périodes d'un coup. Ici ${n} × T = ${fmtT(n * T)}, donc T = ${fmtT(n * T)} ÷ ${n} ≈ ${fmtT(T)}.`;
-	}
-	$('mSol').addEventListener('click', () => {
-		const el = $('mSolTxt'),
-			T = 1000 / st.f;
-		el.hidden = false;
-		el.textContent = isNoise(st.wave)
-			? "Un bruit n'a pas de période."
-			: `T = ${fmtT(T)} = ${nf(T / 1000, 6)} s ; f = 1 ÷ T = ${fmtF(st.f)}.` +
-				(lvl === 'cap' ? ' Rappel : 1 ms = 0,001 s (on divise par 1 000).' : '') +
-				nPer(T);
-		fitPlist();
-	});
+	const { fitPlist } = measure;
 
 	/* ---------- light / dark theme (remembered in this browser) ---------- */
 	function setTheme(light) {
@@ -969,13 +793,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			},
 			reset() {
 				quietAll();
-				clearPoints(st);
-				st.pending = 0;
-				$('mF').value = ''; // values stay hidden: only the eye reveals them
-				$('mFb').textContent = '';
-				$('mFb').className = 'warn';
-				$('mSolTxt').hidden = true;
-				update();
+				measure.reset();
 			}
 		},
 		age: {
@@ -1271,7 +1089,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		loudWarn(L);
 		friezes.update(L);
 		$('rL').classList.remove('hidden-val');
-		renderMeasure();
+		measure.render();
 		ddSync();
 		draw();
 	}
