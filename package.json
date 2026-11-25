@@ -1,6 +1,6 @@
 {
 	"name": "sonoscope",
-	"version": "1.2.1",
+	"version": "0.12.1",
 	"description": "Générateur de son et oscilloscope pédagogiques (PSE, physique-chimie)",
 	"private": true,
 	"type": "module",

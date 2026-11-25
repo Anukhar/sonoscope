@@ -6,7 +6,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
-## [1.2.1] – 2026-11-25
+## [0.12.1] – 2026-11-25
 
 Refonte technique : le comportement et le rendu ne changent pas (une seule correction, ci-dessous).
 
@@ -30,13 +30,14 @@ Refonte technique : le comportement et le rendu ne changent pas (une seule corre
 - **Erreurs explicites** pour les entrées invalides : fréquence ou intensité non numérique (`setF`, `setA`), niveau inconnu, taille de FFT, type de bruit, temps ou indice de point, profil d'audiogramme, signal inconnu, réponse invalide. La fréquence n'est plus remplacée en silence par 10 Hz.
 - `var` remplacé par `const`, code mort retiré, code mis en forme par Prettier (tabulations, guillemets simples).
 - Rendu comparé à l'original sur 5 écrans : identique, sauf environ 35 pixels de contour (écart ≤ 4 %) en thème clair, dus à la minification du CSS.
-- Changelog de la 1.2.0 regroupé par thème.
+- Changelog de la 0.12.0 regroupé par thème.
+- **Numérotation** : le projet n'est pas encore en ligne, les versions suivent donc 0.x (l'ancienne série 1.0.0 à 1.2.1 devient 0.10.0 à 0.12.1). La version 1.0.0 sera celle de la mise en ligne.
 
 ### Corrigé
 
 - Calcul de fréquence : une réponse négative affiche « Saisis d'abord ta fréquence en hertz » (sans cette correction, la refonte aurait levé une erreur).
 
-## [1.2.0] – 2026-11-24
+## [0.12.0] – 2026-11-24
 
 ### Ajouté
 
@@ -80,7 +81,7 @@ Refonte technique : le comportement et le rendu ne changent pas (une seule corre
 - **Calcul de fréquence** : avec beaucoup de points, seule la liste défile ; le panneau et l'écran ne s'agrandissent plus.
 - **Calcul de fréquence** : ↻ ne révèle plus les valeurs cachées ; seul l'œil les révèle.
 
-## [1.1.1] – 2026-11-24
+## [0.11.1] – 2026-11-24
 
 ### Modifié
 
@@ -91,7 +92,7 @@ Refonte technique : le comportement et le rendu ne changent pas (une seule corre
 - **Logo** : un petit écran d'oscilloscope avec une sinusoïde, devant le titre et comme icône d'onglet du navigateur.
 - **Choix du niveau** déplacé en haut du panneau de droite, plus visible (y compris en projection), CAP en premier, présenté comme les autres sélecteurs.
 
-## [1.1.0] – 2026-11-24
+## [0.11.0] – 2026-11-24
 
 ### Ajouté
 
@@ -104,7 +105,7 @@ Refonte technique : le comportement et le rendu ne changent pas (une seule corre
 
 ---
 
-## [1.0.0] – 2026-11-24
+## [0.10.0] – 2026-11-24
 
 Première version complète, prête pour un essai en classe.
 

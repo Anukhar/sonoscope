@@ -13,13 +13,13 @@
 - [x] Tests e2e : activités, calibration, frises, vérification de réponse (2026-11-25).
 - [x] Tests e2e : menus déroulants au clavier, aide, raccourcis clavier, mode projection (2026-11-25).
 
-## Mise en ligne
+## Avant la mise en ligne (projet pas encore publié ; version 1.0.0 à la mise en ligne)
 
 - [ ] Workflow GitHub Pages qui publie `dist/` (le fichier unique construit).
 - [ ] Polices Google (Barlow) chargées depuis le réseau : le README annonce « aucune donnée envoyée » et un usage hors ligne. Les embarquer dans le build (ou retirer la mention).
-- [ ] Numéro de version : 1.x alors que la mise en ligne n'est peut-être pas faite (0.x avant mise en ligne). À confirmer.
 
 ## Fait
 
 - [x] Dépôt git initialisé (2026-11-25).
-- [x] Changelog 1.2.0 regroupé par rubrique (2026-11-25).
+- [x] Changelog 0.12.0 regroupé par rubrique (2026-11-25).
+- [x] Versions renumérotées en 0.x : projet pas encore en ligne (2026-11-25).
