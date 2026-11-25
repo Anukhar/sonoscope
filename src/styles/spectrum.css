@@ -1,4 +1,31 @@
-/* Bandeau du spectre auditif, repères et marqueur de la fréquence jouée. */
+/* Bandeau du spectre auditif, mini-jauges, repères de fréquence et de niveau. */
+.ticks {
+	position: relative;
+	height: 22px;
+	margin-top: 4px;
+}
+.ticks span {
+	position: absolute;
+	transform: translateX(-50%);
+	color: var(--muted);
+	white-space: nowrap;
+}
+/* limits of human hearing, marked on the frequency frieze */
+.ticks span.lim {
+	color: var(--ink);
+	font-weight: 700;
+}
+/* 10 kHz and 20 kHz are close on the log scale: one label goes left of its tick, the other right */
+.ticks span.l,
+.spect span.l {
+	transform: translateX(calc(-100% + 1px));
+	padding-right: 4px;
+}
+.ticks span.r,
+.spect span.r {
+	transform: translateX(-1px);
+	padding-left: 4px;
+}
 .spec {
 	position: relative;
 	margin-top: 18px;
@@ -31,47 +58,15 @@
 	top: -7px;
 	height: 52px;
 }
-.proj #dbTop .specz {
-	font-size: 16px;
-}
-.proj #dbTop .spect {
-	font-size: 16px;
-}
 #dbTop .specm b,
 #dbTop .dbq b {
 	font-size: 19px;
-}
-.proj #dbTop .specm b,
-.proj #dbTop .dbq b {
-	font-size: 22px;
 }
 #dbTop .spech {
 	margin-bottom: 26px;
 }
 #dbTop .dbwrap {
 	padding-top: 28px;
-}
-/* in projection the top band already shows the domains: the bottom frieze appears only with its details */
-body:not(.fdet) .frise {
-	display: none;
-}
-/* sources and animals in projection: the oscilloscope gives them room */
-.proj.fdet .bench > .scope .fig {
-	height: max(170px, 28vh);
-	min-height: 170px;
-}
-.proj:not(.fdet) .bench.dbt {
-	grid-template-rows: auto minmax(0, 1fr) auto;
-}
-.proj:not(.fdet) .bench > .scope {
-	min-height: 0;
-	display: flex;
-	flex-direction: column;
-}
-.proj:not(.fdet) .bench > .scope .fig {
-	flex: 1 1 0;
-	height: auto;
-	min-height: 200px;
 }
 .specz {
 	display: flex;
@@ -163,9 +158,6 @@ body:not(.fdet) .frise {
 .specm.flipR b {
 	transform: translateX(-6px);
 }
-.proj .specm b {
-	font-size: 16px;
-}
 /* marker: a line between two opposite triangles */
 .specm::before,
 .specm::after,
@@ -189,25 +181,6 @@ body:not(.fdet) .frise {
 	border-bottom: 7px solid var(--meas);
 }
 .specm[hidden] {
-	display: none;
-}
-.proj .spec {
-	margin-top: 28px;
-}
-.proj .specz {
-	height: 20px;
-	line-height: 20px;
-	font-size: 14px;
-}
-.proj .spect {
-	height: 20px;
-	font-size: 15px;
-}
-.proj .specm {
-	top: -8px;
-	height: 36px;
-}
-.scope:has(.fig.listen, .fig.aud) .specm {
 	display: none;
 }
 .ticks span.lim::before {
@@ -268,4 +241,85 @@ body:not(.fdet) .frise {
 }
 .exam .fc {
 	display: none;
+}
+/* mini gauges: the scale of the friezes, always in view under the value */
+/* both scales take the same height: the screen does not move when Bruit et santé opens */
+#dbTop {
+	grid-area: top;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	padding: 12px 18px;
+	min-height: 140px;
+}
+#dbTop[hidden] {
+	display: none;
+}
+#dbTop .dbscale {
+	margin-top: 0;
+}
+#dbTop .dbc,
+#dbTop #expTxt,
+#dbTop .dbnote,
+#dbTop .estn {
+	display: none;
+}
+.mg {
+	position: relative;
+	align-self: stretch;
+	height: 6px;
+	border-radius: 3px;
+	margin-top: 9px;
+}
+.mg i {
+	position: absolute;
+	top: -5px;
+	bottom: -5px;
+	width: 2px;
+	margin-left: -1px;
+	background: var(--meas);
+}
+.mg i::before,
+.mg i::after {
+	border-left-width: 5px;
+	border-right-width: 5px;
+}
+.mg i::before {
+	border-top-width: 5px;
+}
+.mg i::after {
+	border-bottom-width: 5px;
+}
+.mg i[hidden] {
+	display: none;
+}
+.dbq {
+	position: absolute;
+	top: 16px;
+	bottom: 16px;
+	width: 2px;
+	margin-left: -1px;
+	background: var(--meas);
+	pointer-events: none;
+}
+/* same marker as the spectrum band, in blue like every marker */
+.dbq::before,
+.dbq::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	border-left: 6px solid transparent;
+	border-right: 6px solid transparent;
+}
+.dbq::before {
+	top: 0;
+	border-top: 7px solid var(--meas);
+}
+.dbq::after {
+	bottom: 0;
+	border-bottom: 7px solid var(--meas);
+}
+.dbq.flip b {
+	transform: translateX(calc(-100% + 6px));
 }

@@ -1,4 +1,51 @@
-/* Mode projection, bandeau du haut, mini-jauges. */
+/* Mode projection (règles `.proj`). */
+.proj #dbTop .specz {
+	font-size: 16px;
+}
+.proj #dbTop .spect {
+	font-size: 16px;
+}
+.proj #dbTop .specm b,
+.proj #dbTop .dbq b {
+	font-size: 22px;
+}
+/* sources and animals in projection: the oscilloscope gives them room */
+.proj.fdet .bench > .scope .fig {
+	height: max(170px, 28vh);
+	min-height: 170px;
+}
+.proj:not(.fdet) .bench.dbt {
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.proj:not(.fdet) .bench > .scope {
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+.proj:not(.fdet) .bench > .scope .fig {
+	flex: 1 1 0;
+	height: auto;
+	min-height: 200px;
+}
+.proj .specm b {
+	font-size: 16px;
+}
+.proj .spec {
+	margin-top: 28px;
+}
+.proj .specz {
+	height: 20px;
+	line-height: 20px;
+	font-size: 14px;
+}
+.proj .spect {
+	height: 20px;
+	font-size: 15px;
+}
+.proj .specm {
+	top: -8px;
+	height: 36px;
+}
 body.proj {
 	overflow: hidden;
 }
@@ -28,7 +75,6 @@ body.proj {
 .proj .bench > .panel {
 	height: 100vh;
 }
-
 .proj .readouts .card.lvl span {
 	white-space: nowrap;
 }
@@ -58,12 +104,6 @@ body.proj {
 .proj .scale {
 	font-size: 17px;
 }
-#fdetBtn {
-	display: flex;
-	min-height: 38px;
-	font-size: 15px;
-	margin: 0 0 6px auto;
-}
 .proj #fdetBtn {
 	display: flex;
 }
@@ -74,7 +114,6 @@ body.proj {
 .proj .dbh,
 .proj .dbticks span,
 .proj .ticks span,
-.proj .zones,
 .proj .dbbar,
 .proj .ptsh,
 .proj .prow label,
@@ -83,7 +122,6 @@ body.proj {
 }
 .proj .panel .warn,
 .proj .pgr > span,
-.proj .frm label,
 .proj .agesrc,
 .proj .seg.sub button,
 .proj .keys {
@@ -93,97 +131,28 @@ body.proj {
 	font-size: clamp(26px, 2.5vw, 44px);
 }
 .proj .readouts .card span {
-	font-size: 16px;
+	font-size: 15px;
 }
 .proj .readouts {
 	gap: 6px clamp(16px, 1.6vw, 32px);
 }
-.proj .readouts .card.lvl {
-	display: flex;
-}
-/* mini gauges: the scale of the friezes, always in view under the value */
-#dbTop {
-	grid-area: top;
-	background: var(--panel);
-	border: 1px solid var(--line);
-	border-radius: 14px;
-	padding: 12px 18px;
-}
-#dbTop[hidden] {
-	display: none;
-}
-/* both scales take the same height: the screen does not move when Bruit et santé opens */
-#dbTop {
-	min-height: 140px;
-}
 .proj #dbTop {
 	min-height: 142px;
-}
-#dbTop .dbscale {
-	margin-top: 0;
-}
-#dbTop .dbc,
-#dbTop #expTxt,
-#dbTop .dbnote,
-#dbTop .estn {
-	display: none;
-}
-.bench.dbt {
-	grid-template-areas: 'top top' 'scope panel' 'fr fr';
-	grid-template-rows: auto auto auto;
+	border-radius: 0;
+	border-width: 0 0 1px;
+	padding: 12px 20px 14px;
+	background: var(--card);
 }
 /* in projection the panel keeps the full height of the screen: the scale goes above the oscilloscope only */
 .proj .bench.dbt {
 	grid-template-areas: 'top panel' 'scope panel' 'fr panel';
 	grid-template-rows: auto auto minmax(0, 1fr);
 }
-.proj #dbTop {
-	border-radius: 0;
-	border-width: 0 0 1px;
-	padding: 12px 20px 14px;
-	background: var(--card);
-}
-.mg {
-	position: relative;
-	align-self: stretch;
-	height: 6px;
-	border-radius: 3px;
-	margin-top: 9px;
-}
 .proj .mg {
 	height: 8px;
 	margin-top: 6px;
 }
-.mg i {
-	position: absolute;
-	top: -5px;
-	bottom: -5px;
-	width: 2px;
-	margin-left: -1px;
-	background: var(--meas);
-}
-.mg i::before,
-.mg i::after {
-	border-left-width: 5px;
-	border-right-width: 5px;
-}
-.mg i::before {
-	border-top-width: 5px;
-}
-.mg i::after {
-	border-bottom-width: 5px;
-}
-.mg i[hidden] {
-	display: none;
-}
-
 @media (max-width: 860px) {
-	.proj .bench {
-		overflow: auto;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: none;
-		grid-template-areas: 'scope' 'panel' 'fr';
-	}
 	.proj .bench > .panel,
 	.proj .panel {
 		height: auto;
@@ -192,4 +161,8 @@ body.proj {
 		height: 40vh;
 		min-height: 160px;
 	}
+}
+.proj .lvlsel .seg button {
+	min-height: 40px;
+	font-size: 20px;
 }

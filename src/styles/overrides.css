@@ -1,0 +1,218 @@
+/* Règles d'état et exceptions qui doivent passer après les autres (états [hidden], .on, mode projection…) : l'ordre est une contrainte de cascade. */
+.scope:has(.fig.listen, .fig.aud) .specm {
+	display: none;
+}
+.pane[hidden] {
+	display: none;
+}
+.proj .readouts .card.lvl {
+	display: flex;
+}
+.bench.dbt {
+	grid-template-areas: 'top top' 'scope panel' 'fr fr';
+	grid-template-rows: auto auto auto;
+}
+@media (max-width: 860px) {
+	.proj .bench {
+		overflow: auto;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+		grid-template-areas: 'scope' 'panel' 'fr';
+	}
+}
+.pts[hidden] {
+	display: none;
+}
+/* label above the value: the readouts stay on one line, each in a fixed slot */
+.readouts .card {
+	background: none;
+	border: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+	flex: none;
+}
+/* fixed slots: each value keeps the width of its longest possible text, so labels never jump */
+.readouts .card .big,
+.scale b {
+	font-variant-numeric: tabular-nums;
+	display: inline-block;
+}
+.ptmax[hidden] {
+	display: none;
+}
+.estn[hidden] {
+	display: none;
+}
+.toast[hidden] {
+	display: none;
+}
+.exam .ex {
+	display: flex;
+}
+.exam .noex {
+	display: none;
+}
+.res b {
+	font-family: 'Barlow Semi Condensed', sans-serif;
+	font-size: 20px;
+	color: var(--ink);
+}
+.ddl[hidden] {
+	display: none;
+}
+.seg.sub {
+	background: transparent;
+	padding: 0;
+	grid-auto-flow: row;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.seg[hidden],
+.fctl[hidden],
+#nzNote[hidden] {
+	display: none;
+}
+.prow b {
+	color: var(--meas);
+}
+.prow .amp {
+	color: var(--meas);
+	font-size: 15px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	justify-self: end;
+	display: grid;
+	grid-template-columns: auto 3.6em auto;
+	gap: 6px;
+	align-items: baseline;
+}
+.lvl-cap .bponly {
+	display: none;
+}
+.etat:empty {
+	display: none;
+}
+.info.on,
+.info[aria-expanded='true'] {
+	background: #3f82f0;
+	box-shadow: 0 0 0 6px rgba(47, 111, 214, 0.3);
+}
+.kbpop[hidden] {
+	display: none;
+}
+.ptsh[hidden],
+.plist[hidden] {
+	display: none;
+}
+.actctl .sep {
+	width: 1px;
+	height: 24px;
+	background: var(--line);
+	margin: 0 2px;
+	align-self: center;
+}
+#actFreq[hidden],
+#actAge[hidden],
+.regp[hidden] {
+	display: none;
+}
+.seg.three {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-auto-flow: row;
+}
+.pname:disabled {
+	opacity: 0.4;
+}
+.ptpop[hidden] {
+	display: none;
+}
+.ppu b {
+	color: var(--meas);
+	margin: 0 6px;
+}
+.fb.ok {
+	color: #6ee38a;
+}
+.fb.ko {
+	color: #ffb084;
+}
+.dbq[hidden] {
+	display: none;
+}
+.dbq b {
+	position: absolute;
+	bottom: calc(100% + 2px);
+	left: 50%;
+	transform: translateX(-50%);
+	color: var(--meas);
+	font-size: 15px;
+	font-weight: 700;
+	white-space: nowrap;
+	line-height: 1;
+}
+.panel .auto {
+	min-height: 32px;
+}
+.panel .seg.sub button,
+.panel .padd,
+.panel .pts .ghost {
+	min-height: 34px;
+}
+.modal[hidden] {
+	display: none;
+}
+.mbody .ccode,
+.mbody .keys2 {
+	list-style: none;
+	padding: 0;
+}
+/* listening mode for "Son ou bruit ?" */
+.fig .blind {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	display: none;
+	place-items: center;
+	text-align: center;
+	background: var(--screen);
+	color: #d7ebe1;
+	font:
+		600 22px Barlow,
+		sans-serif;
+}
+.fig.listen .blind {
+	display: grid;
+}
+.seg.audans {
+	grid-auto-flow: row;
+	grid-template-columns: minmax(0, 1fr);
+}
+.fig .audg {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: none;
+	background: #f6f7f4;
+}
+.fig.aud .audg {
+	display: block;
+}
+@media (max-width: 1180px) {
+	.proj .bench {
+		grid-template-columns: minmax(0, 1fr) min(330px, 34vw);
+		gap: 0;
+	}
+}
+@media (max-width: 860px) {
+	.bench > .panel,
+	.bench > .scope {
+		height: auto;
+	}
+}
+@media (max-width: 560px) {
+	.readouts .card .big {
+		font-size: 20px;
+	}
+}

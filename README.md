@@ -130,7 +130,7 @@ Le code source est dans `src/` ; l'application distribuée reste **un seul fichi
 ```
 index.html          page (structure)
 src/main.js         assemblage des modules
-src/styles/         CSS en 9 fichiers (l'ordre d'import dans index.css compte)
+src/styles/         CSS par thème, 11 fichiers (l'ordre d'import dans index.css compte)
 src/state.js        état partagé et étalonnage
 src/storage.js      réglages mémorisés dans le navigateur
 src/audio.js        moteur audio (Web Audio)

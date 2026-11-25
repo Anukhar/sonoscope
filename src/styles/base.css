@@ -1,51 +1,4 @@
-/* VOICE: a clear, sober classroom instrument, precise but friendly.
-   IDEA: the lab bench pair: a signal generator wired to an oscilloscope.
-   PICTURE: the large gridded scope screen with its live phosphor trace.
-   COLOUR and TYPE: instrument grey housing, deep green screen, instrument-orange controls; Barlow, like instrument front panels.
-   LAYOUT: screen large on the left, generator panel on the right, readouts beneath, landmarks at the bottom; stacks on narrow screens. */
-:root {
-	color-scheme: dark;
-	--bg: #17191b;
-	--panel: #2b2f31;
-	--card: #1f2426;
-	--line: #41474a;
-	--sel: #454c50;
-	--ink: #eceeea;
-	--muted: #a9b0ad;
-	--curtxt: #9fd3ff;
-	--set: #f59a6f;
-	--set-ink: #2a1205;
-	--meas: #9fd3ff;
-	--srcon: #f2c14e;
-	--acc: #f07448;
-	--acc-ink: #fff;
-	--screen: #0e231f;
-	--grid: rgba(190, 235, 215, 0.13);
-	--axis: rgba(190, 235, 215, 0.32);
-	--trace: #c9f5a2;
-	--ref: #d9a3ff;
-	--cur: #9fd3ff;
-}
-:root.light {
-	color-scheme: light;
-	--set: #c2410c;
-	--set-ink: #fff;
-	--meas: #1f6fb8;
-	--bg: #e8ebe7;
-	--panel: #ffffff;
-	--card: #f2f4f1;
-	--line: #cfd5d1;
-	--sel: #dde3df;
-	--ink: #1c2023;
-	--muted: #566064;
-	--acc: #d9501f;
-	--curtxt: #1f6fb8;
-	--srcon: #e0a800;
-}
-* {
-	box-sizing: border-box;
-	min-width: 0;
-}
+/* Éléments de base, typographie, en-tête et crédits. */
 body {
 	margin: 0;
 	background: var(--bg);
@@ -55,13 +8,6 @@ body {
 		system-ui,
 		sans-serif;
 	overflow-x: clip;
-}
-.band {
-	padding: clamp(14px, 1.8vw, 24px) max(4vw, 16px) clamp(20px, 3vw, 40px);
-}
-.wrap {
-	max-width: 1240px;
-	margin: 0 auto;
 }
 h1,
 h2,
@@ -133,31 +79,33 @@ h2 {
 	color: var(--set);
 	font-weight: 600;
 }
-.bench {
+@media (max-width: 600px) {
+	.mh {
+		display: none;
+	}
+}
+.mbody {
+	overflow: auto;
+	padding: 6px 18px 18px;
 	display: grid;
-	align-items: start;
-	grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-	grid-template-rows: auto auto;
-	grid-template-areas: 'scope panel' 'fr fr';
-	gap: 16px;
-	margin-top: 14px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px 26px;
 }
-.scope {
-	grid-area: scope;
+.mbody h3 {
+	font-size: 18px;
+	margin: 14px 0 6px;
+	color: var(--set);
 }
-.bench > .panel {
-	align-self: start;
+.mbody ul {
+	margin: 0;
+	padding-left: 18px;
+	display: grid;
+	gap: 6px;
+	font-size: 15px;
+	line-height: 1.45;
 }
-.bench > .scope {
-	align-self: stretch;
-	display: flex;
-	flex-direction: column;
-}
-.bench > .scope .fig {
-	flex: 1 1 0;
-	aspect-ratio: auto;
-	min-height: 380px;
-}
-.panel {
-	grid-area: panel;
+@media (max-width: 700px) {
+	.mbody {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }

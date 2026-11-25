@@ -1,10 +1,12 @@
-/* L'ordre des imports compte : plusieurs règles en redéfinissent d'autres (cascade). */
+/* L'ordre des imports compte : des règles de même spécificité s'y redéfinissent (cascade). */
+@import './tokens.css';
 @import './base.css';
+@import './layout.css';
+@import './controls.css';
+@import './readouts.css';
 @import './frises.css';
 @import './spectrum.css';
-@import './panel.css';
-@import './projection.css';
-@import './controls.css';
-@import './widgets.css';
+@import './points.css';
 @import './activities.css';
-@import './quiz-responsive.css';
+@import './projection.css';
+@import './overrides.css';

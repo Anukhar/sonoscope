@@ -1,0 +1,49 @@
+/* Jetons de design : couleurs, ombres, thème clair. */
+/* VOICE: a clear, sober classroom instrument, precise but friendly.
+   IDEA: the lab bench pair: a signal generator wired to an oscilloscope.
+   PICTURE: the large gridded scope screen with its live phosphor trace.
+   COLOUR and TYPE: instrument grey housing, deep green screen, instrument-orange controls; Barlow, like instrument front panels.
+   LAYOUT: screen large on the left, generator panel on the right, readouts beneath, landmarks at the bottom; stacks on narrow screens. */
+:root {
+	color-scheme: dark;
+	--bg: #17191b;
+	--panel: #2b2f31;
+	--card: #1f2426;
+	--line: #41474a;
+	--sel: #454c50;
+	--ink: #eceeea;
+	--muted: #a9b0ad;
+	--curtxt: #9fd3ff;
+	--set: #f59a6f;
+	--set-ink: #2a1205;
+	--meas: #9fd3ff;
+	--srcon: #f2c14e;
+	--acc: #f07448;
+	--acc-ink: #fff;
+	--screen: #0e231f;
+	--grid: rgba(190, 235, 215, 0.13);
+	--axis: rgba(190, 235, 215, 0.32);
+	--trace: #c9f5a2;
+	--ref: #d9a3ff;
+	--cur: #9fd3ff;
+}
+:root.light {
+	color-scheme: light;
+	--set: #c2410c;
+	--set-ink: #fff;
+	--meas: #1f6fb8;
+	--bg: #e8ebe7;
+	--panel: #ffffff;
+	--card: #f2f4f1;
+	--line: #cfd5d1;
+	--sel: #dde3df;
+	--ink: #1c2023;
+	--muted: #566064;
+	--acc: #d9501f;
+	--curtxt: #1f6fb8;
+	--srcon: #e0a800;
+}
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
