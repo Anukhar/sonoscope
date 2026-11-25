@@ -1,0 +1,163 @@
+/* VOICE: a clear, sober classroom instrument, precise but friendly.
+   IDEA: the lab bench pair: a signal generator wired to an oscilloscope.
+   PICTURE: the large gridded scope screen with its live phosphor trace.
+   COLOUR and TYPE: instrument grey housing, deep green screen, instrument-orange controls; Barlow, like instrument front panels.
+   LAYOUT: screen large on the left, generator panel on the right, readouts beneath, landmarks at the bottom; stacks on narrow screens. */
+:root {
+	color-scheme: dark;
+	--bg: #17191b;
+	--panel: #2b2f31;
+	--card: #1f2426;
+	--line: #41474a;
+	--sel: #454c50;
+	--ink: #eceeea;
+	--muted: #a9b0ad;
+	--curtxt: #9fd3ff;
+	--set: #f59a6f;
+	--set-ink: #2a1205;
+	--meas: #9fd3ff;
+	--srcon: #f2c14e;
+	--acc: #f07448;
+	--acc-ink: #fff;
+	--screen: #0e231f;
+	--grid: rgba(190, 235, 215, 0.13);
+	--axis: rgba(190, 235, 215, 0.32);
+	--trace: #c9f5a2;
+	--ref: #d9a3ff;
+	--cur: #9fd3ff;
+}
+:root.light {
+	color-scheme: light;
+	--set: #c2410c;
+	--set-ink: #fff;
+	--meas: #1f6fb8;
+	--bg: #e8ebe7;
+	--panel: #ffffff;
+	--card: #f2f4f1;
+	--line: #cfd5d1;
+	--sel: #dde3df;
+	--ink: #1c2023;
+	--muted: #566064;
+	--acc: #d9501f;
+	--curtxt: #1f6fb8;
+	--srcon: #e0a800;
+}
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font:
+		16px/1.55 Barlow,
+		system-ui,
+		sans-serif;
+	overflow-x: clip;
+}
+.band {
+	padding: clamp(14px, 1.8vw, 24px) max(4vw, 16px) clamp(20px, 3vw, 40px);
+}
+.wrap {
+	max-width: 1240px;
+	margin: 0 auto;
+}
+h1,
+h2,
+.big {
+	font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+	line-height: 1.05;
+	text-wrap: balance;
+}
+h1 {
+	font-size: clamp(28px, 4vw, 40px);
+	margin: 0 0 4px;
+}
+.logo {
+	width: 1.05em;
+	height: 1.05em;
+	vertical-align: -0.17em;
+	margin-right: 0.3em;
+	filter: drop-shadow(0 0 6px rgba(201, 245, 162, 0.25));
+}
+.tagl {
+	font-size: max(0.55em, 19px);
+	font-weight: 600;
+	color: var(--ink);
+	opacity: 0.88;
+	margin-left: 0.45em;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+@media (max-width: 900px) {
+	.tagl {
+		display: block;
+		margin: 2px 0 0;
+	}
+}
+h2 {
+	font-size: 22px;
+	margin: 0 0 10px;
+}
+.sub {
+	color: var(--muted);
+	margin: 0;
+}
+.credit {
+	margin: 4px 0 0;
+	font-size: 15px;
+	color: var(--muted);
+}
+.credit b {
+	color: var(--ink);
+	font-weight: 600;
+}
+.auth {
+	color: #6ee38a !important;
+	font-weight: 700;
+}
+:root.light .auth {
+	color: #1f7a3a !important;
+}
+.credit a,
+.mbody a {
+	color: var(--meas);
+}
+.credit a:hover,
+.mbody a:hover {
+	text-decoration-thickness: 2px;
+}
+.credit .cr,
+.mbody .cr {
+	color: var(--set);
+	font-weight: 600;
+}
+.bench {
+	display: grid;
+	align-items: start;
+	grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+	grid-template-rows: auto auto;
+	grid-template-areas: 'scope panel' 'fr fr';
+	gap: 16px;
+	margin-top: 14px;
+}
+.scope {
+	grid-area: scope;
+}
+.bench > .panel {
+	align-self: start;
+}
+.bench > .scope {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+}
+.bench > .scope .fig {
+	flex: 1 1 0;
+	aspect-ratio: auto;
+	min-height: 380px;
+}
+.panel {
+	grid-area: panel;
+}

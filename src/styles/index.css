@@ -1,0 +1,10 @@
+/* L'ordre des imports compte : plusieurs règles en redéfinissent d'autres (cascade). */
+@import './base.css';
+@import './frises.css';
+@import './spectrum.css';
+@import './panel.css';
+@import './projection.css';
+@import './controls.css';
+@import './widgets.css';
+@import './activities.css';
+@import './quiz-responsive.css';

@@ -1,0 +1,296 @@
+/* Panneaux empilés, écran, frises : échelle des niveaux, sources et animaux, graduations. */
+/* All tabs and sub-tabs share one cell: the panel takes the height of the tallest one and never changes or scrolls */
+.stack {
+	display: grid;
+}
+.stack > * {
+	grid-area: 1/1;
+	min-width: 0;
+}
+.stack > [hidden] {
+	display: flex !important;
+	visibility: hidden;
+	pointer-events: none;
+}
+.frises {
+	grid-area: fr;
+	align-self: start;
+}
+.scope {
+	background: var(--panel);
+	border-radius: 14px;
+	padding: 14px;
+	box-shadow:
+		0 10px 24px rgba(0, 0, 0, 0.18),
+		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.fig {
+	position: relative;
+	aspect-ratio: 10/8;
+	border-radius: 8px;
+	overflow: hidden;
+	background: radial-gradient(ellipse at 50% 45%, #143630, var(--screen) 75%);
+	cursor: crosshair;
+}
+.fig > canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.scale {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	color: var(--ink);
+	font-size: 15px;
+	margin-top: 10px;
+}
+.scale b {
+	color: var(--set);
+	font-weight: 600;
+	white-space: nowrap;
+}
+.frises {
+	margin-top: 0;
+	background: var(--panel);
+	border-radius: 14px;
+	padding: 6px 20px 20px;
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+.ftog {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+.ftog .sub {
+	padding-left: 28px;
+}
+.ftog .auto {
+	min-height: 38px;
+}
+.ftog input:disabled + *,
+.ftog label:has(input:disabled) {
+	opacity: 0.45;
+}
+.frises[hidden] {
+	display: none;
+}
+.hide-db .dbscale,
+.hide-fq .frise,
+.hide-src .gsrc,
+.hide-ani .gani {
+	display: none;
+}
+.dbscale {
+	margin-top: 10px;
+	color: var(--ink);
+	font-size: 15px;
+}
+.dbh {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	font-size: 15px;
+	color: var(--ink);
+}
+.dbh b {
+	color: var(--ink);
+	font-weight: 600;
+}
+.dbwrap {
+	position: relative;
+	padding-top: 8px;
+	margin-top: 2px;
+}
+.dbbar {
+	display: flex;
+	height: 38px;
+	font-size: 15px;
+	border-radius: 6px;
+	overflow: hidden;
+	font-weight: 600;
+}
+.dbbar div {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	overflow: hidden;
+	color: #fff;
+}
+.dbticks {
+	position: relative;
+	height: 18px;
+	margin-top: 4px;
+}
+.dbticks span {
+	position: absolute;
+	transform: translateX(-50%);
+	color: var(--muted);
+	white-space: nowrap;
+}
+.dbticks span:first-child {
+	transform: none;
+}
+.dbc {
+	position: absolute;
+	top: 0;
+	bottom: 22px;
+	width: 0;
+	border-left: 3px solid var(--ink);
+	transition: left 0.3s ease-out;
+	pointer-events: none;
+}
+.dbc b {
+	display: none;
+}
+.dbc.flip b {
+	left: auto;
+	right: 4px;
+}
+.dbticks i {
+	font-style: normal;
+}
+@media (max-width: 600px) {
+	.mh {
+		display: none;
+	}
+	.dbbar div {
+		font-size: 0;
+	}
+}
+.dbnote {
+	margin: 6px 0 0;
+	color: var(--muted);
+	font-size: 15px;
+	max-width: none;
+}
+.frise {
+	position: relative;
+	margin-top: 4px;
+	padding: 10px 0 6px;
+	color: var(--ink);
+	font-size: 15px;
+}
+.zones {
+	display: flex;
+	height: 38px;
+	font-size: 15px;
+	border-radius: 6px;
+	overflow: hidden;
+	font-weight: 600;
+}
+.zones div {
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.rows {
+	position: relative;
+	margin-top: 6px;
+	display: grid;
+	gap: 3px;
+}
+.rw {
+	position: relative;
+	height: 26px;
+}
+.br {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	min-width: 6px;
+	border-radius: 4px;
+	background: #4d5a5c;
+	color: #fff;
+	padding: 0 6px;
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+	transition:
+		background 0.2s,
+		color 0.2s;
+}
+.br span {
+	overflow: hidden;
+}
+.br.out span {
+	position: absolute;
+	right: calc(100% + 6px);
+	color: var(--ink);
+}
+.br.out.r span {
+	right: auto;
+	left: calc(100% + 6px);
+}
+.br.on {
+	background: var(--trace);
+	color: #10231e;
+}
+.br.src {
+	color: var(--ink);
+	background: transparent;
+	border: 1.5px dashed var(--muted);
+}
+.br.src.on {
+	background: var(--srcon);
+	border-color: var(--srcon);
+	color: #2a1d00;
+}
+.ol {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+	color: var(--ink);
+}
+.cap {
+	font-size: 15px;
+	color: var(--muted);
+	margin-top: 8px;
+}
+.mk {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+	font-style: italic;
+	color: var(--muted);
+}
+.ticks {
+	position: relative;
+	height: 22px;
+	margin-top: 4px;
+}
+.ticks span {
+	position: absolute;
+	transform: translateX(-50%);
+	color: var(--muted);
+	white-space: nowrap;
+}
+/* limits of human hearing, marked on the frequency frieze */
+.ticks span.lim {
+	color: var(--ink);
+	font-weight: 700;
+}
+/* 10 kHz and 20 kHz are close on the log scale: one label goes left of its tick, the other right */
+.ticks span.l,
+.spect span.l {
+	transform: translateX(calc(-100% + 1px));
+	padding-right: 4px;
+}
+.ticks span.r,
+.spect span.r {
+	transform: translateX(-1px);
+	padding-left: 4px;
+}

@@ -8,53 +8,33 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [1.2.1] – 2026-11-25
 
-### Ajouté
-
-- **Tests automatiques** : 39 tests unitaires (Vitest : mise en forme, échelles, acoustique, activités) et 8 tests de bout en bout (Playwright, Chromium et Firefox : démarrage sans erreur, préréglages, onglets, activités, niveau CAP, thème, projection).
-- **Script `npm run check`** : Prettier, ESLint, Vitest, build, Playwright.
+Refonte technique : le comportement et le rendu ne changent pas (une seule correction, ci-dessous).
 
 ### Ajouté
 
-- **Modules `src/state.js`, `src/storage.js`, `src/audio.js`** : état partagé et étalonnage ; accès au stockage du navigateur ; moteur audio (Web Audio) sans accès au DOM.
-- **23 tests unitaires** (stockage, état, audio avec un faux `AudioContext`) et **4 tests de bout en bout** (balayage « Âge de l'oreille », niveau CAP mémorisé).
+- **Projet Vite** : `npm run build` produit toujours **un seul fichier** `dist/index.html`, sans dépendance, grâce à `vite-plugin-singlefile`. Commandes : `dev`, `build`, `format`, `lint`, `test`, `test:e2e` et `check` (Prettier, ESLint, Vitest, build, Playwright). Dépôt git, `.gitignore`, `TODO.md`.
+- **Sources découpées** (`main.js` passe de 1 866 à 87 lignes, il n'assemble plus que les modules) :
+  - moteur : `state.js` (état et étalonnage), `storage.js` (réglages mémorisés), `audio.js` (Web Audio, sans accès au DOM), `generator.js` (fréquence, intensité, forme d'onde, étalonnage, réglages de l'oscilloscope, son), `readouts.js` (mesures du haut, alerte de volume) ;
+  - oscilloscope : `scope.js` (dessin), `points-ui.js` (points de mesure : clic, glisser, appui long, clic droit, fenêtre de modification), `noise-tables.js` ;
+  - frises : `friezes.js` (spectre, sources et animaux, échelle des niveaux, mini-jauge, cases mémorisées) ;
+  - activités, un fichier chacune dans `activities/` : `measure.js`, `age.js`, `sound-or-noise.js`, `exposure.js`, `audiogram.js`, plus `tabs.js`, `common.js` et `index.js` (boutons ■ ↻ et œil communs) ;
+  - interface dans `ui/` : `dropdowns.js`, `help.js`, `shortcuts.js`, `theme.js`, `level.js`, `layout.js` (panneaux empilés, onglets, projection), `scope-controls.js`.
+- **Logique pure testée** dans `lib/` : `format`, `scales`, `acoustics` (pondération A, bruits, niveau dB(A), règle des 3 dB), `signal`, `waves`, `points`, `friezes`, `readouts`, `shortcuts`, `measure`, `exercises`, `audiogram`, `random` (tirages avec générateur injectable).
+- **CSS en 9 fichiers** dans `styles/`, importés dans l'ordre d'origine par `index.css` : le CSS construit est identique octet pour octet.
+- **Tests** : 143 tests unitaires (Vitest) et 25 scénarios de bout en bout (Playwright, Chromium et Firefox, 64 exécutions) : démarrage sans erreur, préréglages, bruits, saisie de fréquence, raccourcis clavier, menus déroulants, aide, thème, projection, points de mesure, toutes les activités, calibration, frises, niveau CAP mémorisé.
 - Règles ESLint : `no-var`, `prefer-const`, `eqeqeq`, `no-empty`.
 
-### Ajouté
+### Modifié
 
-- **Modules de l'oscilloscope** : `src/scope.js` (dessin de l'écran : grille, trace, trace mémorisée, points de mesure), `src/points-ui.js` (clic, glisser, appui long, clic droit, fenêtre de modification), `src/lib/points.js` (noms, ajout, suppression, géométrie), `src/noise-tables.js` (bruits précalculés), `signalAt` dans `src/lib/signal.js`, `fmtU` dans `src/lib/format.js`.
-- **Tests** : 20 tests unitaires (points, signal, dessin de l'écran avec un contexte 2D factice) et 6 tests de bout en bout des points de mesure (placer, 4 au plus, glisser, renommer, supprimer, saisir un temps, tout effacer).
-- Erreurs explicites : temps de point invalide, indice hors limites, largeur ou durée invalide, taille ou réglage invalide de l'écran.
-
-### Ajouté
-
-- **Frises** : `src/friezes.js` (spectre, frise des sources et des animaux, échelle des niveaux, mini-jauge, cases mémorisées) et `src/lib/friezes.js` (données, dégradé, barres éclairées, phrase de durée équivalente).
-- **Activités**, un module par activité dans `src/activities/` : `measure.js` (Calcul de fréquence), `age.js` (Âge de l'oreille), `sound-or-noise.js`, `exposure.js`, `audiogram.js`, `tabs.js` (sous-onglets), `common.js` (boutons de réponse, retour, score), `index.js` (boutons ■ ↻ et œil communs).
-- **Logique pure** : `lib/measure.js` (correction, solution), `lib/audiogram.js` (tirage et SVG), `lib/random.js` (tirages avec `rnd` injectable), `lib/waves.js` (familles et noms des signaux), retours de correction dans `lib/exercises.js`.
-- **Tests** : 35 tests unitaires de plus (129 au total) et des tests de bout en bout de toutes les activités, de la calibration, des frises et de la vérification de réponse (46 exécutions sur Chromium et Firefox).
+- **Plus de `catch` vide** : les réglages mémorisés passent par `storage.js`, qui signale dans la console un stockage indisponible ou un réglage illisible ; le son indisponible et le plein écran refusé sont aussi signalés.
+- **Erreurs explicites** pour les entrées invalides : fréquence ou intensité non numérique (`setF`, `setA`), niveau inconnu, taille de FFT, type de bruit, temps ou indice de point, profil d'audiogramme, signal inconnu, réponse invalide. La fréquence n'est plus remplacée en silence par 10 Hz.
+- `var` remplacé par `const`, code mort retiré, code mis en forme par Prettier (tabulations, guillemets simples).
+- Rendu comparé à l'original sur 5 écrans : identique, sauf environ 35 pixels de contour (écart ≤ 4 %) en thème clair, dus à la minification du CSS.
+- Changelog de la 1.2.0 regroupé par thème.
 
 ### Corrigé
 
-- Calcul de fréquence : une réponse négative affiche maintenant « Saisis d'abord ta fréquence en hertz » au lieu de lever une erreur.
-
-### Modifié
-
-- `main.js` passe de 1 866 à 616 lignes : il ne garde que le générateur, les réglages, l'interface (thème, menus déroulants, aide, onglets, projection, raccourcis) et l'assemblage des modules.
-- `st.nm`, `st.pending` et `st.sweep` sont déclarés dans `src/state.js`.
-- Rendu vérifié identique à l'original, sauf une trentaine de pixels de contour (écart ≤ 4 %) en thème clair, dus à la minification du CSS.
-
-### Modifié
-
-- **Plus de `catch` vide** : les réglages mémorisés (thème, niveau, frises, étalonnage) passent par `storage.js`, qui signale dans la console un stockage indisponible ou un réglage illisible. Le son indisponible et le plein écran refusé sont aussi signalés dans la console.
-- `var` remplacé par `const` ; `setProj` attend la fin du plein écran avant de redessiner.
-- `main.js` ne contient plus l'état, le stockage ni le moteur audio ; il appelle `audio.start/stop/applyFrequency/applyLevel/applyWave/rampFrequency/holdFrequency`.
-
-- **Projet Vite** : `index.html` est découpé en sources (`index.html`, `src/style.css`, `src/main.js`, `src/lib/*.js`). Le build (`npm run build`) produit toujours **un seul fichier** `dist/index.html`, sans dépendance, grâce à `vite-plugin-singlefile`. Rendu vérifié identique au pixel près (5 écrans comparés avant et après).
-- La logique pure sort de `main.js` vers `src/lib/` : `format.js`, `scales.js`, `acoustics.js` (pondération A, bruits, niveau dB(A), règle des 3 dB), `signal.js`, `exercises.js` (tranches d'âge, jugement de la fréquence, audiogrammes, durées). Le comportement ne change pas.
-- Les erreurs d'entrée de ces fonctions sont explicites (taille de FFT, type de bruit, réponse ou fréquence invalide).
-- Code mort retiré (variables et constantes inutilisées).
-- Code mis en forme par Prettier (tabulations, guillemets simples).
-- Changelog de la 1.2.0 regroupé par thème (fin des entrées redondantes ou remplacées).
-- Ajout d'un dépôt git, d'un `.gitignore` et d'un `TODO.md`.
+- Calcul de fréquence : une réponse négative affiche « Saisis d'abord ta fréquence en hertz » (sans cette correction, la refonte aurait levé une erreur).
 
 ## [1.2.0] – 2026-11-24
 

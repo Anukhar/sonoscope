@@ -8,9 +8,10 @@
 - [x] Modules état, stockage et audio extraits de `src/main.js` (2026-11-25).
 - [x] Oscilloscope (`scope.js`) et points de mesure (`points-ui.js`, `lib/points.js`) extraits de `src/main.js` (2026-11-25).
 - [x] Frises et activités (un module par activité) extraites de `src/main.js`, réduit à 616 lignes (2026-11-25).
-- [ ] Modularisation restante : interface de `src/main.js` (thème, menus déroulants, aide, onglets, projection, raccourcis, niveau CAP), générateur (fréquence, forme d'onde), et CSS en plusieurs fichiers.
+- [x] Générateur, lectures, interface (`src/ui/`) et CSS en 9 fichiers extraits ; `src/main.js` réduit à 87 lignes (2026-11-25).
+- [ ] CSS : regrouper les règles par thème en supprimant les redéfinitions (`.readouts .card`, `.panel`, `.prow`… sont définis plusieurs fois). Demande un banc de comparaison visuelle (états × tailles d'écran) car l'ordre actuel fait foi.
 - [x] Tests e2e : activités, calibration, frises, vérification de réponse (2026-11-25).
-- [ ] Tests e2e : menus déroulants au clavier, aide, raccourcis clavier, mode projection.
+- [x] Tests e2e : menus déroulants au clavier, aide, raccourcis clavier, mode projection (2026-11-25).
 
 ## Mise en ligne
 

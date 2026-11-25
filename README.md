@@ -129,18 +129,21 @@ Le code source est dans `src/` ; l'application distribuée reste **un seul fichi
 
 ```
 index.html          page (structure)
-src/style.css       styles
-src/main.js         générateur, réglages, interface (thème, menus, onglets, projection, raccourcis)
+src/main.js         assemblage des modules
+src/styles/         CSS en 9 fichiers (l'ordre d'import dans index.css compte)
 src/state.js        état partagé et étalonnage
 src/storage.js      réglages mémorisés dans le navigateur
 src/audio.js        moteur audio (Web Audio)
+src/generator.js    générateur, étalonnage, réglages de l'oscilloscope
+src/readouts.js     mesures au-dessus de l'écran, alerte de volume
 src/scope.js        écran de l'oscilloscope (dessin)
 src/points-ui.js    points de mesure (clic, glisser, éditeur)
 src/friezes.js      spectre, frises, échelle des niveaux
 src/noise-tables.js bruits précalculés pour l'affichage
 src/activities/     une activité par fichier (+ sous-onglets, boutons communs)
-src/lib/            logique pure testée : format, scales, acoustics, signal, waves, points,
-                    friezes, measure, exercises, audiogram, random
+src/ui/             thème, menus, aide, raccourcis, onglets, projection, niveau CAP
+src/lib/            logique pure testée (format, scales, acoustics, signal, waves, points,
+                    friezes, readouts, shortcuts, measure, exercises, audiogram, random)
 tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)
 ```
 

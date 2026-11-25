@@ -1,6 +1,6 @@
 // Sonoscope : assemblage des modules. Chaque module reçoit ce dont il a besoin ; `update`
 // redessine tout d'après l'état partagé `st`.
-import './style.css';
+import './styles/index.css';
 import { initActivities } from './activities/index.js';
 import { initFriezes } from './friezes.js';
 import { initGenerator } from './generator.js';
