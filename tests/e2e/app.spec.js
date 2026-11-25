@@ -43,7 +43,7 @@ test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page 
 	await page.locator('#t-act').click();
 	await expect(page.locator('#p-act')).toBeVisible();
 	await expect(page.locator('#rF')).toHaveText('?');
-	await page.locator('#actSeg button[data-a="exp"]').click();
+	await page.locator('#ah-exp').click();
 	await expect(page.locator('#bsDur')).toBeVisible();
 	await page.locator('#expNew').click();
 	await expect(page.locator('#expL')).toContainText('dB(A)');
@@ -64,7 +64,7 @@ test('Âge de l’oreille : un balayage puis un clic donnent un résultat', asyn
 	const errors = watchErrors(page);
 	await page.goto('/');
 	await page.locator('#t-act').click();
-	await page.locator('#actSeg button[data-a="age"]').click();
+	await page.locator('#ah-age').click();
 	await page.locator('#swUp').click();
 	await expect(page.locator('#swHit')).toBeEnabled();
 	await page.locator('#swHit').click();

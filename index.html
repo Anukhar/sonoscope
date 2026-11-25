@@ -402,326 +402,384 @@
 						</div>
 
 						<div class="pane" role="tabpanel" id="p-act" aria-labelledby="t-act" hidden>
-							<div class="grp">
-								<div class="lab">Activité</div>
-								<div class="seg four" id="actSeg" role="radiogroup" aria-label="Activité">
-									<button type="button" role="radio" data-a="freq" aria-checked="true">
-										Calcul de fréquence
-									</button>
-									<button type="button" role="radio" data-a="age" aria-checked="false">
-										Âge de l'oreille
-									</button>
-									<button type="button" role="radio" data-a="sob" aria-checked="false">
-										Son ou bruit ?
-									</button>
-									<button type="button" role="radio" data-a="exp" aria-checked="false">
-										Bruit et santé
-									</button>
-									<button
-										type="button"
-										role="radio"
-										data-a="aud"
-										aria-checked="false"
-										class="bponly"
-									>
-										Audiogramme
-									</button>
-								</div>
-							</div>
-							<div class="grp" id="actFreq">
-								<div class="qh">
-									<div class="frow secrow sechd">
-										<input
-											type="password"
-											id="fSec2"
-											inputmode="decimal"
-											autocomplete="off"
-											placeholder="Fréquence secrète"
-											aria-label="Fréquence secrète en hertz, invisible pour la classe"
-										/><span>Hz</span>
-									</div>
-									<span class="actctl" data-a="freq"
-										><button
+							<div class="acc" id="actAcc" role="group" aria-label="Activité">
+								<h3 class="accg">Physique du son</h3>
+								<section class="item open" data-a="freq">
+									<h4 class="acch">
+										<button
 											type="button"
-											class="ic qm"
-											id="mys"
-											title="Son mystère : tire un son au hasard et cache les valeurs"
-											aria-label="Son mystère"
+											class="acct"
+											id="ah-freq"
+											data-a="freq"
+											aria-expanded="true"
+											aria-controls="actFreq"
+											aria-disabled="true"
 										>
-											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-												<path
-													d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-												/>
-											</svg></button
-										><button
-											type="button"
-											class="ic eyeb"
-											id="exBtn"
-											aria-pressed="false"
-											title="Cacher les valeurs"
-											aria-label="Cacher les valeurs"
-										>
-											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-												<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-												<circle cx="12" cy="12" r="3" />
-												<path class="slash" d="M4 20 20 4" />
-											</svg></button
-										><i class="sep" aria-hidden="true"></i
-										><button
-											type="button"
-											class="ic"
-											data-c="reset"
-											title="Réinitialiser l'activité"
-											aria-label="Réinitialiser"
-										>
-											↻
-										</button></span
-									>
-								</div>
-								<div class="pts" id="pts">
-									<div class="ptsh" id="ptsHead">
-										<span>Points de mesure</span
-										><button type="button" id="ptsClr" class="ghost">Effacer les points</button>
-									</div>
-									<div class="plist" id="plist"></div>
-									<button type="button" id="pAdd" class="padd ghost" aria-label="Ajouter un point">
-										＋ Ajouter un point
-									</button>
-									<p class="ptmax" id="ptMax" hidden>
-										4 points maximum : déplace ou supprime un point.
-									</p>
-								</div>
+											Calcul de fréquence
+										</button>
+									</h4>
+									<div class="grp abody" id="actFreq" role="region" aria-labelledby="ah-freq">
+										<p class="tags"><span class="pill">MSP</span></p>
+										<div class="qh">
+											<div class="frow secrow sechd">
+												<input
+													type="password"
+													id="fSec2"
+													inputmode="decimal"
+													autocomplete="off"
+													placeholder="Fréquence secrète"
+													aria-label="Fréquence secrète en hertz, invisible pour la classe"
+												/><span>Hz</span>
+											</div>
+											<span class="actctl" data-a="freq"
+												><button
+													type="button"
+													class="ic qm"
+													id="mys"
+													title="Son mystère : tire un son au hasard et cache les valeurs"
+													aria-label="Son mystère"
+												>
+													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+														<path
+															d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+														/>
+													</svg></button
+												><button
+													type="button"
+													class="ic eyeb"
+													id="exBtn"
+													aria-pressed="false"
+													title="Cacher les valeurs"
+													aria-label="Cacher les valeurs"
+												>
+													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+														<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+														<circle cx="12" cy="12" r="3" />
+														<path class="slash" d="M4 20 20 4" />
+													</svg></button
+												><i class="sep" aria-hidden="true"></i
+												><button
+													type="button"
+													class="ic"
+													data-c="reset"
+													title="Réinitialiser l'activité"
+													aria-label="Réinitialiser"
+												>
+													↻
+												</button></span
+											>
+										</div>
+										<div class="pts" id="pts">
+											<div class="ptsh" id="ptsHead">
+												<span>Points de mesure</span
+												><button type="button" id="ptsClr" class="ghost">Effacer les points</button>
+											</div>
+											<div class="plist" id="plist"></div>
+											<button
+												type="button"
+												id="pAdd"
+												class="padd ghost"
+												aria-label="Ajouter un point"
+											>
+												＋ Ajouter un point
+											</button>
+											<p class="ptmax" id="ptMax" hidden>
+												4 points maximum : déplace ou supprime un point.
+											</p>
+										</div>
 
-								<div class="frow">
-									<input
-										type="number"
-										id="mF"
-										min="0"
-										step="any"
-										placeholder="Ta réponse"
-										aria-label="Ta fréquence calculée en hertz"
-									/><span>Hz</span>
-									<button type="button" id="mChk">Vérifier</button>
-								</div>
-								<p class="warn" id="mFb" style="margin: 0" aria-live="polite"></p>
-								<button type="button" id="mSol" class="linkish">Afficher la correction</button>
-								<p class="warn" id="mSolTxt" style="margin: 0" hidden></p>
-							</div>
-							<div class="grp" id="actSob" hidden>
-								<div class="qh">
-									<span class="qt">Son ou bruit ?</span
-									><span class="score" id="sobScore">0 / 0</span
-									><span class="actctl" data-a="sob"
-										><button
-											type="button"
-											class="ic qm"
-											id="sobNew"
-											title="Nouveau signal mystère"
-											aria-label="Nouveau signal mystère"
-										>
-											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-												<path
-													d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-												/>
-											</svg></button
-										><button
-											type="button"
-											class="ic eyeb"
-											id="sobEye"
-											title="Révéler la réponse"
-											aria-label="Révéler la réponse"
-											disabled
-										>
-											<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-												<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-												<circle cx="12" cy="12" r="3" />
-											</svg></button
-										><i class="sep" aria-hidden="true"></i
-										><button
-											type="button"
-											class="ic"
-											data-c="stop"
-											title="Arrêter (le score est conservé)"
-											aria-label="Arrêter"
-										>
-											■</button
-										><button
-											type="button"
-											class="ic"
-											data-c="reset"
-											title="Réinitialiser l'activité"
-											aria-label="Réinitialiser"
-										>
-											↻
-										</button></span
-									>
-								</div>
-								<p class="warn" id="sobQ" style="margin: 0">
-									Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.
-								</p>
-								<div class="seg sub three" id="sobAns">
-									<button type="button" data-k="pur" disabled>Son pur</button>
-									<button type="button" data-k="complexe" disabled>Son complexe</button>
-									<button type="button" data-k="bruit" disabled>Bruit</button>
-								</div>
-								<p class="fb" id="sobFb" aria-live="polite"></p>
-							</div>
-							<div class="grp" id="actExp" hidden>
-								<div class="bsp" id="bsDur">
-									<div class="qh">
-										<span class="qt">Durée d'exposition</span
-										><span class="score" id="expScore">0 / 0</span
-										><span class="actctl" data-a="dur"
-											><button
-												type="button"
-												class="ic qm"
-												id="expNew"
-												title="Nouveau niveau sonore"
-												aria-label="Nouveau niveau sonore"
-											>
-												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-													<path
-														d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-													/>
-												</svg></button
-											><button
-												type="button"
-												class="ic eyeb"
-												id="expEye"
-												title="Révéler la réponse"
-												aria-label="Révéler la réponse"
-												disabled
-											>
-												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-													<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-													<circle cx="12" cy="12" r="3" />
-												</svg></button
-											><i class="sep" aria-hidden="true"></i
-											><button
-												type="button"
-												class="ic"
-												data-c="reset"
-												title="Réinitialiser l'activité"
-												aria-label="Réinitialiser"
-											>
-												↻
-											</button></span
-										>
+										<div class="frow">
+											<input
+												type="number"
+												id="mF"
+												min="0"
+												step="any"
+												placeholder="Ta réponse"
+												aria-label="Ta fréquence calculée en hertz"
+											/><span>Hz</span>
+											<button type="button" id="mChk">Vérifier</button>
+										</div>
+										<p class="warn" id="mFb" style="margin: 0" aria-live="polite"></p>
+										<button type="button" id="mSol" class="linkish">Afficher la correction</button>
+										<p class="warn" id="mSolTxt" style="margin: 0" hidden></p>
 									</div>
-									<div class="qbig" id="expL">—</div>
-									<p class="warn" style="margin: 0">
-										Combien de temps peut-on y rester sans dépasser la dose de 8 h à 80 dB(A) ?
-									</p>
-									<div class="seg sub three" id="expAns"></div>
-									<p class="fb" id="expFb" aria-live="polite"></p>
-									<p class="warn" style="margin: 0">
-										Règle : chaque fois qu'on ajoute 3 dB, la durée est divisée par 2. Le niveau
-										n'est pas joué.
-									</p>
-								</div>
-								<div class="bsp" id="bsAud" hidden>
-									<div class="qh">
-										<span class="qt">Audiogramme</span><span class="score" id="audScore">0 / 0</span
-										><span class="actctl" data-a="aud"
-											><button
-												type="button"
-												class="ic qm"
-												id="audNew"
-												title="Nouvel audiogramme"
-												aria-label="Nouvel audiogramme"
-											>
-												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-													<path
-														d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-													/>
-												</svg></button
-											><button
-												type="button"
-												class="ic eyeb"
-												id="audEye"
-												title="Révéler la réponse"
-												aria-label="Révéler la réponse"
-												disabled
-											>
-												<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-													<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-													<circle cx="12" cy="12" r="3" />
-												</svg></button
-											><i class="sep" aria-hidden="true"></i
-											><button
-												type="button"
-												class="ic"
-												data-c="reset"
-												title="Réinitialiser l'activité"
-												aria-label="Réinitialiser"
-											>
-												↻
-											</button></span
-										>
-									</div>
-									<p class="warn" style="margin: 0">
-										L'audiogramme s'affiche à la place de l'écran. Quel profil reconnais-tu ?
-									</p>
-									<div class="seg sub audans" id="audAns">
-										<button type="button" data-p="normal" disabled>Audition normale</button>
-										<button type="button" data-p="trans" disabled>Surdité de transmission</button>
-										<button type="button" data-p="percep" disabled>Surdité de perception</button>
-									</div>
-									<p class="fb" id="audFb" aria-live="polite"></p>
-								</div>
-							</div>
-							<div class="grp" id="actAge" hidden>
-								<div class="qh">
-									<span class="qt">Âge de l'oreille</span
-									><span class="actctl" data-a="age"
-										><button
+								</section>
+								<section class="item" data-a="sob">
+									<h4 class="acch">
+										<button
 											type="button"
-											class="ic"
-											data-c="stop"
-											title="Arrêter (le score est conservé)"
-											aria-label="Arrêter"
+											class="acct"
+											id="ah-sob"
+											data-a="sob"
+											aria-expanded="false"
+											aria-controls="actSob"
 										>
-											■</button
-										><button
+											Son ou bruit ?
+										</button>
+									</h4>
+									<div class="grp abody" id="actSob" role="region" aria-labelledby="ah-sob" hidden>
+										<div class="qh">
+											<span class="qt"
+												><span class="pill">PSE</span><span class="pill">MSP</span></span
+											><span class="score" id="sobScore">0 / 0</span
+											><span class="actctl" data-a="sob"
+												><button
+													type="button"
+													class="ic qm"
+													id="sobNew"
+													title="Nouveau signal mystère"
+													aria-label="Nouveau signal mystère"
+												>
+													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+														<path
+															d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+														/>
+													</svg></button
+												><button
+													type="button"
+													class="ic eyeb"
+													id="sobEye"
+													title="Révéler la réponse"
+													aria-label="Révéler la réponse"
+													disabled
+												>
+													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+														<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+														<circle cx="12" cy="12" r="3" />
+													</svg></button
+												><i class="sep" aria-hidden="true"></i
+												><button
+													type="button"
+													class="ic"
+													data-c="stop"
+													title="Arrêter (le score est conservé)"
+													aria-label="Arrêter"
+												>
+													■</button
+												><button
+													type="button"
+													class="ic"
+													data-c="reset"
+													title="Réinitialiser l'activité"
+													aria-label="Réinitialiser"
+												>
+													↻
+												</button></span
+											>
+										</div>
+										<p class="warn" id="sobQ" style="margin: 0">
+											Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.
+										</p>
+										<div class="seg sub three" id="sobAns">
+											<button type="button" data-k="pur" disabled>Son pur</button>
+											<button type="button" data-k="complexe" disabled>Son complexe</button>
+											<button type="button" data-k="bruit" disabled>Bruit</button>
+										</div>
+										<p class="fb" id="sobFb" aria-live="polite"></p>
+									</div>
+								</section>
+								<h3 class="accg">Santé auditive</h3>
+								<section class="item" data-a="age">
+									<h4 class="acch">
+										<button
 											type="button"
-											class="ic"
-											data-c="reset"
-											title="Réinitialiser l'activité"
-											aria-label="Réinitialiser"
+											class="acct"
+											id="ah-age"
+											data-a="age"
+											aria-expanded="false"
+											aria-controls="actAge"
 										>
-											↻
-										</button></span
-									>
-								</div>
-								<div class="seg sub two">
-									<button type="button" id="swUp" role="radio" aria-checked="false">
-										↗ Croissant
-									</button>
-									<button type="button" id="swDown" role="radio" aria-checked="false">
-										↘ Décroissant
-									</button>
-								</div>
-								<p class="warn" style="margin: 0">
-									Fréquence croissante : clique quand le son disparaît. Décroissante : clique dès
-									qu'il apparaît.
-								</p>
-								<button type="button" id="swHit" disabled>J'ai cliqué au bon moment</button>
-								<div class="res" id="swRes">Fais les deux : la moyenne est plus fiable.</div>
-								<details class="agesrc">
-									<summary>D'où viennent les âges ?</summary>
-									<p>
-										Avec l'âge, la fréquence la plus aiguë qu'on entend baisse : c'est démontré.
-										Dans une étude sur 162 adultes à l'audition normale (Wang et al., 2021), les
-										21-30 ans entendaient tous jusqu'à 16 kHz ; la limite typique était d'environ 14
-										kHz chez les 31-40 ans, 12,5 kHz chez les 41-50 ans et 11,5 kHz chez les 51-60
-										ans.
-									</p>
-									<p>
-										Ce sont des moyennes de groupe : les écarts entre personnes sont grands, et
-										beaucoup de haut-parleurs ne restituent pas les sons au-delà de 15 à 16 kHz. Ce
-										test ne remplace pas un audiogramme.
-									</p>
-								</details>
+											Âge de l'oreille
+										</button>
+									</h4>
+									<div class="grp abody" id="actAge" role="region" aria-labelledby="ah-age" hidden>
+										<div class="qh">
+											<span class="qt"><span class="pill">PSE</span></span
+											><span class="actctl" data-a="age"
+												><button
+													type="button"
+													class="ic"
+													data-c="stop"
+													title="Arrêter (le score est conservé)"
+													aria-label="Arrêter"
+												>
+													■</button
+												><button
+													type="button"
+													class="ic"
+													data-c="reset"
+													title="Réinitialiser l'activité"
+													aria-label="Réinitialiser"
+												>
+													↻
+												</button></span
+											>
+										</div>
+										<div class="seg sub two">
+											<button type="button" id="swUp" role="radio" aria-checked="false">
+												↗ Croissant
+											</button>
+											<button type="button" id="swDown" role="radio" aria-checked="false">
+												↘ Décroissant
+											</button>
+										</div>
+										<p class="warn" style="margin: 0">
+											Fréquence croissante : clique quand le son disparaît. Décroissante : clique
+											dès qu'il apparaît.
+										</p>
+										<button type="button" id="swHit" disabled>J'ai cliqué au bon moment</button>
+										<div class="res" id="swRes">Fais les deux : la moyenne est plus fiable.</div>
+										<details class="agesrc">
+											<summary>D'où viennent les âges ?</summary>
+											<p>
+												Avec l'âge, la fréquence la plus aiguë qu'on entend baisse : c'est démontré.
+												Dans une étude sur 162 adultes à l'audition normale (Wang et al., 2021), les
+												21-30 ans entendaient tous jusqu'à 16 kHz ; la limite typique était
+												d'environ 14 kHz chez les 31-40 ans, 12,5 kHz chez les 41-50 ans et 11,5 kHz
+												chez les 51-60 ans.
+											</p>
+											<p>
+												Ce sont des moyennes de groupe : les écarts entre personnes sont grands, et
+												beaucoup de haut-parleurs ne restituent pas les sons au-delà de 15 à 16 kHz.
+												Ce test ne remplace pas un audiogramme.
+											</p>
+										</details>
+									</div>
+								</section>
+								<section class="item" data-a="exp">
+									<h4 class="acch">
+										<button
+											type="button"
+											class="acct"
+											id="ah-exp"
+											data-a="exp"
+											aria-expanded="false"
+											aria-controls="actExp"
+										>
+											Bruit et santé
+										</button>
+									</h4>
+									<div class="grp abody" id="actExp" role="region" aria-labelledby="ah-exp" hidden>
+										<div class="bsp" id="bsDur">
+											<div class="qh">
+												<span class="qt"><span class="pill">PSE</span></span
+												><span class="score" id="expScore">0 / 0</span
+												><span class="actctl" data-a="dur"
+													><button
+														type="button"
+														class="ic qm"
+														id="expNew"
+														title="Nouveau niveau sonore"
+														aria-label="Nouveau niveau sonore"
+													>
+														<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+															<path
+																d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+															/>
+														</svg></button
+													><button
+														type="button"
+														class="ic eyeb"
+														id="expEye"
+														title="Révéler la réponse"
+														aria-label="Révéler la réponse"
+														disabled
+													>
+														<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+															<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+															<circle cx="12" cy="12" r="3" />
+														</svg></button
+													><i class="sep" aria-hidden="true"></i
+													><button
+														type="button"
+														class="ic"
+														data-c="reset"
+														title="Réinitialiser l'activité"
+														aria-label="Réinitialiser"
+													>
+														↻
+													</button></span
+												>
+											</div>
+											<div class="qbig" id="expL">—</div>
+											<p class="warn" style="margin: 0">
+												Combien de temps peut-on y rester sans dépasser la dose de 8 h à 80 dB(A) ?
+											</p>
+											<div class="seg sub three" id="expAns"></div>
+											<p class="fb" id="expFb" aria-live="polite"></p>
+											<p class="warn" style="margin: 0">
+												Règle : chaque fois qu'on ajoute 3 dB, la durée est divisée par 2. Le niveau
+												n'est pas joué.
+											</p>
+										</div>
+									</div>
+								</section>
+								<section class="item bponly" data-a="aud">
+									<h4 class="acch">
+										<button
+											type="button"
+											class="acct"
+											id="ah-aud"
+											data-a="aud"
+											aria-expanded="false"
+											aria-controls="bsAud"
+										>
+											Audiogramme
+										</button>
+									</h4>
+									<div class="bsp abody" id="bsAud" role="region" aria-labelledby="ah-aud" hidden>
+										<div class="qh">
+											<span class="qt"
+												><span class="pill">PSE</span><span class="pill">Bac Pro</span></span
+											><span class="score" id="audScore">0 / 0</span
+											><span class="actctl" data-a="aud"
+												><button
+													type="button"
+													class="ic qm"
+													id="audNew"
+													title="Nouvel audiogramme"
+													aria-label="Nouvel audiogramme"
+												>
+													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+														<path
+															d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+														/>
+													</svg></button
+												><button
+													type="button"
+													class="ic eyeb"
+													id="audEye"
+													title="Révéler la réponse"
+													aria-label="Révéler la réponse"
+													disabled
+												>
+													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+														<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+														<circle cx="12" cy="12" r="3" />
+													</svg></button
+												><i class="sep" aria-hidden="true"></i
+												><button
+													type="button"
+													class="ic"
+													data-c="reset"
+													title="Réinitialiser l'activité"
+													aria-label="Réinitialiser"
+												>
+													↻
+												</button></span
+											>
+										</div>
+										<p class="warn" style="margin: 0">
+											L'audiogramme s'affiche à la place de l'écran. Quel profil reconnais-tu ?
+										</p>
+										<div class="seg sub audans" id="audAns">
+											<button type="button" data-p="normal" disabled>Audition normale</button>
+											<button type="button" data-p="trans" disabled>Surdité de transmission</button>
+											<button type="button" data-p="percep" disabled>Surdité de perception</button>
+										</div>
+										<p class="fb" id="audFb" aria-live="polite"></p>
+									</div>
+								</section>
 							</div>
 						</div>
 					</div>

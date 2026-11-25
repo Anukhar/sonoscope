@@ -6,9 +6,9 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
-## [0.12.1] – 2026-11-25
+## [0.13.0] – 2026-11-25
 
-Refonte technique : le comportement et le rendu ne changent pas (une seule correction, ci-dessous).
+Refonte technique (le comportement ne change pas) et nouvelle présentation des activités en accordéon.
 
 ### Ajouté
 
@@ -21,11 +21,16 @@ Refonte technique : le comportement et le rendu ne changent pas (une seule corre
   - interface dans `ui/` : `dropdowns.js`, `help.js`, `shortcuts.js`, `theme.js`, `level.js`, `layout.js` (panneaux empilés, onglets, projection), `scope-controls.js`.
 - **Logique pure testée** dans `lib/` : `format`, `scales`, `acoustics` (pondération A, bruits, niveau dB(A), règle des 3 dB), `signal`, `waves`, `points`, `friezes`, `readouts`, `shortcuts`, `measure`, `exercises`, `audiogram`, `random` (tirages avec générateur injectable).
 - **CSS regroupé par thème en 11 fichiers** dans `styles/` (`tokens`, `base`, `layout`, `controls`, `readouts`, `frises`, `spectrum`, `points`, `activities`, `projection`, `overrides`), importés par `index.css`. Les règles redéfinies à plusieurs endroits sont fusionnées quand rien ne s'interpose ; celles dont l'ordre change le résultat (même propriété, même spécificité, éléments en commun) gardent leur ordre relatif, et `overrides.css` regroupe les règles d'état qui doivent passer en dernier. 19 sélecteurs morts supprimés (classes absentes du HTML et du JS : `.frm`, `.hide-db`, `.hide-fq`, `.marks`, `.ol`, `.shead`, `.vh`, `.bar`, `.zones`, `.steps`, `.ptsbox`, `.pts .scroll`) et une règle vide. Vérifié par comparaison du style calculé et de la géométrie de tous les éléments, `::before` et `::after` compris, sur 20 états et 5 tailles d'écran : 100 sur 100 identiques.
-- **Tests** : 143 tests unitaires (Vitest) et 25 scénarios de bout en bout (Playwright, Chromium et Firefox, 64 exécutions) : démarrage sans erreur, préréglages, bruits, saisie de fréquence, raccourcis clavier, menus déroulants, aide, thème, projection, points de mesure, toutes les activités, calibration, frises, niveau CAP mémorisé.
+- **Tests** : 143 tests unitaires (Vitest) et 42 scénarios de bout en bout (Playwright, Chromium et Firefox, 84 exécutions) : démarrage sans erreur, préréglages, bruits, saisie de fréquence, raccourcis clavier, menus déroulants, aide, thème, projection, points de mesure, toutes les activités, calibration, frises, niveau CAP mémorisé, accordéon des activités (volet exclusif, clavier, hauteur fixe, tags et scores dans le volet).
 - Règles ESLint : `no-var`, `prefer-const`, `eqeqeq`, `no-empty`.
 
 ### Modifié
 
+- **Activités en accordéon** (variante A de la maquette `docs/previews/computer/activities-layout.html`) : un seul volet ouvert à la fois, toujours un d'ouvert, regroupés en « Physique du son » (Calcul de fréquence, Son ou bruit ?) et « Santé auditive » (Âge de l'oreille, Bruit et santé, Audiogramme). Remplace les boutons de choix d'activité.
+  - L'en-tête ne porte que le titre ; le **tag** (PSE, **MSP**, Bac Pro) et le **score** sont dans la partie dépliée.
+  - La hauteur du panneau ne change pas d'un volet à l'autre : l'onglet Activités remplit la cellule au lieu de la dimensionner (503 px comme avant sur grand écran, 640 px sous 860 px de large). Le volet qui s'ouvre se place en haut de la liste et tient entièrement dans la cellule.
+  - Accessibilité : en-têtes `button` avec `aria-expanded`, `aria-controls` et `aria-disabled` pour le volet ouvert ; ↑ ↓ Début Fin passent d'un en-tête à l'autre.
+  - En CAP, le volet Audiogramme est masqué ; s'il était ouvert, « Bruit et santé » s'ouvre à la place.
 - **Plus de `catch` vide** : les réglages mémorisés passent par `storage.js`, qui signale dans la console un stockage indisponible ou un réglage illisible ; le son indisponible et le plein écran refusé sont aussi signalés.
 - **Erreurs explicites** pour les entrées invalides : fréquence ou intensité non numérique (`setF`, `setA`), niveau inconnu, taille de FFT, type de bruit, temps ou indice de point, profil d'audiogramme, signal inconnu, réponse invalide. La fréquence n'est plus remplacée en silence par 10 Hz.
 - `var` remplacé par `const`, code mort retiré, code mis en forme par Prettier (tabulations, guillemets simples).

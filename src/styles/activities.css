@@ -194,3 +194,100 @@
 	border-radius: 999px;
 	padding: 2px 10px;
 }
+
+/* Accordéon des activités : un volet ouvert à la fois, la liste défile dans la cellule */
+.acc {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+.accg {
+	margin: 6px 2px 0;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.accg:first-child {
+	margin-top: 0;
+}
+.item {
+	flex: none;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+.item.open {
+	border-color: var(--set);
+}
+.acch {
+	margin: 0;
+	font-size: inherit;
+}
+.acc .acct {
+	width: 100%;
+	min-height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 10px;
+	background: none;
+	border: 0;
+	border-radius: 7px;
+	color: inherit;
+	font-size: 17px;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+}
+.acc .acct::after {
+	content: '';
+	flex: none;
+	width: 8px;
+	height: 8px;
+	margin-left: 8px;
+	border-right: 2px solid var(--muted);
+	border-bottom: 2px solid var(--muted);
+	transform: rotate(-45deg);
+	transition: transform 0.15s;
+}
+.acc .acct:hover {
+	background: var(--sel);
+}
+.item.open .acct {
+	background: var(--sel);
+	border-radius: 7px 7px 0 0;
+	cursor: default;
+}
+.item.open .acct::after {
+	transform: rotate(45deg);
+}
+.abody {
+	padding: 8px 10px 10px;
+	border-top: 1px solid var(--line);
+}
+.pill {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 99px;
+	background: var(--sel);
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+.qt {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.tags {
+	display: flex;
+	gap: 4px;
+	margin: 0;
+}

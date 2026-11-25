@@ -18,7 +18,7 @@ export function initLevel({ st, update, tabs }) {
 			.forEach((b) => b.setAttribute('aria-checked', b.dataset.lvl === v));
 		$('lvlTxt').textContent = v === 'cap' ? 'CAP' : 'Bac Pro';
 		if (v === 'cap') {
-			if (tabs.bs() === 'aud') tabs.setBs('dur');
+			if (tabs.current() === 'aud') tabs.setAct('exp');
 			st.tbAuto = st.vsAuto = true;
 			$('tbAuto').checked = $('vsAuto').checked = true;
 		}

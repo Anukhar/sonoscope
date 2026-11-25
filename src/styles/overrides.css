@@ -216,3 +216,13 @@
 		font-size: 20px;
 	}
 }
+
+.abody[hidden] {
+	display: none;
+}
+
+@media (max-width: 860px) {
+	.stack:has(> #p-act) {
+		min-height: 40rem;
+	}
+}

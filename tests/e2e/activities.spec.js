@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 const goActivity = async (page, key) => {
 	await page.locator('#t-act').click();
-	await page.locator(`#actSeg button[data-a="${key}"]`).click();
+	await page.locator(`#ah-${key}`).click();
 };
 const reset = (page, key) => page.locator(`.actctl[data-a="${key}"] .ic[data-c="reset"]`).click();
 
@@ -90,7 +90,7 @@ test('Audiogramme : le graphique remplace l’écran, une réponse donne la corr
 test('niveau CAP : l’Audiogramme est masqué', async ({ page }) => {
 	await page.locator('[data-lvl="cap"]').first().click();
 	await page.locator('#t-act').click();
-	await expect(page.locator('#actSeg button[data-a="aud"]')).toBeHidden();
+	await expect(page.locator('#ah-aud')).toBeHidden();
 });
 
 test('calibration : valeur mémorisée, puis réinitialisée', async ({ page }) => {
@@ -137,7 +137,7 @@ test('Bruit et santé : l’échelle des niveaux remplace le spectre', async ({ 
 	await goActivity(page, 'exp');
 	await expect(page.locator('#spec')).toBeHidden();
 	await expect(page.locator('#dbTop .dbscale')).toBeVisible();
-	await page.locator('#actSeg button[data-a="freq"]').click();
+	await page.locator('#ah-freq').click();
 	await expect(page.locator('#spec')).toBeVisible();
 });
 

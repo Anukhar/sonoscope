@@ -14,8 +14,6 @@ export function stackPanels() {
 	};
 	wrap(['p-gen', 'p-osc', 'p-act']);
 	wrap(['reg-osc', 'reg-niv', 'reg-fri']);
-	wrap(['actFreq', 'actSob', 'actExp', 'actAge']);
-	wrap(['bsDur', 'bsAud']);
 }
 
 // Onglets Générateur, Réglages, Activités et sous-onglets des réglages.

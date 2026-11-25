@@ -56,6 +56,19 @@
 	grid-area: 1/1;
 	min-width: 0;
 }
+/* L'onglet Activités ne dimensionne pas la cellule (l'accordéon changerait sa hauteur à chaque volet) :
+   il la remplit et défile à l'intérieur ; un plancher évite une cellule trop basse. */
+.stack {
+	position: relative;
+}
+.stack:has(> #p-act) {
+	min-height: 31.5rem;
+}
+#p-act {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
 .stack > [hidden] {
 	display: flex !important;
 	visibility: hidden;

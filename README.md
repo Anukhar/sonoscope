@@ -45,13 +45,15 @@ Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les racco
 
 ### Activités
 
-| Activité                  | Discipline          | Objectif                                                                                      |
-| ------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
-| **Calcul de fréquence**   | Maths-sciences      | Lire la période sur l'écran et calculer f = 1 / T, avec vérification                          |
-| **Âge de l'oreille**      | PSE                 | Balayage de 8 à 20 kHz pour repérer sa limite d'audition (repère indicatif)                   |
-| **Son ou bruit ?**        | PSE, maths-sciences | Reconnaître à l'oreille un son pur, un son complexe ou un bruit (écran masqué)                |
-| **Bruit et santé**        | PSE                 | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué)          |
-| **Audiogramme** (Bac Pro) | PSE                 | Lire un audiogramme fictif : audition normale, surdité de transmission, surdité de perception |
+| Activité                  | Discipline           | Objectif                                                                                      |
+| ------------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| **Calcul de fréquence**   | MSP (maths-sciences) | Lire la période sur l'écran et calculer f = 1 / T, avec vérification                          |
+| **Âge de l'oreille**      | PSE                  | Balayage de 8 à 20 kHz pour repérer sa limite d'audition (repère indicatif)                   |
+| **Son ou bruit ?**        | PSE, MSP             | Reconnaître à l'oreille un son pur, un son complexe ou un bruit (écran masqué)                |
+| **Bruit et santé**        | PSE                  | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué)          |
+| **Audiogramme** (Bac Pro) | PSE                  | Lire un audiogramme fictif : audition normale, surdité de transmission, surdité de perception |
+
+Les activités se présentent en **accordéon** : un seul volet ouvert à la fois, regroupées en « Physique du son » et « Santé auditive ». Le tag de chaque activité (PSE, MSP, Bac Pro) et son score sont dans le volet déplié ; au clavier, ↑ ↓ Début Fin passent d'un en-tête à l'autre.
 
 Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire** (nouveau son ou nouvelle question), **œil** (révéler ou cacher les valeurs), **↻ Réinitialiser** ; **■ Arrêter** dans Âge de l'oreille et Son ou bruit ?. Une **fréquence secrète** (champ masqué) permet à l'enseignant de choisir le son de Calcul de fréquence sans que la classe la voie.
 
