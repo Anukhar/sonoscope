@@ -22,3 +22,6 @@ export function fmtDur(h) {
 	const m = h * 60;
 	return m >= 1 ? nf(m, m < 10 ? 1 : 0) + ' min' : Math.max(1, Math.round(m * 60)) + ' s';
 }
+
+// Amplitude avec signe moins typographique : « −1,5 ».
+export const fmtU = (v) => (v < 0 ? '−' : '') + nf(Math.abs(v), 2);

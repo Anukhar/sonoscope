@@ -130,7 +130,10 @@ Le code source est dans `src/` ; l'application distribuée reste **un seul fichi
 ```
 index.html        page (structure)
 src/style.css     styles
-src/main.js       interface (DOM, oscilloscope, activités)
+src/main.js       interface (DOM, frises, activités)
+src/scope.js      écran de l'oscilloscope (dessin)
+src/points-ui.js  points de mesure (clic, glisser, éditeur)
+src/noise-tables.js bruits précalculés pour l'affichage
 src/state.js      état partagé et étalonnage
 src/storage.js    réglages mémorisés dans le navigateur
 src/audio.js      moteur audio (Web Audio)

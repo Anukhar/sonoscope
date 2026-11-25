@@ -6,8 +6,9 @@
 - [x] Tester la logique pure : format, échelles, pondération A, bruits, niveau dB(A), règle des 3 dB, activités (2026-11-25).
 - [x] Découper `index.html` en sources avec build en fichier unique (Vite + vite-plugin-singlefile) (2026-11-25).
 - [x] Modules état, stockage et audio extraits de `src/main.js` (2026-11-25).
-- [ ] Continuer la modularisation de `src/main.js` (≈ 1 800 lignes, toujours un bloc de fermeture) : oscilloscope (`draw`, points de mesure), frises, une activité par fichier (dont le balayage de l'âge, encore dans `main.js`), interface (onglets, thème, menus déroulants), CSS en plusieurs fichiers.
-- [ ] Ajouter des tests e2e : Son ou bruit ?, Audiogramme, points de mesure, calibration.
+- [x] Oscilloscope (`scope.js`) et points de mesure (`points-ui.js`, `lib/points.js`) extraits de `src/main.js` (2026-11-25).
+- [ ] Continuer la modularisation de `src/main.js` (≈ 1 450 lignes, toujours un bloc de fermeture) : frises, une activité par fichier (dont le balayage de l'âge, encore dans `main.js`), interface (onglets, thème, menus déroulants), CSS en plusieurs fichiers.
+- [ ] Ajouter des tests e2e : Son ou bruit ?, Audiogramme, calibration.
 
 ## Mise en ligne
 

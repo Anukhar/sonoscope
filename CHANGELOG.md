@@ -19,6 +19,18 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - **23 tests unitaires** (stockage, état, audio avec un faux `AudioContext`) et **4 tests de bout en bout** (balayage « Âge de l'oreille », niveau CAP mémorisé).
 - Règles ESLint : `no-var`, `prefer-const`, `eqeqeq`, `no-empty`.
 
+### Ajouté
+
+- **Modules de l'oscilloscope** : `src/scope.js` (dessin de l'écran : grille, trace, trace mémorisée, points de mesure), `src/points-ui.js` (clic, glisser, appui long, clic droit, fenêtre de modification), `src/lib/points.js` (noms, ajout, suppression, géométrie), `src/noise-tables.js` (bruits précalculés), `signalAt` dans `src/lib/signal.js`, `fmtU` dans `src/lib/format.js`.
+- **Tests** : 20 tests unitaires (points, signal, dessin de l'écran avec un contexte 2D factice) et 6 tests de bout en bout des points de mesure (placer, 4 au plus, glisser, renommer, supprimer, saisir un temps, tout effacer).
+- Erreurs explicites : temps de point invalide, indice hors limites, largeur ou durée invalide, taille ou réglage invalide de l'écran.
+
+### Modifié
+
+- `main.js` ne contient plus le dessin de l'oscilloscope ni la gestion des points (≈ 1 450 lignes).
+- `st.nm`, `st.pending` et `st.sweep` sont déclarés dans `src/state.js`.
+- Rendu vérifié identique à l'original, sauf une trentaine de pixels de contour (écart ≤ 4 %) en thème clair, dus à la minification du CSS.
+
 ### Modifié
 
 - **Plus de `catch` vide** : les réglages mémorisés (thème, niveau, frises, étalonnage) passent par `storage.js`, qui signale dans la console un stockage indisponible ou un réglage illisible. Le son indisponible et le plein écran refusé sont aussi signalés dans la console.

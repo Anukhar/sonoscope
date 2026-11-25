@@ -1,5 +1,5 @@
 import './style.css';
-import { nf, fmtF, fmtT, fmtDB, fmtDur } from './lib/format.js';
+import { nf, fmtF, fmtT, fmtDB, fmtDur, fmtU } from './lib/format.js';
 import {
 	FMIN,
 	FMAX,
@@ -15,8 +15,12 @@ import {
 	autoSensitivity,
 	rel
 } from './lib/scales.js';
-import { NOISES, isNoise, AW, rng32, genNoise, levelDBA, exposureHours } from './lib/acoustics.js';
-import { wave } from './lib/signal.js';
+import { NOISES, isNoise, AW, levelDBA, exposureHours } from './lib/acoustics.js';
+import { signalAt } from './lib/signal.js';
+import { addPoint, clearPoints, deletePoint, msVal, pointName, MAXPT } from './lib/points.js';
+import { NZA, noise } from './noise-tables.js';
+import { drawScope } from './scope.js';
+import { initPoints } from './points-ui.js';
 import { st, cal, saveCal, resetCal } from './state.js';
 import { createAudio } from './audio.js';
 import { readJSON, readText, writeJSON, writeText } from './storage.js';
@@ -68,19 +72,6 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		if (from !== 'sweep') audio.applyFrequency();
 		update();
 	}
-	/* ---------- coloured noises ---------- */
-	// Each noise is built in the frequency domain: random phases, an amplitude that follows the
-	// colour's slope, limited to the audible band (20 Hz – 20 kHz), then an inverse FFT.
-	// The result loops without a click and is normalised to a peak of 1, like the tones.
-	const DRAW_SR = 48000,
-		NZ = {},
-		NZA = {};
-	NOISES.forEach((t, i) => {
-		const g = genNoise(t, 65536, DRAW_SR, rng32(7 + i));
-		NZ[t] = g.data;
-		NZA[t] = 20 * Math.log10(g.rmsA / Math.SQRT1_2);
-	});
-
 	/* ---------- sound level in dB(A) ---------- */
 	// A-weighting (IEC 61672). Level = calibration + 20·log10(amplitude) + A(f).
 	// The speaker's own frequency response is ignored: values are estimates.
@@ -311,13 +302,13 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	});
 	$('clr').addEventListener('click', () => {
 		st.ref = null;
-		clearPts();
-		pending = 0;
+		clearPoints(st);
+		st.pending = 0;
 		update();
 	});
 	$('ptsClr').addEventListener('click', () => {
-		clearPts();
-		pending = 0;
+		clearPoints(st);
+		st.pending = 0;
 		update();
 	});
 	function setExam(on) {
@@ -337,8 +328,8 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		$(id).value = '';
 		if (!(v > 0)) return;
 		if (isNoise(st.wave)) setWave('sine');
-		clearPts();
-		pending = 0;
+		clearPoints(st);
+		st.pending = 0;
 		setF(v);
 	}
 	$('fSecOk').addEventListener('click', () => applySecret('fSec'));
@@ -361,329 +352,19 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	$('mys').addEventListener('click', () => {
 		const f = Math.round((100 * 10 ** (Math.random() * Math.log10(80))) / 10) * 10;
 		setA(30 + Math.round(Math.random() * 60));
-		clearPts();
+		clearPoints(st);
 		setF(f);
 		setExam(true);
 	});
 
 	const cv = $('cv'),
 		fig = $('fig');
-	// Left button: drag a marker, or create one on empty screen and drag it. Right button: delete a marker.
-	const tAt = (e) => {
-		const r = fig.getBoundingClientRect();
-		return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 10 * tbNow();
-	};
-	function nearest(e, tol) {
-		const r = fig.getBoundingClientRect(),
-			x = e.clientX - r.left,
-			span = 10 * tbNow();
-		let best = -1,
-			bd = tol;
-		st.cur.forEach((t, i) => {
-			const d = Math.abs((t / span) * r.width - x);
-			if (d <= bd) {
-				bd = d;
-				best = i;
-			}
-		});
-		return best;
-	}
-	let dragI = -1;
-	let lpT = 0,
-		lpX = 0,
-		lpY = 0;
-	const lpCancel = () => {
-		clearTimeout(lpT);
-		lpT = 0;
-	};
-	fig.addEventListener('pointerdown', (e) => {
-		if (e.button !== 0) return;
-		dragI = nearest(e, e.pointerType === 'touch' ? 22 : 10);
-		// Touch screens have no right click: a long press on a point opens its editor.
-		if (e.pointerType !== 'mouse' && dragI >= 0) {
-			const i = dragI,
-				cx = e.clientX,
-				cy = e.clientY;
-			lpX = cx;
-			lpY = cy;
-			lpCancel();
-			lpT = setTimeout(() => {
-				lpT = 0;
-				dragI = -1;
-				openPop(i, cx, cy);
-			}, 550);
-		}
-		if (dragI < 0) {
-			if (!addPt(tAt(e))) {
-				ptFull(true);
-				return;
-			}
-			dragI = st.cur.length - 1;
-			pending = 0;
-		}
-		fig.setPointerCapture(e.pointerId);
-		update();
-	});
-	fig.addEventListener('pointermove', (e) => {
-		if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 8) lpCancel();
-		if (lpT) return;
-		if (dragI >= 0) {
-			st.cur[dragI] = tAt(e);
-			update();
-			return;
-		}
-		fig.style.cursor = nearest(e, 10) >= 0 ? 'ew-resize' : 'crosshair';
-	});
-	const endDrag = () => {
-		dragI = -1;
-		lpCancel();
-	};
-	fig.addEventListener('pointerup', endDrag);
-	fig.addEventListener('pointercancel', endDrag);
-	fig.addEventListener('contextmenu', (e) => {
-		e.preventDefault();
-		if (!$('ptPop').hidden) return;
-		const i = nearest(e, 16);
-		if (i >= 0) openPop(i, e.clientX, e.clientY);
-		else closePop();
-	});
-	/* ---------- point editor (right click) ---------- */
-	let popI = -1;
-	function openPop(i, cx, cy) {
-		popI = i;
-		$('ppName').value = PN(i);
-		$('ppT').value = msVal(st.cur[i]);
-		ppU();
-		const p = $('ptPop');
-		p.hidden = false;
-		const w = p.offsetWidth,
-			h = p.offsetHeight;
-		p.style.left = Math.min(cx + 8, innerWidth - w - 8) + 'px';
-		p.style.top = Math.min(cy + 8, innerHeight - h - 8) + 'px';
-		$('ppName').focus();
-		$('ppName').select();
-	}
-	function closePop() {
-		$('ptPop').hidden = true;
-		popI = -1;
-	}
-	function ppU() {
-		const t = Number($('ppT').value);
-		const v = sigAt(isFinite(t) ? t : 0);
-		$('ppU').textContent = (v < 0 ? '−' : '') + nf(Math.abs(v), 2);
-	}
-	function applyPop() {
-		if (popI < 0) return;
-		const n = $('ppName').value.trim().slice(0, 3),
-			t = Number(String($('ppT').value).replace(',', '.'));
-		if (n) st.nm[popI] = n;
-		if ($('ppT').value !== '' && t >= 0) st.cur[popI] = t;
-		closePop();
-		update();
-	}
-	$('ppT').addEventListener('input', ppU);
-	$('ppOk').addEventListener('click', applyPop);
-	$('ppDel').addEventListener('click', () => {
-		if (popI >= 0) {
-			delPt(popI);
-			closePop();
-			update();
-		}
-	});
-	$('ptPop').addEventListener('keydown', (e) => {
-		if (e.key === 'Enter') {
-			e.preventDefault();
-			applyPop();
-		}
-		if (e.key === 'Escape') {
-			e.stopPropagation();
-			closePop();
-		}
-	});
-	document.addEventListener('pointerdown', (e) => {
-		if (!$('ptPop').hidden && !e.target.closest('#ptPop')) closePop();
-	});
-	if (matchMedia('(pointer: coarse)').matches)
-		$('curTxt').innerHTML =
-			'<span>Toucher : placer, déplacer</span><span>Appui long : modifier, supprimer</span>';
+	const sigAt = (t) => signalAt(st, t, noise);
+	initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => ptFull(on) });
 
-	/* ---------- signal ---------- */
-
-	// Point names: free text (letters), kept in st.nm alongside st.cur. New points take the first free letter.
-	st.nm = [];
-	const PN = (i) => st.nm[i] || String.fromCharCode(65 + i);
-	function nextName() {
-		for (let c = 65; c < 91; c++) {
-			const L = String.fromCharCode(c);
-			if (!st.nm.includes(L)) return L;
-		}
-		return '?';
-	}
-	// 4 points are enough: 2 for one period, 2 more to measure several periods.
-	const MAXPT = 4;
-	function addPt(t) {
-		if (st.cur.length >= MAXPT) return false;
-		st.cur.push(t);
-		st.nm.push(nextName());
-		return true;
-	}
-	function delPt(i) {
-		st.cur.splice(i, 1);
-		st.nm.splice(i, 1);
-	}
-	function clearPts() {
-		st.cur = [];
-		st.nm = [];
-	}
-	function sigAt(t) {
-		const v = isNoise(st.wave)
-			? NZ[st.wave][Math.floor((t / 1000) * DRAW_SR) % NZ[st.wave].length]
-			: wave(st.wave, (st.f * t) / 1000);
-		return ((3 * st.a) / 100) * v;
-	}
 	function draw() {
-		if (audP && $('fig').classList.contains('aud')) drawAud(audP);
-		const W = fig.clientWidth,
-			H = fig.clientHeight,
-			dpr = window.devicePixelRatio || 1;
-		if (!W || !H) return;
-		cv.width = W * dpr;
-		cv.height = H * dpr;
-		const g = cv.getContext('2d');
-		g.setTransform(dpr, 0, 0, dpr, 0, 0);
-		g.clearRect(0, 0, W, H);
-		const dx = W / 10,
-			dy = H / 8,
-			y0 = H / 2,
-			tb = tbNow(),
-			css = getComputedStyle(document.documentElement);
-		const col = (n) => css.getPropertyValue(n).trim();
-
-		// grid
-		g.strokeStyle = col('--grid');
-		g.lineWidth = 1;
-		g.beginPath();
-		for (let i = 1; i < 10; i++) {
-			g.moveTo(i * dx + 0.5, 0);
-			g.lineTo(i * dx + 0.5, H);
-		}
-		for (let j = 1; j < 8; j++) {
-			g.moveTo(0, j * dy + 0.5);
-			g.lineTo(W, j * dy + 0.5);
-		}
-		g.stroke();
-		g.strokeStyle = col('--axis');
-		g.beginPath();
-		for (let k = 0; k <= 50; k++) {
-			const x = (k * dx) / 5;
-			g.moveTo(x, y0 - 4);
-			g.lineTo(x, y0 + 4);
-		}
-		for (let k = 0; k <= 40; k++) {
-			const y = (k * dy) / 5;
-			g.moveTo(W / 2 - 4, y);
-			g.lineTo(W / 2 + 4, y);
-		}
-		g.moveTo(0, y0 + 0.5);
-		g.lineTo(W, y0 + 0.5);
-		g.moveTo(W / 2 + 0.5, 0);
-		g.lineTo(W / 2 + 0.5, H);
-		g.stroke();
-
-		const N = Math.ceil(W * 2),
-			span = 10 * tb;
-		function trace(s, color, dash, glow) {
-			const nz = isNoise(s.wave),
-				arr = nz ? NZ[s.wave] : null;
-			const periods = (span * s.f) / 1000;
-			if (!nz && periods > W / 3) return false;
-			const amp = ((3 * s.a) / 100 / vsNow()) * dy;
-			g.save();
-			g.strokeStyle = color;
-			g.lineWidth = 2.2;
-			g.setLineDash(dash);
-			if (glow) {
-				g.shadowColor = color;
-				g.shadowBlur = 10;
-			}
-			g.beginPath();
-			for (let i = 0; i <= N; i++) {
-				const t = (i / N) * span;
-				const v = nz
-					? arr[Math.floor((t / 1000) * DRAW_SR) % arr.length]
-					: wave(s.wave, (s.f * t) / 1000);
-				const y = y0 - amp * v;
-				i ? g.lineTo((i / N) * W, y) : g.moveTo(0, y);
-			}
-			g.stroke();
-			g.restore();
-			return true;
-		}
-		if (st.ref) trace(st.ref, col('--ref'), [7, 6], false);
-		const ok = trace(st, col('--trace'), [], st.playing);
-		if (!ok) {
-			g.fillStyle = 'rgba(14,35,31,.85)';
-			g.fillRect(0, y0 - 28, W, 56);
-			g.fillStyle = '#fff';
-			g.font = '600 15px Barlow, sans-serif';
-			g.textAlign = 'center';
-			g.fillText(
-				"Trop de périodes à l'écran : choisis une base de temps plus petite",
-				W / 2,
-				y0 + 5
-			);
-		}
-		// cursors
-		const cc = col('--cur');
-		st.cur.forEach((t, i) => {
-			const x = (t / span) * W;
-			if (x < 0 || x > W) return;
-			const y = y0 - (sigAt(t) / vsNow()) * dy;
-			g.strokeStyle = cc;
-			g.lineWidth = 1.5;
-			g.setLineDash([4, 4]);
-			g.beginPath();
-			g.moveTo(x, 0);
-			g.lineTo(x, H);
-			g.stroke();
-			g.setLineDash([]);
-			if (y >= 0 && y <= H) {
-				g.fillStyle = cc;
-				g.beginPath();
-				g.arc(x, y, 5, 0, 2 * Math.PI);
-				g.fill();
-				g.strokeStyle = '#0e231f';
-				g.lineWidth = 1.5;
-				g.stroke();
-			}
-			// Label in French notation: A(t ; u), units given on the axes
-			const v = sigAt(t),
-				txt = `${PN(i)}(${nf(t, 2)} ; ${(v < 0 ? '−' : '') + nf(Math.abs(v), 2)})`;
-			g.font = '600 15px Barlow, sans-serif';
-			const tw = g.measureText(txt).width,
-				right = x + 10 + tw + 12 > W;
-			const bx = right ? x - 10 - tw - 12 : x + 10,
-				by = Math.min(H - 28, Math.max(4, (y >= 0 && y <= H ? y : H / 2) - 32));
-			g.fillStyle = 'rgba(9,24,21,.85)';
-			g.strokeStyle = cc;
-			g.lineWidth = 1;
-			g.beginPath();
-			g.roundRect ? g.roundRect(bx, by, tw + 12, 24, 5) : g.rect(bx, by, tw + 12, 24);
-			g.fill();
-			g.stroke();
-			g.fillStyle = cc;
-			g.textAlign = 'left';
-			g.textBaseline = 'middle';
-			g.fillText(txt, bx + 6, by + 12);
-			g.textBaseline = 'alphabetic';
-		});
-		// axis names
-		g.font = '600 14px Barlow, sans-serif';
-		g.fillStyle = 'rgba(215,235,225,.75)';
-		g.textAlign = 'right';
-		g.fillText('t (ms)', W - 8, y0 + 20);
-		g.textAlign = 'left';
-		g.fillText('u (u.a.)', W / 2 + 8, 18);
+		if (audP && fig.classList.contains('aud')) drawAud(audP);
+		drawScope({ cv, fig, st, tb: tbNow(), vs: vsNow(), noise });
 	}
 
 	/* ---------- frequency frieze (log scale 0.1 Hz – 300 kHz) ---------- */
@@ -870,10 +551,9 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 
 	/* ---------- frequency measurement activity ---------- */
 	// One editable row per point: type t in ms, or click on the screen. An empty row waits for a value.
-	let pending = 0;
-	const msVal = (t) => String(Math.round(t * 1000) / 1000);
+
 	function renderMeasure() {
-		const rows = st.cur.length + pending,
+		const rows = st.cur.length + st.pending,
 			list = $('plist');
 		list.hidden = $('ptsHead').hidden = !rows;
 		const grew = rows > list.children.length;
@@ -882,14 +562,14 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 				{ length: rows },
 				(_, i) => `<div class="prow">
       <input type="text" class="pname" maxlength="3" data-n="${i}" aria-label="Nom du point">
-      <label>t =<input type="number" step="any" min="0" data-i="${i}" aria-label="Temps du point ${PN(i)} en ms"> ms</label>
+      <label>t =<input type="number" step="any" min="0" data-i="${i}" aria-label="Temps du point ${pointName(st, i)} en ms"> ms</label>
       <span class="amp" id="pa${i}"></span>
-      <button type="button" class="del" data-i="${i}" aria-label="Supprimer le point ${PN(i)}">✕</button></div>`
+      <button type="button" class="del" data-i="${i}" aria-label="Supprimer le point ${pointName(st, i)}">✕</button></div>`
 			).join('');
 		}
 		list.querySelectorAll('.pname').forEach((inp) => {
 			const i = Number(inp.dataset.n);
-			if (document.activeElement !== inp) inp.value = i < st.cur.length ? PN(i) : '';
+			if (document.activeElement !== inp) inp.value = i < st.cur.length ? pointName(st, i) : '';
 			inp.disabled = i >= st.cur.length;
 		});
 		list.querySelectorAll('input[data-i]').forEach((inp) => {
@@ -901,10 +581,10 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 				$('pa' + i).innerHTML =
 					t === undefined
 						? ''
-						: `<span class="ul">u =</span><span class="uv">${(v < 0 ? '−' : '') + nf(Math.abs(v), 2)}</span><span class="uu">u.a.</span>`;
+						: `<span class="ul">u =</span><span class="uv">${fmtU(v)}</span><span class="uu">u.a.</span>`;
 			}
 		});
-		const full = st.cur.length + pending >= MAXPT;
+		const full = st.cur.length + st.pending >= MAXPT;
 		$('pAdd').disabled = full;
 		if (!full) ptFull(false);
 		fitPlist();
@@ -961,8 +641,8 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		if (inp.value === '' || !(v >= 0)) return;
 		if (i < st.cur.length) st.cur[i] = v;
 		else {
-			addPt(v);
-			pending = 0;
+			addPoint(st, v);
+			st.pending = 0;
 		}
 		update();
 	});
@@ -970,12 +650,12 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		const b = e.target.closest('.del');
 		if (!b) return;
 		const i = Number(b.dataset.i);
-		if (i < st.cur.length) delPt(i);
-		else pending = 0;
+		if (i < st.cur.length) deletePoint(st, i);
+		else st.pending = 0;
 		update();
 	});
 	$('pAdd').addEventListener('click', () => {
-		if (!pending && st.cur.length < MAXPT) pending = 1;
+		if (!st.pending && st.cur.length < MAXPT) st.pending = 1;
 		update();
 		const last = $('plist').querySelector('.prow:last-child input');
 		if (last) last.focus();
@@ -1470,8 +1150,8 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			},
 			reset() {
 				quietAll();
-				clearPts();
-				pending = 0;
+				clearPoints(st);
+				st.pending = 0;
 				$('mF').value = ''; // values stay hidden: only the eye reveals them
 				$('mFb').textContent = '';
 				$('mFb').className = 'warn';
