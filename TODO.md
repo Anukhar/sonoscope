@@ -34,6 +34,8 @@
 ## Refactoring (audit du code, 2026-11-25)
 
 - [x] Balayage commun (`sweep.js`), `$` unique strict (`dom.js`), constantes d'audition (`hearing.js`) (2026-11-25).
+- [x] Helpers `renderList` / `setChecked` / `setDirection` ; échappement des noms de points (2026-11-25).
+- [ ] Mesurer la couverture de tests (`@vitest/coverage-v8`, à valider : nouvelle dépendance).
 - [ ] Remplacer l'objet `env` fourre-tout par des dépendances explicites ; supprimer l'ordre d'initialisation fragile dans `main.js`.
 - [ ] Traiter les 18 `!important` de `activities.css` et réduire `overrides.css`.
 - [ ] Gestionnaire commun des `setTimeout` / `requestAnimationFrame` (annulation en changeant d'activité).

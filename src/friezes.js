@@ -15,7 +15,7 @@ import {
 	litBars
 } from './lib/friezes.js';
 import { readJSON, writeJSON } from './storage.js';
-import { $ } from './dom.js';
+import { $, renderList } from './dom.js';
 
 const tick = ([f, c]) =>
 	`<span style="left:${px(f)}%"${c ? ` class="${c}"` : ''}>${fmtF(f)}</span>`;
@@ -43,9 +43,11 @@ function fitLabels() {
 }
 
 function buildSpectrum() {
-	$('specZ').innerHTML = DOMAINS.map(
+	renderList(
+		'specZ',
+		DOMAINS,
 		([a, b, t, c]) => `<div style="flex:${px(b) - px(a)};background:${c}">${t}</div>`
-	).join('');
+	);
 	$('specT').innerHTML = [[20, 'lim'], [100], [1000], [10000, 'l'], [20000, 'lim r']]
 		.map(tick)
 		.join('');

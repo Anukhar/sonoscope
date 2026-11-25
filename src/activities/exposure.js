@@ -2,7 +2,7 @@
 import { EXP, EXPCH, exposureFeedback } from '../lib/exercises.js';
 import { pickDifferent } from '../lib/random.js';
 import { dbx } from '../lib/scales.js';
-import { $ } from '../dom.js';
+import { $, renderList } from '../dom.js';
 import { revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
 
 const ANSWERS = '#expAns button';
@@ -12,9 +12,7 @@ export function initExposure({ eyeSync }) {
 	const score = { ok: 0, n: 0 };
 	let question = null; // [niveau en dB(A), durée attendue]
 
-	$('expAns').innerHTML = EXPCH.map(
-		(d) => `<button type="button" data-d="${d}" disabled>${d}</button>`
-	).join('');
+	renderList('expAns', EXPCH, (d) => `<button type="button" data-d="${d}" disabled>${d}</button>`);
 
 	$('expNew').addEventListener('click', () => {
 		question = pickDifferent(EXP, question, Math.random, (a, b) => a[0] === b[0]);

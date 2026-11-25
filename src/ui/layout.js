@@ -1,5 +1,5 @@
 // Mise en page : panneaux empilés, onglets du panneau, sous-onglets des réglages, mode projection.
-import { $ } from '../dom.js';
+import { $, setChecked } from '../dom.js';
 
 // Empile les panneaux d'un même groupe dans une cellule : la hauteur est celle du plus grand,
 // elle ne change pas d'un onglet à l'autre.
@@ -46,9 +46,7 @@ export function initPanelTabs({ st, setExam, syncDbTop }) {
 	$('regSeg').addEventListener('click', (e) => {
 		const b = e.target.closest('button');
 		if (!b) return;
-		document
-			.querySelectorAll('#regSeg button')
-			.forEach((x) => x.setAttribute('aria-checked', x === b));
+		setChecked('#regSeg button', (x) => x === b);
 		['osc', 'niv'].forEach((k) => ($('reg-' + k).hidden = k !== b.dataset.r));
 	});
 }

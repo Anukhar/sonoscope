@@ -24,15 +24,25 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 				{ length: rows },
 				(_, i) => `<div class="prow">
       <input type="text" class="pname" maxlength="${MAX_NAME}" data-n="${i}" aria-label="Nom du point">
-      <label>t =<input type="number" step="any" min="0" data-i="${i}" aria-label="Temps du point ${pointName(st, i)} en ms"> ms</label>
+      <label>t =<input type="number" step="any" min="0" data-i="${i}"> ms</label>
       <span class="amp" id="pa${i}"></span>
-      <button type="button" class="del" data-i="${i}" aria-label="Supprimer le point ${pointName(st, i)}">✕</button></div>`
+      <button type="button" class="del" data-i="${i}">✕</button></div>`
 			).join('');
 		}
 		list.querySelectorAll('.pname').forEach((inp) => {
 			const i = Number(inp.dataset.n);
 			if (document.activeElement !== inp) inp.value = i < st.cur.length ? pointName(st, i) : '';
 			inp.disabled = i >= st.cur.length;
+		});
+		// Les noms saisis par l'élève sont posés comme attributs, jamais interprétés comme du HTML.
+		list.querySelectorAll('input[data-i]').forEach((inp) => {
+			inp.setAttribute(
+				'aria-label',
+				`Temps du point ${pointName(st, Number(inp.dataset.i))} en ms`
+			);
+		});
+		list.querySelectorAll('.del').forEach((btn) => {
+			btn.setAttribute('aria-label', `Supprimer le point ${pointName(st, Number(btn.dataset.i))}`);
 		});
 		list.querySelectorAll('input[data-i]').forEach((inp) => {
 			const i = Number(inp.dataset.i),

@@ -19,7 +19,7 @@ import { SWEEPS, currentSweep, realSweep, slowdown } from './lib/spot.js';
 import { KINDS, VLAB, kindOf } from './lib/waves.js';
 import { NZA } from './noise-tables.js';
 import { cal, resetCal, saveCal } from './state.js';
-import { $ } from './dom.js';
+import { $, renderList, setChecked } from './dom.js';
 import { HEARING_HIGH, HEARING_LOW } from './lib/hearing.js';
 
 const PRESETS = [10, 20, 320, 440, 2000, 15000, 20000, 22000];
@@ -36,13 +36,11 @@ export function initGenerator({ st, update, endSweep }) {
 	const isCalibrated = () => Boolean(cal[calKey()]?.ok);
 
 	// --- listes de réglages et fréquences de référence
-	$('vs').innerHTML = VSS.map((v) => `<option value="${v}">${nf(v, 1)} u.a. / div</option>`).join(
-		''
-	);
+	renderList('vs', VSS, (v) => `<option value="${v}">${nf(v, 1)} u.a. / div</option>`);
 	$('sw').innerHTML =
 		SWEEPS.map((v) => `<option value="${v}">${nf(v, 1)} s / écran</option>`).join('') +
 		'<option value="real">Réel (10 × base de temps)</option>';
-	$('tb').innerHTML = TBS.map((v) => `<option value="${v}">${fmtT(v)} / div</option>`).join('');
+	renderList('tb', TBS, (v) => `<option value="${v}">${fmtT(v)} / div</option>`);
 	$('presets').innerHTML = PRESET_GROUPS.map(
 		([t, list]) =>
 			`<div class="pgr"><span>${t}</span><div class="row chips">${list
@@ -103,9 +101,7 @@ export function initGenerator({ st, update, endSweep }) {
 	}
 	function renderWave() {
 		const k = kindOf(st.wave);
-		document
-			.querySelectorAll('#kind button')
-			.forEach((b) => b.setAttribute('aria-checked', b.dataset.k === k));
+		setChecked('#kind button', (b) => b.dataset.k === k);
 		$('variant').hidden = k === 'pur';
 		$('variant').innerHTML =
 			k === 'pur'

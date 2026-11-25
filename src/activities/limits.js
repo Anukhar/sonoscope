@@ -10,7 +10,7 @@ import {
 	heardBand,
 	limitDiagnosis
 } from '../lib/exercises.js';
-import { $ } from '../dom.js';
+import { $, setChecked, setDirection } from '../dom.js';
 
 const SWEEP_SECONDS = 40;
 const MAX_RUNS = 6;
@@ -33,10 +33,7 @@ export function initLimits(env) {
 			onTimeout: () => finish('Fin du balayage.')
 		}
 	);
-	const dirButtons = (dir) => {
-		$('limUp').setAttribute('aria-checked', dir === 'up');
-		$('limDown').setAttribute('aria-checked', dir === 'down');
-	};
+	const dirButtons = (dir) => setDirection('limUp', 'limDown', dir);
 
 	const val = (v) => (v === null ? '–' : fmtF(v));
 
@@ -103,9 +100,7 @@ export function initLimits(env) {
 		const b = e.target.closest('button[data-m]');
 		if (!b) return;
 		mat = b.dataset.m;
-		document
-			.querySelectorAll('#limMat button')
-			.forEach((x) => x.setAttribute('aria-checked', x === b));
+		setChecked('#limMat button', (x) => x === b);
 	});
 	$('limUp').addEventListener('click', () => startSweep('up'));
 	$('limDown').addEventListener('click', () => startSweep('down'));

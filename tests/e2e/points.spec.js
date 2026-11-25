@@ -93,6 +93,20 @@ test('la liste : ajouter, saisir un temps, supprimer, tout effacer', async ({ pa
 	await expect(page.locator('#plist .prow')).toHaveCount(0);
 });
 
+test('un nom contenant des guillemets reste dans l’attribut aria-label sans casser la ligne', async ({
+	page
+}) => {
+	await clickAt(page, 0.5);
+	await page.locator('#plist .pname').fill('"x');
+	await page.locator('#plist .pname').press('Tab');
+	await expect(page.locator('#plist .prow')).toHaveCount(1);
+	await expect(page.locator('#plist .del')).toHaveAttribute('aria-label', 'Supprimer le point "x');
+	await expect(page.locator('#plist input[data-i="0"]')).toHaveAttribute(
+		'aria-label',
+		'Temps du point "x en ms'
+	);
+});
+
 test('vérifier : réponses vide, négative, juste et fausse', async ({ page }) => {
 	// 440 Hz par défaut : le retour dépend seulement de l'écart avec la fréquence réglée.
 	await page.locator('#mChk').click();

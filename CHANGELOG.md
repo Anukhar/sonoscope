@@ -25,6 +25,9 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ### Refactoring
 
+- `dom.js` : helpers `renderList`, `setChecked` et `setDirection` (groupes `aria-checked`, listes générées) utilisés par le générateur, les frises, l'interface et les activités.
+- Corrigé : un nom de point contenant des guillemets cassait l'attribut `aria-label` de sa ligne ; les libellés sont posés via `setAttribute` (test e2e ajouté).
+
 - Balayage de fréquence commun extrait dans `src/activities/sweep.js` (utilisé par « Âge de l'oreille » et « Limites du matériel »), testé dans `tests/sweep.test.js`.
 - `src/dom.js` : un seul `$(id)` pour tout le projet, qui lève une erreur explicite si l'élément manque (14 copies supprimées).
 - `src/lib/hearing.js` : limites d'audition (20 Hz, 20 kHz) et seuils de diagnostic (50 Hz, 16 kHz) en un seul endroit.

@@ -3,7 +3,7 @@
 import { sweepSummary } from '../lib/exercises.js';
 import { HEARING_HIGH } from '../lib/hearing.js';
 import { createSweep } from './sweep.js';
-import { $ } from '../dom.js';
+import { $, setDirection } from '../dom.js';
 
 const SWEEP_LOW = 8000;
 const SWEEP_SECONDS = 30;
@@ -32,8 +32,7 @@ export function initAge(env) {
 
 	async function startSweep(dir) {
 		if (!(await sweep.begin(dir))) return;
-		$('swUp').setAttribute('aria-checked', dir === 'up');
-		$('swDown').setAttribute('aria-checked', dir === 'down');
+		setDirection('swUp', 'swDown', dir);
 		$('swHit').disabled = false;
 		$('swHit').textContent = dir === 'up' ? "Je n'entends plus" : "J'entends le son !";
 	}
@@ -42,8 +41,7 @@ export function initAge(env) {
 	function endSweep(f) {
 		if (sweep.foreign()) return;
 		const s = sweep.release();
-		$('swUp').setAttribute('aria-checked', false);
-		$('swDown').setAttribute('aria-checked', false);
+		setDirection('swUp', 'swDown', null);
 		$('swHit').disabled = true;
 		$('swHit').textContent = "J'ai cliqué au bon moment";
 		if (s && f) res[s.dir] = f;
