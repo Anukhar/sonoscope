@@ -7,24 +7,22 @@ import {
 	VSS,
 	s2f,
 	f2s,
-	dbx,
 	autoTimebase,
 	autoSensitivity,
 	rel
 } from './lib/scales.js';
-import { NOISES, isNoise, AW, levelDBA } from './lib/acoustics.js';
+import { isNoise, AW, levelDBA } from './lib/acoustics.js';
 import { signalAt } from './lib/signal.js';
+import { KINDS, VLAB, NDESC, kindOf } from './lib/waves.js';
 import { clearPoints } from './lib/points.js';
 import { NZA, noise } from './noise-tables.js';
 import { drawScope } from './scope.js';
 import { initFriezes } from './friezes.js';
-import { initMeasure } from './activities/measure.js';
-import { initAge } from './activities/age.js';
+import { initActivities } from './activities/index.js';
 import { initPoints } from './points-ui.js';
 import { st, cal, saveCal, resetCal } from './state.js';
 import { createAudio } from './audio.js';
 import { readText, writeText } from './storage.js';
-import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 {
 	const wrap = (els) => {
 		const d = document.createElement('div');
@@ -65,7 +63,7 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 
 	function setF(f, from) {
 		f = Math.min(FMAX, Math.max(FMIN, Number(f) || FMIN));
-		if (from !== 'sweep' && st.sweep) age.endSweep(null);
+		if (from !== 'sweep' && st.sweep) activities.age.endSweep(null);
 		st.f = f;
 		if (from !== 'slider') $('fs').value = f2s(f);
 		if (from !== 'num') $('fn').value = Math.round(f);
@@ -115,28 +113,6 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		if (b) setF(b.dataset.f);
 	});
 	$('as').addEventListener('input', (e) => setA(100 * 10 ** (Number(e.target.value) / 20)));
-	const KINDS = { pur: ['sine'], complexe: ['triangle', 'square', 'sawtooth'], bruit: NOISES };
-	const VLAB = {
-		triangle: 'Triangulaire',
-		square: 'Carré',
-		sawtooth: 'Dent de scie',
-		white: 'Blanc',
-		pink: 'Rose',
-		brown: 'Brun',
-		blue: 'Bleu',
-		violet: 'Violet',
-		grey: 'Gris'
-	};
-	const NDESC = {
-		white: 'Même énergie à toutes les fréquences : un souffle aigu, comme une radio mal réglée.',
-		pink: "Même énergie dans chaque octave : plus doux, proche d'une pluie ou d'une cascade.",
-		brown:
-			'Énergie surtout dans les graves : un grondement, comme des vagues ou un orage lointain.',
-		blue: "Plus d'énergie dans les aigus que le bruit blanc : un sifflement.",
-		violet: 'Énergie très concentrée dans les aigus : un chuintement très aigu.',
-		grey: "Corrigé pour que l'oreille perçoive toutes les fréquences avec la même force (ici d'après la pondération A)."
-	};
-	const kindOf = (w) => Object.keys(KINDS).find((k) => KINDS[k].includes(w));
 	const lastVar = { pur: 'sine', complexe: 'triangle', bruit: 'white' };
 	function setWave(v) {
 		const was = st.wave;
@@ -210,14 +186,12 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		update();
 	}
 	function stop() {
-		if (st.sweep) age.endSweep(null);
+		if (st.sweep) activities.age.endSweep(null);
 		audio.stop();
 		st.playing = false;
 		update();
 	}
 	$('play').addEventListener('click', () => (st.playing ? stop() : start()));
-
-	const age = initAge({ st, audio, start, stop, setF, setExam: (on) => setExam(on) });
 
 	/* ---------- memory, cursors, exercise ---------- */
 	$('mem').addEventListener('click', () => {
@@ -250,28 +224,33 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 	const cv = $('cv'),
 		fig = $('fig');
 	const sigAt = (t) => signalAt(st, t, noise);
-	initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => measure.ptFull(on) });
+	initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => activities.measure.ptFull(on) });
 
 	function draw() {
-		if (audP && fig.classList.contains('aud')) drawAud(audP);
+		activities.audiogram.redraw();
 		drawScope({ cv, fig, st, tb: tbNow(), vs: vsNow(), noise });
 	}
 
 	const friezes = initFriezes({ st, redraw: () => draw() });
 	const fitLabels = friezes.fitLabels;
 
-	const measure = initMeasure({
+	const activities = initActivities({
 		st,
+		fig,
+		audio,
 		update,
-		setWave,
+		draw: () => draw(),
 		setF,
 		setA,
+		setWave,
 		setExam,
+		start,
+		stop,
 		sigAt,
 		tbNow,
-		level: () => lvl
+		level: () => lvl,
+		fitLabels
 	});
-	const { fitPlist } = measure;
 
 	/* ---------- light / dark theme (remembered in this browser) ---------- */
 	function setTheme(light) {
@@ -393,294 +372,6 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		['osc', 'niv', 'fri'].forEach((k) => ($('reg-' + k).hidden = k !== b.dataset.r));
 	});
 
-	/* ---------- activity sub-tabs ---------- */
-	let bsK = 'dur';
-	let curAct = 'freq';
-	function setAct(k) {
-		curAct = k;
-		const sel = k === 'exp' && bsK === 'aud' ? 'aud' : k;
-		document
-			.querySelectorAll('#actSeg button')
-			.forEach((b) => b.setAttribute('aria-checked', b.dataset.a === sel));
-		$('actFreq').hidden = k !== 'freq';
-		$('actAge').hidden = k !== 'age';
-		$('actSob').hidden = k !== 'sob';
-		$('actExp').hidden = k !== 'exp';
-		if (k !== 'sob') $('fig').classList.remove('listen');
-		$('dbq').hidden = k !== 'exp' || bsK !== 'dur' || expQ === null;
-		$('fig').classList.toggle('aud', k === 'exp' && bsK === 'aud' && audQ !== null);
-		syncDbTop();
-	}
-	// The sound-level scale is shown only for Bruit et santé, at the top, across the screen and the panel.
-	// The top slot always shows a scale above the oscilloscope: the hearing spectrum, or the sound-level scale in Bruit et santé.
-	function syncDbTop() {
-		const on = !$('p-act').hidden && curAct === 'exp' && bsK === 'dur';
-		if (on === !document.querySelector('#dbTop .dbscale').hidden) return;
-		document.querySelector('#dbTop .dbscale').hidden = !on;
-		$('spec').hidden = on;
-		requestAnimationFrame(() => {
-			draw();
-			fitLabels();
-			fitPlist();
-		});
-	}
-	function setBs(k) {
-		bsK = k;
-		$('bsDur').hidden = k !== 'dur';
-		$('bsAud').hidden = k !== 'aud';
-		setAct('exp');
-	}
-
-	/* ---------- activity: audiogramme (fictitious profiles, never a measurement) ---------- */
-	// Hearing thresholds in dB HL. AC = air conduction (125 Hz – 8 kHz), BC = bone conduction (250 Hz – 4 kHz).
-	const audS = { ok: 0, n: 0 };
-	let audQ = null;
-	let audP = null;
-	function drawAud(p) {
-		audP = p;
-		const fw = fig.clientWidth || 1000,
-			fh = fig.clientHeight || 640;
-		const H = Math.max(420, Math.round(fh)),
-			W = Math.max(600, Math.round(fw)),
-			L = 90,
-			Rr = 40,
-			T = 90,
-			B = 70,
-			pw = W - L - Rr,
-			ph = H - T - B;
-		const X = (i) => L + (i / (AF.length - 1)) * pw,
-			Y = (db) => T + ((db + 10) / 130) * ph;
-		let g = '';
-		g += `<rect x="${L}" y="${Y(-10)}" width="${pw}" height="${Y(20) - Y(-10)}" fill="#d9efe0"/>`;
-		for (let db = -10; db <= 120; db += 10) {
-			g += `<line x1="${L}" x2="${L + pw}" y1="${Y(db)}" y2="${Y(db)}" stroke="#c8cdc9" stroke-width="${db === 0 ? 2 : 1}"/>`;
-			g += `<text x="${L - 12}" y="${Y(db) + 7}" text-anchor="end" font-size="17" fill="#4a5256">${db}</text>`;
-		}
-		AF.forEach((f, i) => {
-			g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T + ph}" stroke="#c8cdc9"/>`;
-			g += `<text x="${X(i)}" y="${T - 14}" text-anchor="middle" font-size="17" fill="#4a5256">${f >= 1000 ? f / 1000 + ' k' : f}</text>`;
-		});
-		g += `<text x="${L + pw}" y="30" text-anchor="end" font-size="19" fill="#1c2023" font-weight="600">Fréquence (Hz)</text>`;
-		g += `<text transform="translate(26 ${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="19" fill="#1c2023" font-weight="600">Seuil d'audition (dB HL)</text>`;
-		const ac = p.ac.map((v, i) => [X(i), Y(v)]);
-		g += `<polyline points="${ac.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#c8423c" stroke-width="4"/>`;
-		ac.forEach(([x, y]) => (g += `<circle cx="${x}" cy="${y}" r="9" fill="#c8423c"/>`));
-		const bc = p.bc.map((v, i) => (v === null ? null : [X(i), Y(v)])).filter(Boolean);
-		g += `<polyline points="${bc.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#1f6fb8" stroke-width="3.5" stroke-dasharray="12 8"/>`;
-		bc.forEach(([x, y]) => (g += `<circle cx="${x}" cy="${y}" r="8" fill="#1f6fb8"/>`));
-		g += `<g font-size="17" fill="#1c2023"><line x1="${L + 6}" x2="${L + 40}" y1="${H - 29}" y2="${H - 29}" stroke="#c8423c" stroke-width="4"/><circle cx="${L + 23}" cy="${H - 29}" r="8" fill="#c8423c"/><text x="${L + 50}" y="${H - 23}">conduction aérienne (casque)</text>`;
-		g += `<line x1="${L + 320}" x2="${L + 354}" y1="${H - 29}" y2="${H - 29}" stroke="#1f6fb8" stroke-width="3.5" stroke-dasharray="8 5"/><circle cx="${L + 337}" cy="${H - 29}" r="7" fill="#1f6fb8"/><text x="${L + 364}" y="${H - 23}">conduction osseuse (vibreur)</text>`;
-		g += `</g><g font-size="17" fill="#1c2023"><rect x="${L}" y="16" width="26" height="16" fill="#d9efe0" stroke="#9fcfb0"/><text x="${L + 34}" y="30">audition normale (0 à 20 dB)</text></g>`;
-		$('audg').innerHTML =
-			`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" font-family="Barlow, sans-serif">${g}</svg>`;
-	}
-	$('audNew').addEventListener('click', () => {
-		const keys = Object.keys(APROF);
-		let k;
-		do {
-			k = pick(keys);
-		} while (audQ && k === audQ && keys.length > 1);
-		audQ = k;
-		const j = (v) =>
-			v === null ? null : Math.max(-5, v + Math.round((Math.random() * 2 - 1) * 1) * 5);
-		const ac = APROF[k].ac.map(j);
-		// bone conduction is never worse than air conduction
-		const bc = APROF[k].bc.map((v, i) =>
-			v === null
-				? null
-				: APROF[k].ans === 'trans'
-					? Math.min(j(v), ac[i])
-					: Math.max(-5, ac[i] - pick([0, 5]))
-		);
-		drawAud({ ac, bc });
-		$('fig').classList.add('aud');
-		document.querySelectorAll('#audAns button').forEach((b) => {
-			b.disabled = false;
-			b.classList.remove('qa-ok', 'qa-ko');
-		});
-		$('audFb').className = 'fb';
-		$('audFb').textContent = '';
-		eyeSync();
-	});
-	function audAnswer(b) {
-		const ans = APROF[audQ].ans,
-			good = b ? b.dataset.p === ans : null;
-		if (b) {
-			audS.n++;
-			if (good) audS.ok++;
-		}
-		$('audScore').textContent = `${audS.ok} / ${audS.n}`;
-		document.querySelectorAll('#audAns button').forEach((x) => {
-			x.disabled = true;
-			if (x.dataset.p === ans) x.classList.add('qa-ok');
-		});
-		if (b && !good) b.classList.add('qa-ko');
-		$('audFb').className = 'fb ' + (good === null ? '' : good ? 'ok' : 'ko');
-		$('audFb').textContent =
-			(good === null ? 'Réponse : c' : good ? 'Juste ! C' : 'Non. C') +
-			`'était ${ANAME[audQ]} : ${APROF[audQ].why}`;
-		eyeSync();
-	}
-	$('audAns').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (!b || !audQ || b.disabled) return;
-		audAnswer(b);
-	});
-	$('audEye').addEventListener('click', () => {
-		if (audQ && !$('audEye').disabled) audAnswer(null);
-	});
-
-	/* ---------- activity: son ou bruit ? ---------- */
-	const sobS = { ok: 0, n: 0, ans: null };
-	const pick = (a) => a[Math.floor(Math.random() * a.length)];
-	$('sobNew').addEventListener('click', async () => {
-		const k = pick(['pur', 'complexe', 'bruit']);
-		const w =
-			k === 'pur'
-				? 'sine'
-				: k === 'complexe'
-					? pick(['triangle', 'square', 'sawtooth'])
-					: pick(NOISES);
-		sobS.ans = k;
-		setExam(true);
-		$('fig').classList.add('listen');
-		setF(Math.round((150 * 10 ** (Math.random() * Math.log10(20))) / 10) * 10);
-		setWave(w);
-		if (!st.playing) await start();
-		document.querySelectorAll('#sobAns button').forEach((b) => {
-			b.disabled = false;
-			b.classList.remove('qa-ok', 'qa-ko');
-		});
-		$('sobFb').className = 'fb';
-		$('sobFb').textContent = '';
-		$('sobQ').textContent = 'Écoute : son pur, son complexe ou bruit (au sens physique) ?';
-		eyeSync();
-	});
-	function sobAnswer(b) {
-		const good = b ? b.dataset.k === sobS.ans : null;
-		if (b) {
-			sobS.n++;
-			if (good) sobS.ok++;
-		}
-		$('sobScore').textContent = `${sobS.ok} / ${sobS.n}`;
-		document.querySelectorAll('#sobAns button').forEach((x) => {
-			x.disabled = true;
-			if (x.dataset.k === sobS.ans) x.classList.add('qa-ok');
-		});
-		if (b && !good) b.classList.add('qa-ko');
-		const what =
-			sobS.ans === 'pur'
-				? 'un son pur'
-				: sobS.ans === 'complexe'
-					? 'un son complexe (' + VLAB[st.wave].toLowerCase() + ')'
-					: 'un bruit ' + VLAB[st.wave].toLowerCase();
-		const why =
-			sobS.ans === 'pur'
-				? 'une seule fréquence, la courbe est une sinusoïde régulière.'
-				: sobS.ans === 'complexe'
-					? "la courbe se répète (elle a une période), mais ce n'est pas une sinusoïde."
-					: 'de nombreuses fréquences mélangées, la courbe est irrégulière et ne se répète pas.';
-		$('sobFb').className = 'fb ' + (good === null ? '' : good ? 'ok' : 'ko');
-		const fq =
-			sobS.ans === 'bruit' ? 'Fréquence : aucune fréquence unique.' : `Fréquence : ${fmtF(st.f)}.`;
-		$('sobFb').innerHTML = '';
-		$('sobFb').append(
-			(good === null ? 'Réponse : c' : good ? 'Juste ! C' : 'Non. C') + `'était ${what} : ${why}`,
-			document.createElement('br')
-		);
-		const fb = document.createElement('b');
-		fb.className = 'sobf';
-		fb.textContent = fq;
-		$('sobFb').append(fb);
-		// Physics calls "noise" a signal with no period; in PSE a noise is also any unwanted sound.
-		const nt = document.createElement('span');
-		nt.className = 'sobn';
-		nt.textContent =
-			"En PSE, on appelle aussi « bruit » tout son gênant ou désagréable, même s'il est périodique.";
-		$('sobFb').append(document.createElement('br'), nt);
-		sobS.ans = null;
-		$('fig').classList.remove('listen');
-		setExam(false);
-		eyeSync();
-	}
-	$('sobAns').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (!b || !sobS.ans) return;
-		sobAnswer(b);
-	});
-	$('sobEye').addEventListener('click', () => {
-		if (sobS.ans) sobAnswer(null);
-	});
-
-	/* ---------- activity: durée d'exposition ---------- */
-	// Equal-energy rule: 8 h at 80 dB(A); each +3 dB halves the duration.
-	const expS = { ok: 0, n: 0 };
-	let expQ = null;
-	$('expAns').innerHTML = EXPCH.map(
-		(d) => `<button type="button" data-d="${d}" disabled>${d}</button>`
-	).join('');
-	$('expNew').addEventListener('click', () => {
-		let q;
-		do {
-			q = pick(EXP);
-		} while (expQ && q[0] === expQ[0]);
-		expQ = q;
-		$('expL').textContent = q[0] + ' dB(A)';
-		document.querySelectorAll('#expAns button').forEach((b) => {
-			b.disabled = false;
-			b.classList.remove('qa-ok', 'qa-ko');
-		});
-		$('expFb').className = 'fb';
-		$('expFb').textContent = '';
-		const x = dbx(q[0]);
-		$('dbq').style.left = x + '%';
-		$('dbq').classList.toggle('flip', x > 75);
-		$('dbqTxt').textContent = q[0] + ' dB(A)';
-		$('dbq').hidden = false;
-		eyeSync();
-	});
-	function expAnswer(b) {
-		const good = b ? b.dataset.d === expQ[1] : null;
-		if (b) {
-			expS.n++;
-			if (good) expS.ok++;
-		}
-		$('expScore').textContent = `${expS.ok} / ${expS.n}`;
-		document.querySelectorAll('#expAns button').forEach((x) => {
-			x.disabled = true;
-			if (x.dataset.d === expQ[1]) x.classList.add('qa-ok');
-		});
-		if (b && !good) b.classList.add('qa-ko');
-		const steps = (expQ[0] - 80) / 3;
-		$('expFb').className = 'fb ' + (good === null ? '' : good ? 'ok' : 'ko');
-		$('expFb').textContent =
-			(good === null ? 'Réponse : ' : good ? 'Juste ! ' : 'Non. ') +
-			`${expQ[0]} dB(A), c'est 80 + ${steps} × 3 dB : on divise 8 h par 2, ${steps} fois → ${expQ[1]}.`;
-		eyeSync();
-	}
-	$('expAns').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (!b || !expQ || b.disabled) return;
-		expAnswer(b);
-	});
-	$('expEye').addEventListener('click', () => {
-		if (expQ && !$('expEye').disabled) expAnswer(null);
-	});
-	// The eye is usable only while a question waits for an answer.
-	function eyeSync() {
-		$('sobEye').disabled = !sobS.ans;
-		$('expEye').disabled = !document.querySelector('#expAns button:not(:disabled)');
-		$('audEye').disabled = !document.querySelector('#audAns button:not(:disabled)');
-	}
-	$('actSeg').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (!b) return;
-		const a = b.dataset.a;
-		if (a === 'aud') setBs('aud');
-		else if (a === 'exp') setBs('dur');
-		else setAct(a);
-	});
-
 	/* ---------- help ---------- */
 	function setHelp(open) {
 		$('help').hidden = !open;
@@ -706,105 +397,6 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		true
 	);
 
-	/* ---------- activity stop / restart ---------- */
-	function quietAll() {
-		if (st.sweep) age.endSweep(null);
-		if (st.playing) stop();
-	}
-	const ACT = {
-		freq: {
-			stop() {
-				quietAll();
-			},
-			reset() {
-				quietAll();
-				measure.reset();
-			}
-		},
-		age: {
-			stop() {
-				quietAll();
-			},
-			reset() {
-				quietAll();
-				age.reset();
-			}
-		},
-		sob: {
-			stop() {
-				quietAll();
-				if (sobS.ans) {
-					sobS.ans = null;
-					$('fig').classList.remove('listen');
-					setExam(false);
-					document.querySelectorAll('#sobAns button').forEach((b) => (b.disabled = true));
-					$('sobQ').innerHTML =
-						'Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.';
-				}
-			},
-			reset() {
-				ACT.sob.stop();
-				sobS.ok = sobS.n = 0;
-				$('sobScore').textContent = '0 / 0';
-				document.querySelectorAll('#sobAns button').forEach((b) => {
-					b.disabled = true;
-					b.classList.remove('qa-ok', 'qa-ko');
-				});
-				$('sobFb').className = 'fb';
-				$('sobFb').textContent = '';
-				$('sobQ').textContent = "Écoute le signal et observe l'oscilloscope.";
-			}
-		},
-		dur: {
-			stop() {
-				quietAll();
-				document.querySelectorAll('#expAns button').forEach((b) => (b.disabled = true));
-			},
-			reset() {
-				quietAll();
-				expS.ok = expS.n = 0;
-				$('expScore').textContent = '0 / 0';
-				expQ = null;
-				$('expL').textContent = '—';
-				document.querySelectorAll('#expAns button').forEach((b) => {
-					b.disabled = true;
-					b.classList.remove('qa-ok', 'qa-ko');
-				});
-				$('expFb').className = 'fb';
-				$('expFb').textContent = '';
-				$('dbq').hidden = true;
-			}
-		},
-		aud: {
-			stop() {
-				quietAll();
-				document.querySelectorAll('#audAns button').forEach((b) => (b.disabled = true));
-			},
-			reset() {
-				quietAll();
-				audS.ok = audS.n = 0;
-				$('audScore').textContent = '0 / 0';
-				audQ = null;
-				audP = null;
-				$('fig').classList.remove('aud');
-				document.querySelectorAll('#audAns button').forEach((b) => {
-					b.disabled = true;
-					b.classList.remove('qa-ok', 'qa-ko');
-				});
-				$('audFb').className = 'fb';
-				$('audFb').textContent = '';
-				draw();
-			}
-		}
-	};
-	document.querySelector('.panel').addEventListener('click', (e) => {
-		const b = e.target.closest('.ic[data-c]');
-		if (!b) return;
-		const k = b.closest('.actctl').dataset.a;
-		ACT[k][b.dataset.c](); // ■ stop (score kept) · ↻ reset (score, question, points)
-		eyeSync();
-	});
-
 	/* ---------- class level: Bac Pro or CAP (remembered in this browser) ---------- */
 	// CAP: no audiogram (not in the CAP programme), oscilloscope set to Auto, unit conversion recalled in corrections.
 	let lvl = 'bacpro';
@@ -816,7 +408,7 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 			.forEach((b) => b.setAttribute('aria-checked', b.dataset.lvl === v));
 		$('lvlTxt').textContent = v === 'cap' ? 'CAP' : 'Bac Pro';
 		if (v === 'cap') {
-			if (bsK === 'aud') setBs('dur');
+			if (activities.tabs.bs() === 'aud') activities.tabs.setBs('dur');
 			st.tbAuto = st.vsAuto = true;
 			$('tbAuto').checked = $('vsAuto').checked = true;
 		}
@@ -877,7 +469,7 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 			$('t-' + t).setAttribute('aria-selected', t === k);
 			$('p-' + t).hidden = t !== k;
 		});
-		syncDbTop();
+		activities.tabs.syncDbTop();
 	}
 	TABS.forEach((t, i) => {
 		$('t-' + t).addEventListener('click', () => showTab(t));
@@ -910,7 +502,7 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		requestAnimationFrame(() => {
 			draw();
 			fitLabels();
-			fitPlist();
+			activities.measure.fitPlist();
 		});
 	}
 	$('projBtn').addEventListener('click', () => setProj(!document.body.classList.contains('proj')));
@@ -1013,7 +605,7 @@ import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		loudWarn(L);
 		friezes.update(L);
 		$('rL').classList.remove('hidden-val');
-		measure.render();
+		activities.measure.render();
 		ddSync();
 		draw();
 	}

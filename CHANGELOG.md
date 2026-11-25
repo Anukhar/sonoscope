@@ -25,9 +25,20 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - **Tests** : 20 tests unitaires (points, signal, dessin de l'écran avec un contexte 2D factice) et 6 tests de bout en bout des points de mesure (placer, 4 au plus, glisser, renommer, supprimer, saisir un temps, tout effacer).
 - Erreurs explicites : temps de point invalide, indice hors limites, largeur ou durée invalide, taille ou réglage invalide de l'écran.
 
+### Ajouté
+
+- **Frises** : `src/friezes.js` (spectre, frise des sources et des animaux, échelle des niveaux, mini-jauge, cases mémorisées) et `src/lib/friezes.js` (données, dégradé, barres éclairées, phrase de durée équivalente).
+- **Activités**, un module par activité dans `src/activities/` : `measure.js` (Calcul de fréquence), `age.js` (Âge de l'oreille), `sound-or-noise.js`, `exposure.js`, `audiogram.js`, `tabs.js` (sous-onglets), `common.js` (boutons de réponse, retour, score), `index.js` (boutons ■ ↻ et œil communs).
+- **Logique pure** : `lib/measure.js` (correction, solution), `lib/audiogram.js` (tirage et SVG), `lib/random.js` (tirages avec `rnd` injectable), `lib/waves.js` (familles et noms des signaux), retours de correction dans `lib/exercises.js`.
+- **Tests** : 35 tests unitaires de plus (129 au total) et des tests de bout en bout de toutes les activités, de la calibration, des frises et de la vérification de réponse (46 exécutions sur Chromium et Firefox).
+
+### Corrigé
+
+- Calcul de fréquence : une réponse négative affiche maintenant « Saisis d'abord ta fréquence en hertz » au lieu de lever une erreur.
+
 ### Modifié
 
-- `main.js` ne contient plus le dessin de l'oscilloscope ni la gestion des points (≈ 1 450 lignes).
+- `main.js` passe de 1 866 à 616 lignes : il ne garde que le générateur, les réglages, l'interface (thème, menus déroulants, aide, onglets, projection, raccourcis) et l'assemblage des modules.
 - `st.nm`, `st.pending` et `st.sweep` sont déclarés dans `src/state.js`.
 - Rendu vérifié identique à l'original, sauf une trentaine de pixels de contour (écart ≤ 4 %) en thème clair, dus à la minification du CSS.
 

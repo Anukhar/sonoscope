@@ -19,3 +19,14 @@ export const mysteryLevel = (rnd = Math.random) => 30 + Math.round(rnd() * 60);
 // Fréquence de « Son ou bruit ? » : de 150 Hz à 3 kHz, au multiple de 10 Hz.
 export const quizFrequency = (rnd = Math.random) =>
 	Math.round((150 * 10 ** (rnd() * Math.log10(20))) / 10) * 10;
+
+// Élément de la liste différent du précédent (comparaison par `same`), pour ne pas répéter une question.
+// Une liste d'un seul élément le retourne toujours.
+export function pickDifferent(list, previous, rnd = Math.random, same = (a, b) => a === b) {
+	if (list.length === 1) return list[0];
+	let item;
+	do {
+		item = pick(list, rnd);
+	} while (previous !== null && previous !== undefined && same(item, previous));
+	return item;
+}

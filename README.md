@@ -128,17 +128,20 @@ Vocabulaire : l'application affiche des **dB(A)** (vocabulaire de la PSE) ; la p
 Le code source est dans `src/` ; l'application distribuée reste **un seul fichier** `index.html`, produit par le build.
 
 ```
-index.html        page (structure)
-src/style.css     styles
-src/main.js       interface (DOM, frises, activités)
-src/scope.js      écran de l'oscilloscope (dessin)
-src/points-ui.js  points de mesure (clic, glisser, éditeur)
+index.html          page (structure)
+src/style.css       styles
+src/main.js         générateur, réglages, interface (thème, menus, onglets, projection, raccourcis)
+src/state.js        état partagé et étalonnage
+src/storage.js      réglages mémorisés dans le navigateur
+src/audio.js        moteur audio (Web Audio)
+src/scope.js        écran de l'oscilloscope (dessin)
+src/points-ui.js    points de mesure (clic, glisser, éditeur)
+src/friezes.js      spectre, frises, échelle des niveaux
 src/noise-tables.js bruits précalculés pour l'affichage
-src/state.js      état partagé et étalonnage
-src/storage.js    réglages mémorisés dans le navigateur
-src/audio.js      moteur audio (Web Audio)
-src/lib/          logique pure testée : format, scales, acoustics, signal, exercises
-tests/            tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)
+src/activities/     une activité par fichier (+ sous-onglets, boutons communs)
+src/lib/            logique pure testée : format, scales, acoustics, signal, waves, points,
+                    friezes, measure, exercises, audiogram, random
+tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)
 ```
 
 | Commande        | Rôle                                                  |

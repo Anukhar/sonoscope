@@ -7,8 +7,10 @@
 - [x] Découper `index.html` en sources avec build en fichier unique (Vite + vite-plugin-singlefile) (2026-11-25).
 - [x] Modules état, stockage et audio extraits de `src/main.js` (2026-11-25).
 - [x] Oscilloscope (`scope.js`) et points de mesure (`points-ui.js`, `lib/points.js`) extraits de `src/main.js` (2026-11-25).
-- [ ] Continuer la modularisation de `src/main.js` (≈ 1 450 lignes, toujours un bloc de fermeture) : frises, une activité par fichier (dont le balayage de l'âge, encore dans `main.js`), interface (onglets, thème, menus déroulants), CSS en plusieurs fichiers.
-- [ ] Ajouter des tests e2e : Son ou bruit ?, Audiogramme, calibration.
+- [x] Frises et activités (un module par activité) extraites de `src/main.js`, réduit à 616 lignes (2026-11-25).
+- [ ] Modularisation restante : interface de `src/main.js` (thème, menus déroulants, aide, onglets, projection, raccourcis, niveau CAP), générateur (fréquence, forme d'onde), et CSS en plusieurs fichiers.
+- [x] Tests e2e : activités, calibration, frises, vérification de réponse (2026-11-25).
+- [ ] Tests e2e : menus déroulants au clavier, aide, raccourcis clavier, mode projection.
 
 ## Mise en ligne
 

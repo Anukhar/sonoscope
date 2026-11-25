@@ -91,3 +91,48 @@ export const EXP = [
 	[101, '3 min 45 s']
 ];
 export const EXPCH = ['8 h', '4 h', '2 h', '1 h', '30 min', '15 min', '7 min 30 s', '3 min 45 s'];
+
+// good : true (juste), false (faux) ou null (réponse révélée avec l'œil, sans point).
+// « Juste ! C'était… » / « Non. C'était… » / « Réponse : c'était… »
+const lead = (good, tail) => (good === null ? 'Réponse : ' : good ? 'Juste ! ' : 'Non. ') + tail;
+const leadCap = (good) => (good === null ? 'Réponse : c' : good ? 'Juste ! C' : 'Non. C');
+
+export function audiogramFeedback(key, good) {
+	const prof = APROF[key];
+	if (!prof) throw new RangeError(`audiogramFeedback : profil inconnu « ${key} »`);
+	return `${leadCap(good)}'était ${ANAME[key]} : ${prof.why}`;
+}
+
+// Retour de « Durée d'exposition » pour la question [niveau en dB(A), durée attendue].
+export function exposureFeedback([level, duration], good) {
+	const steps = (level - 80) / 3;
+	return lead(
+		good,
+		`${level} dB(A), c'est 80 + ${steps} × 3 dB : on divise 8 h par 2, ${steps} fois → ${duration}.`
+	);
+}
+
+// Retour de « Son ou bruit ? » : { text, freq, note } (trois lignes). waveName : nom du signal en minuscules.
+export function soundOrNoiseFeedback(answer, waveName, f, good) {
+	const what =
+		answer === 'pur'
+			? 'un son pur'
+			: answer === 'complexe'
+				? `un son complexe (${waveName})`
+				: answer === 'bruit'
+					? `un bruit ${waveName}`
+					: null;
+	if (what === null) throw new RangeError(`soundOrNoiseFeedback : réponse inconnue « ${answer} »`);
+	const why =
+		answer === 'pur'
+			? 'une seule fréquence, la courbe est une sinusoïde régulière.'
+			: answer === 'complexe'
+				? "la courbe se répète (elle a une période), mais ce n'est pas une sinusoïde."
+				: 'de nombreuses fréquences mélangées, la courbe est irrégulière et ne se répète pas.';
+	return {
+		text: `${leadCap(good)}'était ${what} : ${why}`,
+		freq: answer === 'bruit' ? 'Fréquence : aucune fréquence unique.' : `Fréquence : ${fmtF(f)}.`,
+		// En physique, un « bruit » n'a pas de période ; en PSE, c'est aussi tout son gênant.
+		note: "En PSE, on appelle aussi « bruit » tout son gênant ou désagréable, même s'il est périodique."
+	};
+}
