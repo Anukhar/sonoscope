@@ -18,6 +18,10 @@
 - [x] Activités en accordéon, tag MSP, tag et score dans le volet (2026-11-25).
 - [x] Tags de matière dans l'en-tête ; le volet ouvert masque les autres, croix pour le refermer sans réinitialiser (2026-11-25).
 - [x] Spot animé avec vitesse de balayage Auto, delta time (2026-11-25). Retour possible : « vitesse verticale » interprétée comme la sensibilité existante.
+- [x] Activité « Limites du matériel » (balayage, deux clics, résultat à la place de l'écran) (2026-11-25).
+- [x] Bouton ⬇ de téléchargement du fichier autonome, refus explicite en version de développement (2026-11-25).
+- [x] Sources et animaux intégrés au bandeau du spectre ; mode de niveau CAP / Bac Pro supprimé (2026-11-25).
+- [ ] Améliorer « Limites du matériel » (volume, référence indépendante, temps de réaction, seuils) : voir `docs/ideas/limits-activity-improvements.md`.
 - [ ] **Bug (déjà présent dans la version d'origine)** : entre 600 et 860 px de large (tablette en portrait), la colonne de l'oscilloscope s'écrase à environ 66 px, car la règle `.bench.dbt` (bandeau du haut) l'emporte sur le repli en une colonne. À corriger dans `src/styles/overrides.css`.
 - [ ] Idée (rendu du spot plus réaliste) : décroissance exponentielle de la rémanence, léger halo / flou du fond de l'écran, intensité du spot qui pâlit quand le balayage est rapide. Non prioritaire : le rendu actuel suffit pour l'usage pédagogique.
 - [ ] Nouvelles activités à ajouter (liste à définir avec Vivien) ; l'accordéon tient jusqu'à environ 10 volets, au-delà prévoir des cartes filtrables (voir la maquette).
