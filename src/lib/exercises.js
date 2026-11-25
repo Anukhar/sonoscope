@@ -1,9 +1,10 @@
 // Données et corrections des activités.
 import { fmtF } from './format.js';
+import { HEARING_HIGH, HEARING_LOW, HIGH_CUTOFF, LOW_CUTOFF } from './hearing.js';
 
 // Wang et al. 2021 : limite haute typique de chaque tranche d'âge (tendance de groupe).
 export const AGES = [
-	[16000, '21-30 ans'],
+	[HIGH_CUTOFF, '21-30 ans'],
 	[14000, '31-40 ans'],
 	[12500, '41-50 ans'],
 	[11500, '51-60 ans']
@@ -138,8 +139,6 @@ export function soundOrNoiseFeedback(answer, waveName, f, good) {
 }
 
 // --- Limites du matériel : balayage de 20 Hz à 20 kHz avec deux clics (on commence à entendre, on n'entend plus).
-export const HEARING_LOW = 20;
-export const HEARING_HIGH = 20000;
 export const LIMIT_MATERIALS = { hp: 'PC', casque: 'Casque', enceinte: 'Enceinte' };
 export const LIMIT_PROBLEM =
 	"Problématique : le son est à l'écran, pas dans tes oreilles. Oreille ou matériel ?";
@@ -157,10 +156,10 @@ export function heardBand(dir, marks) {
 // Phrases (HTML) qui comparent la bande entendue au domaine audible, sans accuser l'oreille ni le matériel.
 export function limitDiagnosis({ lo, hi }) {
 	const out = [];
-	if (lo !== null && lo > 50) {
+	if (lo !== null && lo > LOW_CUTOFF) {
 		out.push(`Graves coupés : début à <b>${fmtF(lo)}</b> (attendu ≈ ${HEARING_LOW} Hz).`);
 	}
-	if (hi !== null && hi < 16000) {
+	if (hi !== null && hi < HIGH_CUTOFF) {
 		out.push(`Aigus coupés : fin à <b>${fmtF(hi)}</b> (attendu ≈ ${fmtF(HEARING_HIGH)}).`);
 	}
 	if (hi === null && lo !== null) out.push(`Encore audible à ${fmtF(HEARING_HIGH)}.`);

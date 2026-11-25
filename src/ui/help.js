@@ -1,6 +1,5 @@
 // Mode d'emploi (fenêtre ⓘ) et aide-mémoire des raccourcis clavier.
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 export function initHelp() {
 	function setKb(open) {

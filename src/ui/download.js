@@ -1,5 +1,5 @@
 // Bouton « Télécharger » : enregistre l'application (un seul fichier HTML) pour l'utiliser hors ligne.
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 export const DOWNLOAD_NAME = 'sonoscope.html';
 

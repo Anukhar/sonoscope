@@ -2,8 +2,7 @@
 import { isNoise } from '../lib/acoustics.js';
 import { rel } from '../lib/scales.js';
 import { nextFrequency, nextLevel } from '../lib/shortcuts.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 // env = { st, setF, setA }
 export function initShortcuts({ st, setF, setA }) {

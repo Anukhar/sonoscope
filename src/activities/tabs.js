@@ -1,7 +1,7 @@
 // Accordéon des activités : un volet ouvert à la fois ; il masque les autres pour avoir toute la place,
 // et une croix le referme (sans réinitialiser l'activité) en réaffichant la liste.
 // Ouvrir un volet change aussi l'écran (audiogramme, échelle des niveaux, mode écoute).
-import { $ } from './common.js';
+import { $ } from '../dom.js';
 
 // Corps de chaque activité, dans l'ordre d'affichage des en-têtes.
 const BODIES = {

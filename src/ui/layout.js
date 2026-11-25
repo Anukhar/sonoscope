@@ -1,6 +1,5 @@
 // Mise en page : panneaux empilés, onglets du panneau, sous-onglets des réglages, mode projection.
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 // Empile les panneaux d'un même groupe dans une cellule : la hauteur est celle du plus grand,
 // elle ne change pas d'un onglet à l'autre.

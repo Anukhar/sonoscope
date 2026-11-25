@@ -15,8 +15,7 @@ import {
 	litBars
 } from './lib/friezes.js';
 import { readJSON, writeJSON } from './storage.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom.js';
 
 const tick = ([f, c]) =>
 	`<span style="left:${px(f)}%"${c ? ` class="${c}"` : ''}>${fmtF(f)}</span>`;

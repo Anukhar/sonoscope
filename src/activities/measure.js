@@ -5,8 +5,7 @@ import { isNoise } from '../lib/acoustics.js';
 import { frequencyFeedback, solutionText } from '../lib/measure.js';
 import { MAXPT, addPoint, clearPoints, deletePoint, msVal, pointName } from '../lib/points.js';
 import { mysteryFrequency, mysteryLevel } from '../lib/random.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 const MAX_NAME = 3;
 const FULL_MESSAGE_MS = 4000;

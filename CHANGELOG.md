@@ -19,6 +19,16 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - Sources de sons et animaux intégrés au bandeau du spectre auditif : cases « Sources de sons » et « Animaux » alignées sur la première ligne, le bas du bandeau se déplie selon les cases (accordéon), une croix en haut le replie. Replié par défaut ; état mémorisé (`gs-frise`).
 - Ligne « Horizontal / Vertical » de l'oscilloscope centrée verticalement.
 
+### Corrigé
+
+- Balayage : la boucle d'animation d'une activité s'arrête si une autre activité prend la main (avant, deux boucles pouvaient piloter la fréquence).
+
+### Refactoring
+
+- Balayage de fréquence commun extrait dans `src/activities/sweep.js` (utilisé par « Âge de l'oreille » et « Limites du matériel »), testé dans `tests/sweep.test.js`.
+- `src/dom.js` : un seul `$(id)` pour tout le projet, qui lève une erreur explicite si l'élément manque (14 copies supprimées).
+- `src/lib/hearing.js` : limites d'audition (20 Hz, 20 kHz) et seuils de diagnostic (50 Hz, 16 kHz) en un seul endroit.
+
 ### Supprimé
 
 - Mode de niveau CAP / Bac Pro (sélecteur, mémorisation, masquage de l'Audiogramme, rappel ms → s) : l'Audiogramme est toujours visible, la correction du calcul de fréquence n'a plus de rappel.

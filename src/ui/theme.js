@@ -1,7 +1,6 @@
 // Thème sombre ou clair, mémorisé dans le navigateur.
 import { readText, writeText } from '../storage.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 // env = { redraw } : redessine les frises et l'oscilloscope (leurs couleurs dépendent du thème).
 export function initTheme({ redraw }) {

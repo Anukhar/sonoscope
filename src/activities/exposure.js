@@ -2,7 +2,8 @@
 import { EXP, EXPCH, exposureFeedback } from '../lib/exercises.js';
 import { pickDifferent } from '../lib/random.js';
 import { dbx } from '../lib/scales.js';
-import { $, revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
+import { $ } from '../dom.js';
+import { revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
 
 const ANSWERS = '#expAns button';
 

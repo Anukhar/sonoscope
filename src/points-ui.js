@@ -2,12 +2,11 @@
 // fenêtre de modification (nom, temps, suppression).
 import { fmtU } from './lib/format.js';
 import { addPoint, deletePoint, msVal, nearestPoint, pointName, timeAtX } from './lib/points.js';
+import { $ } from './dom.js';
 
 const LONG_PRESS_MS = 550;
 const LONG_PRESS_TOLERANCE = 8; // px de déplacement qui annulent l'appui long
 const NAME_MAX = 3;
-
-const $ = (id) => document.getElementById(id);
 
 // env = { fig, st, tbNow, update, sigAt, onFull }
 //   sigAt(t) : amplitude du signal à t ms ; onFull(true) : message « 4 points au plus ».

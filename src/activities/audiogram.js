@@ -2,7 +2,8 @@
 import { APROF, audiogramFeedback } from '../lib/exercises.js';
 import { audiogramSize, audiogramSvg, randomAudiogram } from '../lib/audiogram.js';
 import { pickDifferent } from '../lib/random.js';
-import { $, revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
+import { $ } from '../dom.js';
+import { revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
 
 const ANSWERS = '#audAns button';
 

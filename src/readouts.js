@@ -1,7 +1,6 @@
 // Mesures au-dessus de l'écran (période, fréquence, domaine, hauteur, niveau) et alerte de volume.
 import { isLoud, levelText, readoutTexts } from './lib/readouts.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom.js';
 
 const LOUD_TOAST_MS = 5000;
 

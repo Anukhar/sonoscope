@@ -1,30 +1,38 @@
 // Activité « Limites du matériel » : balayage de 20 Hz à 20 kHz (croissant ou décroissant), deux clics
 // (on commence à entendre, on n'entend plus), puis une problématique : oreille ou matériel ?
 import { fmtF } from '../lib/format.js';
-import { isNoise } from '../lib/acoustics.js';
+import { HEARING_HIGH, HEARING_LOW } from '../lib/hearing.js';
+import { createSweep } from './sweep.js';
 import {
-	HEARING_HIGH,
-	HEARING_LOW,
 	LIMIT_MATERIALS,
 	LIMIT_PROBLEM,
 	compareRuns,
 	heardBand,
 	limitDiagnosis
 } from '../lib/exercises.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 const SWEEP_SECONDS = 40;
 const MAX_RUNS = 6;
 const HIT = ["J'entends le son !", "Je n'entends plus"];
 
 // env = { st, fig, audio, start, stop, setF, setExam, endSweep } ; endSweep() termine tout balayage en cours.
-export function initLimits({ st, fig, audio, start, stop, setF, setExam, endSweep: endAny }) {
+export function initLimits(env) {
+	const { st, fig, stop } = env;
 	let mat = 'hp';
 	let marks = [];
 	let runs = [];
 
-	const mine = () => st.sweep?.owner === 'lim';
+	const sweep = createSweep(
+		{ ...env, endAny: env.endSweep },
+		{
+			owner: 'lim',
+			low: HEARING_LOW,
+			high: HEARING_HIGH,
+			seconds: SWEEP_SECONDS,
+			onTimeout: () => finish('Fin du balayage.')
+		}
+	);
 	const dirButtons = (dir) => {
 		$('limUp').setAttribute('aria-checked', dir === 'up');
 		$('limDown').setAttribute('aria-checked', dir === 'down');
@@ -62,42 +70,16 @@ export function initLimits({ st, fig, audio, start, stop, setF, setExam, endSwee
 	}
 
 	async function startSweep(dir) {
-		endAny();
-		if (st.exam) setExam(false);
-		if (isNoise(st.wave)) {
-			st.wave = 'sine';
-			if (st.playing) stop();
-		}
-		if (!st.playing) await start();
-		if (!audio.hasOscillator()) return;
-		const from = dir === 'up' ? HEARING_LOW : HEARING_HIGH,
-			to = dir === 'up' ? HEARING_HIGH : HEARING_LOW;
-		st.wave = 'sine';
+		if (!(await sweep.begin(dir))) return;
 		marks = [];
-		const t0 = audio.rampFrequency(from, to, SWEEP_SECONDS);
-		st.sweep = { owner: 'lim', dir, from, to, t0, dur: SWEEP_SECONDS };
 		dirButtons(dir);
 		$('limHit').disabled = false;
 		$('limHit').textContent = HIT[0];
-		requestAnimationFrame(loop);
-	}
-
-	function loop() {
-		const s = st.sweep;
-		if (!mine() || audio.now() === null) return;
-		const k = (audio.now() - s.t0) / s.dur;
-		if (k >= 1) {
-			finish('Fin du balayage.');
-			stop();
-			return;
-		}
-		setF(s.from * (s.to / s.from) ** k, 'sweep');
-		requestAnimationFrame(loop);
 	}
 
 	// Termine le balayage en cours et enregistre l'essai s'il y a au moins un clic.
 	function finish(msg = '') {
-		if (!mine()) return;
+		if (!sweep.mine()) return;
 		const { dir } = st.sweep;
 		end();
 		if (marks.length) {
@@ -110,12 +92,11 @@ export function initLimits({ st, fig, audio, start, stop, setF, setExam, endSwee
 
 	// Remet l'interface au repos (appelé aussi par les autres activités, sans effet sur leur balayage).
 	function end() {
-		if (st.sweep && !mine()) return;
-		st.sweep = null;
+		if (sweep.foreign()) return;
+		sweep.release();
 		dirButtons(null);
 		$('limHit').disabled = true;
 		$('limHit').textContent = 'Clique au bon moment';
-		audio.holdFrequency();
 	}
 
 	$('limMat').addEventListener('click', (e) => {
@@ -129,7 +110,7 @@ export function initLimits({ st, fig, audio, start, stop, setF, setExam, endSwee
 	$('limUp').addEventListener('click', () => startSweep('up'));
 	$('limDown').addEventListener('click', () => startSweep('down'));
 	$('limHit').addEventListener('click', () => {
-		if (!mine()) return;
+		if (!sweep.mine()) return;
 		marks.push(st.f);
 		if (marks.length === 1) {
 			$('limHit').textContent = HIT[1];

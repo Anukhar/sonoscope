@@ -1,6 +1,6 @@
 // Éléments communs aux quiz : boutons de réponse, retour, score.
 
-export const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 // Active ou désactive les boutons de réponse et efface leurs marques juste / faux.
 export function setAnswers(selector, enabled) {

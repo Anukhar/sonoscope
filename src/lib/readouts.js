@@ -1,13 +1,15 @@
 // Textes des mesures affichées au-dessus de l'écran et des notes du générateur.
 import { isNoise } from './acoustics.js';
 import { fmtDB, fmtF, fmtT } from './format.js';
+import { HEARING_HIGH, HEARING_LOW } from './hearing.js';
 import { NDESC, VLAB } from './waves.js';
 
 // Au-delà de ce niveau en dB(A), une alerte invite à vérifier le volume de la salle.
 export const LOUD_LEVEL = 85;
 export const isLoud = (playing, L) => playing && typeof L === 'number' && L > LOUD_LEVEL;
 
-export const domainOf = (f) => (f < 20 ? 'Infrason' : f > 20000 ? 'Ultrason' : 'Audible');
+export const domainOf = (f) =>
+	f < HEARING_LOW ? 'Infrason' : f > HEARING_HIGH ? 'Ultrason' : 'Audible';
 
 // Hauteur : grave, médium ou aigu (seulement dans le domaine audible).
 export function pitchOf(f) {

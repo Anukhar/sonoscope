@@ -3,7 +3,8 @@ import { NOISES } from '../lib/acoustics.js';
 import { soundOrNoiseFeedback } from '../lib/exercises.js';
 import { pick, quizFrequency } from '../lib/random.js';
 import { VLAB } from '../lib/waves.js';
-import { $, revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
+import { $ } from '../dom.js';
+import { revealAnswers, setAnswers, setFeedback, showScore } from './common.js';
 
 const ANSWERS = '#sobAns button';
 const KINDS = ['pur', 'complexe', 'bruit'];

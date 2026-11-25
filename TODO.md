@@ -31,6 +31,13 @@
 - [ ] Workflow GitHub Pages qui publie `dist/` (le fichier unique construit).
 - [ ] Polices Google (Barlow) chargées depuis le réseau : le README annonce « aucune donnée envoyée » et un usage hors ligne. Les embarquer dans le build (ou retirer la mention).
 
+## Refactoring (audit du code, 2026-11-25)
+
+- [x] Balayage commun (`sweep.js`), `$` unique strict (`dom.js`), constantes d'audition (`hearing.js`) (2026-11-25).
+- [ ] Remplacer l'objet `env` fourre-tout par des dépendances explicites ; supprimer l'ordre d'initialisation fragile dans `main.js`.
+- [ ] Traiter les 18 `!important` de `activities.css` et réduire `overrides.css`.
+- [ ] Gestionnaire commun des `setTimeout` / `requestAnimationFrame` (annulation en changeant d'activité).
+
 ## Audit pertinence (2026-11-25)
 
 Priorités issues de l'analyse accessibilité / sécurité / exactitude / ergonomie.

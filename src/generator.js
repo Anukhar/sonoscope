@@ -19,14 +19,14 @@ import { SWEEPS, currentSweep, realSweep, slowdown } from './lib/spot.js';
 import { KINDS, VLAB, kindOf } from './lib/waves.js';
 import { NZA } from './noise-tables.js';
 import { cal, resetCal, saveCal } from './state.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom.js';
+import { HEARING_HIGH, HEARING_LOW } from './lib/hearing.js';
 
 const PRESETS = [10, 20, 320, 440, 2000, 15000, 20000, 22000];
 const PRESET_GROUPS = [
-	['Infrasons', PRESETS.filter((p) => p < 20)],
-	['Audibles', PRESETS.filter((p) => p >= 20 && p <= 20000)],
-	['Ultrasons', PRESETS.filter((p) => p > 20000)]
+	['Infrasons', PRESETS.filter((p) => p < HEARING_LOW)],
+	['Audibles', PRESETS.filter((p) => p >= HEARING_LOW && p <= HEARING_HIGH)],
+	['Ultrasons', PRESETS.filter((p) => p > HEARING_HIGH)]
 ];
 
 // env = { st, update, endSweep } ; endSweep() interrompt un balayage de l'âge en cours.

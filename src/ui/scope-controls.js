@@ -1,7 +1,6 @@
 // Commandes de l'oscilloscope : mémoriser la trace, effacer les points, cacher ou révéler les valeurs.
 import { clearPoints } from '../lib/points.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../dom.js';
 
 // env = { st, update, draw } ; retourne { setExam }.
 export function initScopeControls({ st, update, draw }) {
