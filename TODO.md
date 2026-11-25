@@ -39,6 +39,11 @@
 - [ ] Remplacer l'objet `env` fourre-tout par des dépendances explicites ; supprimer l'ordre d'initialisation fragile dans `main.js`.
 - [ ] Traiter les 18 `!important` de `activities.css` et réduire `overrides.css`.
 - [ ] Gestionnaire commun des `setTimeout` / `requestAnimationFrame` (annulation en changeant d'activité).
+- [ ] État `st` : un point d'entrée unique par champ partagé (`st.pending` modifié à 9 endroits, `st.sweep` par plusieurs modules).
+- [ ] Squelette commun `age.js` / `limits.js` (fin de balayage, bouton de clic, résumé) à factoriser avant une troisième activité de balayage.
+- [ ] Graduations du spectre (`friezes.js`) et plages ultrason des sources (`lib/friezes.js`) à relier aux constantes `HEARING_*`.
+- [ ] Typage : JSDoc vérifié (`// @ts-check`) ou TypeScript, au moins pour les signatures `env`.
+- [ ] Séparer les textes pédagogiques du code (fichier de données), pour la relecture par un collègue enseignant.
 
 ## Audit pertinence (2026-11-25)
 
