@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sonoscope – présentation des activités (maquette comparative)</title>
+		<style>
+			:root {
+				--bg: #17191b;
+				--panel: #2b2f31;
+				--card: #1f2426;
+				--line: #41474a;
+				--sel: #454c50;
+				--ink: #eceeea;
+				--muted: #a9b0ad;
+				--set: #f59a6f;
+				--set-ink: #2a1205;
+				--acc: #f07448;
+				--meas: #9fd3ff;
+				--ok: #2f8f4e;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 24px;
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					16px/1.4 system-ui,
+					sans-serif;
+			}
+			h1 {
+				font-size: 22px;
+				margin: 0 0 4px;
+			}
+			.lead {
+				color: var(--muted);
+				margin: 0 0 20px;
+				max-width: 70ch;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+				gap: 20px;
+				align-items: start;
+			}
+			.variant {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 14px;
+			}
+			.variant > h2 {
+				font-size: 16px;
+				margin: 0 0 2px;
+			}
+			.variant > p {
+				color: var(--muted);
+				font-size: 14px;
+				margin: 0 0 12px;
+			}
+			/* maquette du panneau de droite : hauteur fixe, comme dans l'appli */
+			.panel {
+				background: var(--panel);
+				border-radius: 10px;
+				padding: 12px;
+				height: 560px;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				overflow: hidden;
+			}
+			.lab {
+				font-size: 13px;
+				color: var(--muted);
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+			}
+			button {
+				font: inherit;
+				color: inherit;
+				cursor: pointer;
+			}
+			:focus-visible {
+				outline: 2px solid var(--meas);
+				outline-offset: 2px;
+			}
+			.fake {
+				color: var(--muted);
+				font-size: 12px;
+				border: 1px dashed var(--line);
+				border-radius: 4px;
+				padding: 0 5px;
+				margin-left: 6px;
+				white-space: nowrap;
+			}
+
+			/* --- A : accordéon exclusif, groupé par thème --- */
+			.acc {
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				min-height: 0;
+				overflow: auto;
+			}
+			.acc h3 {
+				font-size: 12px;
+				color: var(--muted);
+				text-transform: uppercase;
+				letter-spacing: 0.05em;
+				margin: 8px 2px 2px;
+			}
+			.acc h3:first-child {
+				margin-top: 0;
+			}
+			.item {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				flex: none;
+			}
+			.item > button {
+				width: 100%;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 8px 10px;
+				background: none;
+				border: 0;
+				text-align: left;
+				font-weight: 600;
+			}
+			.item > button::after {
+				content: '▸';
+				margin-left: auto;
+				color: var(--muted);
+				transition: transform 0.15s;
+			}
+			.item.open {
+				border-color: var(--set);
+			}
+			.item.open > button {
+				background: var(--sel);
+				border-radius: 8px 8px 0 0;
+			}
+			.item.open > button::after {
+				transform: rotate(90deg);
+			}
+			.pill {
+				font-size: 12px;
+				font-weight: 500;
+				padding: 1px 7px;
+				border-radius: 99px;
+				background: var(--sel);
+				color: var(--muted);
+			}
+			.score {
+				font-size: 13px;
+				font-weight: 500;
+				color: var(--meas);
+				margin-left: auto;
+			}
+			.body {
+				padding: 10px;
+				display: none;
+				border-top: 1px solid var(--line);
+				font-size: 14px;
+				color: var(--muted);
+			}
+			.item.open .body {
+				display: block;
+			}
+			.body .fakebtn {
+				display: inline-block;
+				background: var(--sel);
+				border-radius: 6px;
+				padding: 4px 10px;
+				margin: 6px 6px 0 0;
+				color: var(--ink);
+			}
+			.body .fakebtn.go {
+				background: var(--set);
+				color: var(--set-ink);
+				font-weight: 600;
+			}
+
+			/* --- B : cartes à choisir, puis vue de l'activité --- */
+			.cards {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+				overflow: auto;
+				min-height: 0;
+				align-content: start;
+			}
+			.card {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				padding: 10px;
+				text-align: left;
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+			}
+			.card:hover {
+				border-color: var(--set);
+			}
+			.card strong {
+				font-size: 15px;
+			}
+			.card small {
+				color: var(--muted);
+			}
+			.filters {
+				display: flex;
+				gap: 6px;
+				flex-wrap: wrap;
+			}
+			.filters button {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 99px;
+				padding: 3px 12px;
+				font-size: 14px;
+			}
+			.filters button[aria-pressed='true'] {
+				background: var(--set);
+				border-color: var(--set);
+				color: var(--set-ink);
+				font-weight: 600;
+			}
+			.detail {
+				display: none;
+				flex-direction: column;
+				gap: 8px;
+				min-height: 0;
+			}
+			.detail .back {
+				align-self: flex-start;
+				background: var(--sel);
+				border: 0;
+				border-radius: 6px;
+				padding: 4px 10px;
+			}
+			.detail .box {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				padding: 10px;
+				color: var(--muted);
+				font-size: 14px;
+			}
+			.mode-detail .cards,
+			.mode-detail .filters {
+				display: none;
+			}
+			.mode-detail .detail {
+				display: flex;
+			}
+
+			.verdict {
+				margin-top: 20px;
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 14px 16px;
+			}
+			.verdict h2 {
+				font-size: 16px;
+				margin: 0 0 6px;
+			}
+			.verdict ul {
+				margin: 6px 0 0;
+				padding-left: 20px;
+			}
+			.verdict li {
+				margin: 3px 0;
+			}
+			code {
+				background: var(--sel);
+				padding: 0 5px;
+				border-radius: 4px;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Présentation des activités : deux pistes</h1>
+		<p class="lead">
+			Maquette du panneau de droite (hauteur fixe, comme dans l'application) avec 8 activités : les
+			5 existantes et 3 exemples fictifs <span class="fake">exemple</span> pour juger de la tenue
+			quand la liste grandit. Cliquer dans les maquettes pour les essayer ; au clavier, Tab puis
+			Entrée ou Espace.
+		</p>
+
+		<div class="grid">
+			<!-- A -->
+			<section class="variant" aria-labelledby="ta">
+				<h2 id="ta">A · Accordéon exclusif, groupé par thème</h2>
+				<p>Un seul volet ouvert ; il prend la place restante et défile si besoin.</p>
+				<div class="panel">
+					<div class="lab">Activité</div>
+					<div class="acc" id="acc">
+						<h3>Physique du son</h3>
+						<div class="item open">
+							<button type="button" aria-expanded="true" aria-controls="a1">
+								Calcul de fréquence <span class="pill">Maths-sciences</span>
+								<span class="score">2 / 3</span>
+							</button>
+							<div class="body" id="a1">
+								Place des points sur l'écran, lis la période, calcule f = 1 / T.
+								<br />
+								<span class="fakebtn go">Vérifier</span
+								><span class="fakebtn">Afficher la correction</span>
+							</div>
+						</div>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a2">
+								Son ou bruit ? <span class="pill">PSE</span>
+								<span class="score">0 / 0</span>
+							</button>
+							<div class="body" id="a2">
+								Écoute un signal, écran masqué : son pur, complexe ou bruit.
+								<br /><span class="fakebtn go">Nouveau signal</span>
+							</div>
+						</div>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a3">
+								Comparer deux sons
+								<span class="pill">PSE</span><span class="fake">exemple</span>
+							</button>
+							<div class="body" id="a3">Mémorise une trace, change la fréquence, compare.</div>
+						</div>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a4">
+								Graves et aigus
+								<span class="pill">Maths-sciences</span><span class="fake">exemple</span>
+							</button>
+							<div class="body" id="a4">Classe des sons du plus grave au plus aigu.</div>
+						</div>
+						<h3>Santé auditive</h3>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a5">
+								Âge de l'oreille <span class="pill">PSE</span>
+							</button>
+							<div class="body" id="a5">
+								Balayage de 8 à 20 kHz : à quel moment n'entends-tu plus ?
+								<br /><span class="fakebtn go">Croissant</span
+								><span class="fakebtn">Décroissant</span>
+							</div>
+						</div>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a6">
+								Bruit et santé <span class="pill">PSE</span>
+								<span class="score">1 / 2</span>
+							</button>
+							<div class="body" id="a6">
+								Règle des 3 dB : durée d'exposition équivalente à 8 h à 80 dB(A).
+							</div>
+						</div>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a7">
+								Audiogramme <span class="pill">PSE · Bac Pro</span>
+							</button>
+							<div class="body" id="a7">Lis un audiogramme fictif : quel profil ?</div>
+						</div>
+						<div class="item">
+							<button type="button" aria-expanded="false" aria-controls="a8">
+								Protections auditives
+								<span class="pill">PSE</span><span class="fake">exemple</span>
+							</button>
+							<div class="body" id="a8">Atténuation d'un casque ou de bouchons.</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- B -->
+			<section class="variant" aria-labelledby="tb">
+				<h2 id="tb">B · Cartes, puis vue de l'activité</h2>
+				<p>Choix par cartes filtrables ; l'activité choisie occupe tout le panneau.</p>
+				<div class="panel" id="cardsPanel">
+					<div class="lab">Activité</div>
+					<div class="filters" id="filters">
+						<button type="button" aria-pressed="true" data-f="all">Toutes</button>
+						<button type="button" aria-pressed="false" data-f="PSE">PSE</button>
+						<button type="button" aria-pressed="false" data-f="MS">Maths-sciences</button>
+						<button type="button" aria-pressed="false" data-f="BP">Bac Pro</button>
+					</div>
+					<div class="cards" id="cards">
+						<button type="button" class="card" data-t="Calcul de fréquence" data-k="MS">
+							<strong>Calcul de fréquence</strong><small>Maths-sciences · 2 / 3</small>
+						</button>
+						<button type="button" class="card" data-t="Son ou bruit ?" data-k="PSE">
+							<strong>Son ou bruit ?</strong><small>PSE</small>
+						</button>
+						<button type="button" class="card" data-t="Comparer deux sons" data-k="PSE">
+							<strong>Comparer deux sons</strong><small>PSE · exemple</small>
+						</button>
+						<button type="button" class="card" data-t="Graves et aigus" data-k="MS">
+							<strong>Graves et aigus</strong><small>Maths-sciences · exemple</small>
+						</button>
+						<button type="button" class="card" data-t="Âge de l'oreille" data-k="PSE">
+							<strong>Âge de l'oreille</strong><small>PSE</small>
+						</button>
+						<button type="button" class="card" data-t="Bruit et santé" data-k="PSE">
+							<strong>Bruit et santé</strong><small>PSE · 1 / 2</small>
+						</button>
+						<button type="button" class="card" data-t="Audiogramme" data-k="PSE BP">
+							<strong>Audiogramme</strong><small>PSE · Bac Pro</small>
+						</button>
+						<button type="button" class="card" data-t="Protections auditives" data-k="PSE">
+							<strong>Protections auditives</strong><small>PSE · exemple</small>
+						</button>
+					</div>
+					<div class="detail" id="detail">
+						<button type="button" class="back" id="back">← Toutes les activités</button>
+						<strong id="dtitle"></strong>
+						<div class="box">
+							Ici, le contenu de l'activité (consignes, boutons, réponses, score) sur toute la
+							hauteur du panneau, sans défiler sur les autres activités.
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<section class="verdict">
+			<h2>Comparaison</h2>
+			<ul>
+				<li>
+					<strong>A, accordéon :</strong> on voit toujours la liste, le thème et le score ; un clic
+					suffit pour changer. Convient jusqu'à environ 10 activités. Le volet ouvert est plus court
+					qu'aujourd'hui (la liste prend de la place).
+				</li>
+				<li>
+					<strong>B, cartes :</strong> passe à l'échelle (filtres par discipline et niveau) et donne
+					toute la hauteur à l'activité ; mais il faut un aller-retour pour changer, ce qui est plus
+					lent en classe quand on enchaîne deux activités.
+				</li>
+				<li>
+					<strong>Recommandation :</strong> A tant que la liste reste sous 10 activités, avec les
+					filtres de B en option si elle grandit. Dans les deux cas, ouvrir une activité garde le
+					même effet sur l'écran qu'aujourd'hui (<code>setAct</code>).
+				</li>
+			</ul>
+		</section>
+
+		<script>
+			// A : un seul volet ouvert à la fois
+			const items = [...document.querySelectorAll('.item')];
+			items.forEach((it) => {
+				const b = it.querySelector('button');
+				b.addEventListener('click', () => {
+					const open = !it.classList.contains('open');
+					items.forEach((o) => {
+						o.classList.remove('open');
+						o.querySelector('button').setAttribute('aria-expanded', 'false');
+					});
+					if (open) {
+						it.classList.add('open');
+						b.setAttribute('aria-expanded', 'true');
+					}
+				});
+			});
+			// B : filtres, choix, retour
+			const panel = document.getElementById('cardsPanel');
+			document.getElementById('filters').addEventListener('click', (e) => {
+				const b = e.target.closest('button');
+				if (!b) return;
+				document
+					.querySelectorAll('#filters button')
+					.forEach((x) => x.setAttribute('aria-pressed', x === b));
+				const f = b.dataset.f;
+				document.querySelectorAll('#cards .card').forEach((c) => {
+					const k = c.dataset.k;
+					c.hidden = !(
+						f === 'all' ||
+						(f === 'MS' && k.includes('MS')) ||
+						(f === 'PSE' && k.includes('PSE')) ||
+						(f === 'BP' && k.includes('BP'))
+					);
+				});
+			});
+			document.getElementById('cards').addEventListener('click', (e) => {
+				const c = e.target.closest('.card');
+				if (!c) return;
+				document.getElementById('dtitle').textContent = c.dataset.t;
+				panel.classList.add('mode-detail');
+				document.getElementById('back').focus();
+			});
+			document.getElementById('back').addEventListener('click', () => {
+				panel.classList.remove('mode-detail');
+			});
+		</script>
+	</body>
+</html>
