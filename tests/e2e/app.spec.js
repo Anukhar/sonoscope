@@ -59,3 +59,23 @@ test('le thème et la projection se basculent', async ({ page }) => {
 	await page.keyboard.press('p');
 	await expect(page.locator('body')).toHaveClass(/proj/);
 });
+
+test('Âge de l’oreille : un balayage puis un clic donnent un résultat', async ({ page }) => {
+	const errors = watchErrors(page);
+	await page.goto('/');
+	await page.locator('#t-act').click();
+	await page.locator('#actSeg button[data-a="age"]').click();
+	await page.locator('#swUp').click();
+	await expect(page.locator('#swHit')).toBeEnabled();
+	await page.locator('#swHit').click();
+	await expect(page.locator('#swRes')).toContainText('Croissant');
+	await expect(page.locator('#swHit')).toBeDisabled();
+	expect(errors).toEqual([]);
+});
+
+test('le niveau CAP est mémorisé après rechargement', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('[data-lvl="cap"]').first().click();
+	await page.reload();
+	await expect(page.locator('#lvlTxt')).toHaveText('CAP');
+});

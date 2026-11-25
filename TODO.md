@@ -5,8 +5,9 @@
 - [x] Vitest + Prettier + ESLint + Playwright et script `check` (2026-11-25).
 - [x] Tester la logique pure : format, échelles, pondération A, bruits, niveau dB(A), règle des 3 dB, activités (2026-11-25).
 - [x] Découper `index.html` en sources avec build en fichier unique (Vite + vite-plugin-singlefile) (2026-11-25).
-- [ ] Continuer à sortir la logique de `src/main.js` (≈ 1 100 lignes, toujours un bloc de fermeture) : oscilloscope (`draw`), audio (`start`/`stop`), activités (Son ou bruit ?, Âge de l'oreille), menus déroulants.
-- [ ] Ajouter des tests e2e : Âge de l'oreille, Son ou bruit ?, Audiogramme, points de mesure, calibration.
+- [x] Modules état, stockage et audio extraits de `src/main.js` (2026-11-25).
+- [ ] Continuer la modularisation de `src/main.js` (≈ 1 800 lignes, toujours un bloc de fermeture) : oscilloscope (`draw`, points de mesure), frises, une activité par fichier (dont le balayage de l'âge, encore dans `main.js`), interface (onglets, thème, menus déroulants), CSS en plusieurs fichiers.
+- [ ] Ajouter des tests e2e : Son ou bruit ?, Audiogramme, points de mesure, calibration.
 
 ## Mise en ligne
 

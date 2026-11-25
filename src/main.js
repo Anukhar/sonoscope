@@ -17,6 +17,9 @@ import {
 } from './lib/scales.js';
 import { NOISES, isNoise, AW, rng32, genNoise, levelDBA, exposureHours } from './lib/acoustics.js';
 import { wave } from './lib/signal.js';
+import { st, cal, saveCal, resetCal } from './state.js';
+import { createAudio } from './audio.js';
+import { readJSON, readText, writeJSON, writeText } from './storage.js';
 import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 {
 	const wrap = (els) => {
@@ -34,22 +37,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	const $ = (id) => document.getElementById(id);
 	const PRESETS = [10, 20, 320, 440, 2000, 15000, 20000, 22000];
 
-	const st = {
-		f: 440,
-		a: 50,
-		wave: 'sine',
-		tb: 0.5,
-		tbAuto: true,
-		vs: 1,
-		vsAuto: true,
-		exam: false,
-		ref: null,
-		cur: [],
-		playing: false
-	};
-	let ctx = null,
-		osc = null,
-		gain = null;
+	const audio = createAudio(st);
 
 	/* ---------- controls ---------- */
 	$('vs').innerHTML = VSS.map((v) => `<option value="${v}">${nf(v, 1)} u.a. / div</option>`).join(
@@ -77,10 +65,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		st.f = f;
 		if (from !== 'slider') $('fs').value = f2s(f);
 		if (from !== 'num') $('fn').value = Math.round(f);
-		if (osc && osc.frequency && from !== 'sweep') {
-			osc.frequency.setTargetAtTime(Math.min(f, ctx.sampleRate / 2), ctx.currentTime, 0.01);
-			gain.gain.setTargetAtTime(outGain(), ctx.currentTime, 0.02);
-		}
+		if (from !== 'sweep') audio.applyFrequency();
 		update();
 	}
 	/* ---------- coloured noises ---------- */
@@ -101,12 +86,6 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	// The speaker's own frequency response is ignored: values are estimates.
 	// One calibration per kind of signal: tones (referred to 1 kHz), white noise, pink noise.
 	// A noise not calibrated on its own is estimated from the tone calibration and its A-weighted spectrum.
-	const CAL0 = () => ({ sine: { L: 70, ok: false } }); // dB(A) of a 1 kHz tone at 100 %
-	let cal = CAL0();
-	try {
-		const c = JSON.parse(localStorage.getItem('gs-cal3'));
-		if (c && c.sine) cal = c;
-	} catch (e) {}
 	const calKey = () => (isNoise(st.wave) ? st.wave : 'sine');
 	// The A-weighting is defined only up to 20 kHz: no dB(A) value for ultrasounds.
 	const dBA = () => levelDBA(st, cal, NZA);
@@ -115,24 +94,16 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			k = calKey();
 		if (!m || st.a <= 0) return;
 		cal[k] = { L: m - 20 * Math.log10(st.a / 100) - (k === 'sine' ? AW(st.f) : 0), ok: true };
-		try {
-			localStorage.setItem('gs-cal3', JSON.stringify(cal));
-		} catch (e) {}
+		saveCal();
 		update();
 	});
 	$('calReset').addEventListener('click', () => {
-		cal = CAL0();
-		try {
-			localStorage.removeItem('gs-cal3');
-		} catch (e) {}
+		resetCal();
 		update();
 	});
-	// A sound card cannot emit above half its sample rate (about 22-24 kHz): stay silent there.
-	const tooHigh = () => !!ctx && st.f >= ctx.sampleRate / 2;
-	const outGain = () => (!isNoise(st.wave) && tooHigh() ? 0 : (0.25 * st.a) / 100);
 	function setA(a) {
 		st.a = Number(a);
-		if (gain && st.playing) gain.gain.setTargetAtTime(outGain(), ctx.currentTime, 0.02);
+		audio.applyLevel();
 		update();
 	}
 	function tbNow() {
@@ -183,7 +154,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		if (st.playing && (isNoise(was) || isNoise(v))) {
 			stop();
 			start();
-		} else if (osc && osc.frequency) osc.type = v;
+		} else audio.applyWave();
 		update();
 	}
 	function renderWave() {
@@ -237,28 +208,10 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	/* ---------- audio ---------- */
 	async function start() {
 		try {
-			if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-			if (ctx.state === 'suspended') await ctx.resume();
-			gain = ctx.createGain();
-			if (isNoise(st.wave)) {
-				const sr = ctx.sampleRate,
-					n = 131072,
-					buf = ctx.createBuffer(1, n, sr);
-				buf.copyToChannel(genNoise(st.wave, n, sr, Math.random).data, 0);
-				osc = ctx.createBufferSource();
-				osc.buffer = buf;
-				osc.loop = true;
-			} else {
-				osc = ctx.createOscillator();
-				osc.type = st.wave;
-				osc.frequency.value = Math.min(st.f, ctx.sampleRate / 2);
-			}
-			gain.gain.value = 0;
-			osc.connect(gain).connect(ctx.destination);
-			osc.start();
-			gain.gain.setTargetAtTime(outGain(), ctx.currentTime, 0.02);
+			await audio.start();
 			st.playing = true;
 		} catch (err) {
+			console.error('Son indisponible :', err);
 			st.playing = false;
 			$('ledTxt').textContent = 'Son indisponible';
 			return;
@@ -267,13 +220,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	}
 	function stop() {
 		if (st.sweep) endSweep(null);
-		if (osc) {
-			const o = osc,
-				t = ctx.currentTime;
-			gain.gain.setTargetAtTime(0, t, 0.02);
-			o.stop(t + 0.15);
-			osc = null;
-		}
+		audio.stop();
 		st.playing = false;
 		update();
 	}
@@ -312,15 +259,12 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			if (st.playing) stop();
 		}
 		if (!st.playing) await start();
-		if (!osc || !osc.frequency) return;
+		if (!audio.hasOscillator()) return;
 		const from = dir === 'up' ? 8000 : 20000,
-			to = dir === 'up' ? 20000 : 8000,
-			now = ctx.currentTime;
-		osc.type = st.wave = 'sine';
-		osc.frequency.cancelScheduledValues(now);
-		osc.frequency.setValueAtTime(from, now);
-		osc.frequency.exponentialRampToValueAtTime(to, now + 30);
-		st.sweep = { dir, from, to, t0: now, dur: 30 };
+			to = dir === 'up' ? 20000 : 8000;
+		st.wave = 'sine';
+		const t0 = audio.rampFrequency(from, to, 30);
+		st.sweep = { dir, from, to, t0, dur: 30 };
 		$('swUp').setAttribute('aria-checked', dir === 'up');
 		$('swDown').setAttribute('aria-checked', dir === 'down');
 		$('swHit').disabled = false;
@@ -329,8 +273,8 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	}
 	function sweepLoop() {
 		const s = st.sweep;
-		if (!s || !ctx) return;
-		const k = (ctx.currentTime - s.t0) / s.dur;
+		if (!s || audio.now() === null) return;
+		const k = (audio.now() - s.t0) / s.dur;
 		if (k >= 1) {
 			endSweep(null);
 			stop();
@@ -347,10 +291,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		$('swDown').setAttribute('aria-checked', false);
 		$('swHit').disabled = true;
 		$('swHit').textContent = "J'ai cliqué au bon moment";
-		if (osc && osc.frequency) {
-			osc.frequency.cancelScheduledValues(ctx.currentTime);
-			osc.frequency.setValueAtTime(st.f, ctx.currentTime);
-		}
+		audio.holdFrequency();
 		if (s && f) res[s.dir] = f;
 	}
 	$('swUp').addEventListener('click', () => startSweep('up'));
@@ -903,13 +844,11 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 
 	/* ---------- frieze toggles (remembered in this browser) ---------- */
 	const FT = { cSrc: 'hide-src', cAni: 'hide-ani' };
-	try {
-		const v = JSON.parse(localStorage.getItem('gs-frises'));
-		if (v)
-			Object.keys(FT).forEach((k) => {
-				if (k in v) $(k).checked = v[k];
-			});
-	} catch (e) {}
+	const savedFT = readJSON('gs-frises');
+	if (savedFT)
+		Object.keys(FT).forEach((k) => {
+			if (k in savedFT) $(k).checked = savedFT[k];
+		});
 	function applyFT() {
 		const box = $('frises'),
 			saved = {};
@@ -917,9 +856,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			box.classList.toggle(c, !$(k).checked);
 			saved[k] = $(k).checked;
 		});
-		try {
-			localStorage.setItem('gs-frises', JSON.stringify(saved));
-		} catch (e) {}
+		writeJSON('gs-frises', saved);
 		requestAnimationFrame(() => {
 			fitLabels();
 			draw();
@@ -1096,9 +1033,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		$('thBtn').title = t;
 		$('thBtn').setAttribute('aria-label', t);
 		$('thBtn').setAttribute('aria-pressed', light);
-		try {
-			localStorage.setItem('gs-theme', light ? 'light' : 'dark');
-		} catch (e) {}
+		writeText('gs-theme', light ? 'light' : 'dark');
 		requestAnimationFrame(() => {
 			fitLabels();
 			draw();
@@ -1107,12 +1042,10 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 	$('thBtn').addEventListener('click', () =>
 		setTheme(!document.documentElement.classList.contains('light'))
 	);
-	try {
-		if (localStorage.getItem('gs-theme') === 'light') setTheme(true);
-	} catch (e) {}
+	if (readText('gs-theme') === 'light') setTheme(true);
 
 	/* ---------- custom dropdowns (the hidden <select> stays the source of value) ---------- */
-	var DD = [];
+	const DD = [];
 	document.querySelectorAll('#p-osc select').forEach((sel) => {
 		const wrap = document.createElement('div');
 		wrap.className = 'dd';
@@ -1199,7 +1132,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 		})
 	);
 	function ddSync() {
-		if (DD) DD.forEach((d) => d.sync());
+		DD.forEach((d) => d.sync());
 	}
 
 	/* ---------- settings sub-tabs ---------- */
@@ -1646,9 +1579,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			st.tbAuto = st.vsAuto = true;
 			$('tbAuto').checked = $('vsAuto').checked = true;
 		}
-		try {
-			localStorage.setItem('gs-lvl', v);
-		} catch (e) {}
+		writeText('gs-lvl', v);
 		update();
 	}
 	document.querySelectorAll('[data-lvl]').forEach((b) =>
@@ -1657,10 +1588,7 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			b.blur();
 		})
 	);
-	try {
-		const v = localStorage.getItem('gs-lvl');
-		if (v === 'cap') setLvl('cap');
-	} catch (e) {}
+	if (readText('gs-lvl') === 'cap') setLvl('cap');
 
 	/* ---------- keyboard shortcuts ---------- */
 	function setKb(open) {
@@ -1721,23 +1649,23 @@ import { ageGroup, judgeFrequency, AF, APROF, ANAME, EXP, EXPCH } from './lib/ex
 			}
 		});
 	});
-	function setProj(on) {
+	// Le plein écran peut être refusé par le navigateur : la projection fonctionne sans.
+	async function setFullscreen(on) {
+		try {
+			if (on) await document.documentElement.requestFullscreen();
+			else if (document.fullscreenElement) await document.exitFullscreen();
+		} catch (err) {
+			console.warn('Plein écran indisponible :', err);
+		}
+	}
+	async function setProj(on) {
 		const hb = document.querySelector('.hbtns');
 		if (on) document.querySelector('.etat').append(hb);
 		else document.querySelector('.hright').prepend(hb);
 		document.body.classList.toggle('proj', on);
 		$('projBtn').textContent = on ? '✕ Quitter' : '⛶ Projection';
 		$('projBtn').setAttribute('aria-pressed', on);
-		if (on) {
-			try {
-				const p = document.documentElement.requestFullscreen?.();
-				if (p) p.catch(() => {});
-			} catch (e) {}
-		} else if (document.fullscreenElement) {
-			try {
-				document.exitFullscreen().catch(() => {});
-			} catch (e) {}
-		}
+		await setFullscreen(on);
 		requestAnimationFrame(() => {
 			draw();
 			fitLabels();

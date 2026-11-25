@@ -130,7 +130,10 @@ Le code source est dans `src/` ; l'application distribuée reste **un seul fichi
 ```
 index.html        page (structure)
 src/style.css     styles
-src/main.js       interface (DOM, audio, oscilloscope, activités)
+src/main.js       interface (DOM, oscilloscope, activités)
+src/state.js      état partagé et étalonnage
+src/storage.js    réglages mémorisés dans le navigateur
+src/audio.js      moteur audio (Web Audio)
 src/lib/          logique pure testée : format, scales, acoustics, signal, exercises
 tests/            tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)
 ```

@@ -13,7 +13,17 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - **Tests automatiques** : 39 tests unitaires (Vitest : mise en forme, échelles, acoustique, activités) et 8 tests de bout en bout (Playwright, Chromium et Firefox : démarrage sans erreur, préréglages, onglets, activités, niveau CAP, thème, projection).
 - **Script `npm run check`** : Prettier, ESLint, Vitest, build, Playwright.
 
+### Ajouté
+
+- **Modules `src/state.js`, `src/storage.js`, `src/audio.js`** : état partagé et étalonnage ; accès au stockage du navigateur ; moteur audio (Web Audio) sans accès au DOM.
+- **23 tests unitaires** (stockage, état, audio avec un faux `AudioContext`) et **4 tests de bout en bout** (balayage « Âge de l'oreille », niveau CAP mémorisé).
+- Règles ESLint : `no-var`, `prefer-const`, `eqeqeq`, `no-empty`.
+
 ### Modifié
+
+- **Plus de `catch` vide** : les réglages mémorisés (thème, niveau, frises, étalonnage) passent par `storage.js`, qui signale dans la console un stockage indisponible ou un réglage illisible. Le son indisponible et le plein écran refusé sont aussi signalés dans la console.
+- `var` remplacé par `const` ; `setProj` attend la fin du plein écran avant de redessiner.
+- `main.js` ne contient plus l'état, le stockage ni le moteur audio ; il appelle `audio.start/stop/applyFrequency/applyLevel/applyWave/rampFrequency/holdFrequency`.
 
 - **Projet Vite** : `index.html` est découpé en sources (`index.html`, `src/style.css`, `src/main.js`, `src/lib/*.js`). Le build (`npm run build`) produit toujours **un seul fichier** `dist/index.html`, sans dépendance, grâce à `vite-plugin-singlefile`. Rendu vérifié identique au pixel près (5 écrans comparés avant et après).
 - La logique pure sort de `main.js` vers `src/lib/` : `format.js`, `scales.js`, `acoustics.js` (pondération A, bruits, niveau dB(A), règle des 3 dB), `signal.js`, `exercises.js` (tranches d'âge, jugement de la fréquence, audiogrammes, durées). Le comportement ne change pas.

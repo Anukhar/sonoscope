@@ -9,9 +9,10 @@ export default [
 			globals: { ...globals.browser, ...globals.node }
 		},
 		rules: {
-			// localStorage et plein écran peuvent être indisponibles : le catch vide est voulu.
-			'no-empty': ['error', { allowEmptyCatch: true }],
-			'no-unused-vars': ['error', { caughtErrors: 'none' }]
+			'no-var': 'error',
+			'prefer-const': 'error',
+			eqeqeq: ['error', 'always'],
+			'no-empty': 'error'
 		}
 	}
 ];
