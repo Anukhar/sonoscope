@@ -48,8 +48,6 @@ test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page 
 	await expect(page.locator('#bsDur')).toBeVisible();
 	await page.locator('#expNew').click();
 	await expect(page.locator('#expL')).toContainText('dB(A)');
-	await page.locator('[data-lvl="cap"]').first().click();
-	await expect(page.locator('#lvlTxt')).toHaveText('CAP');
 	expect(errors).toEqual([]);
 });
 
@@ -72,11 +70,4 @@ test('Âge de l’oreille : un balayage puis un clic donnent un résultat', asyn
 	await expect(page.locator('#swRes')).toContainText('Croissant');
 	await expect(page.locator('#swHit')).toBeDisabled();
 	expect(errors).toEqual([]);
-});
-
-test('le niveau CAP est mémorisé après rechargement', async ({ page }) => {
-	await page.goto('/');
-	await page.locator('[data-lvl="cap"]').first().click();
-	await page.reload();
-	await expect(page.locator('#lvlTxt')).toHaveText('CAP');
 });

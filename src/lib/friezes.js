@@ -3,20 +3,63 @@ import { fmtDur } from './format.js';
 import { exposureHours } from './acoustics.js';
 import { XHI, XLO } from './scales.js';
 
-// [nom, fréquence basse, fréquence haute] en Hz.
-export const SOURCES = [
-	['Tempête en mer', 0.1, 10],
-	['Éruption volcanique', 0.5, 20],
-	['Tonnerre', 0.5, 20],
-	['Sifflet pour chien', 25000, 40000],
-	['Capteur de recul', 40000, 48000],
-	['Écholocation chauve-souris', 20000, 200000]
+// Sources sonores : trois catégories, des exemples à chaque borne du spectre humain
+// (infrasons sous 20 Hz, ultrasons au-dessus de 20 kHz). [nom, fréquence basse, fréquence haute] en Hz,
+// ordres de grandeur pédagogiques.
+export const SOURCE_GROUPS = [
+	{
+		id: 'nat',
+		title: 'Évènements naturels',
+		infra: [
+			['Tempête en mer', 0.1, 10],
+			['Éruption volcanique et tonnerre', 0.5, 20]
+		],
+		ultra: [
+			['Cascade', 20000, 100000],
+			['Craquement de la glace', 20000, 100000],
+			['Vent dans les feuillages', 20000, 40000]
+		]
+	},
+	{
+		id: 'tec',
+		title: 'Objets technologiques',
+		infra: [
+			['Éolienne', 0.5, 20],
+			['Explosion', 1, 20],
+			['Vitre de voiture ouverte', 5, 20]
+		],
+		ultra: [
+			['Sifflet pour chien', 25000, 40000],
+			['Capteur de recul', 40000, 48000],
+			['Nettoyeur à ultrasons', 20000, 45000]
+		]
+	},
+	{
+		id: 'fau',
+		title: 'Animaux / Insectes',
+		infra: [
+			['Baleine bleue', 10, 40],
+			['Rorqual commun', 15, 30],
+			['Éléphant', 14, 35]
+		],
+		ultra: [
+			['Chauve-souris (écholocation)', 20000, 200000],
+			['Sauterelle', 20000, 50000],
+			['Souris (cris)', 30000, 90000]
+		]
+	}
 ];
+// Ordre d'affichage : une rangée par exemple, l'infrason puis l'ultrason.
+// Rangées d'une catégorie : [infrason, ultrason], l'un des deux pouvant manquer.
+export function groupRows({ infra, ultra }) {
+	const n = Math.max(infra.length, ultra.length);
+	return Array.from({ length: n }, (_, i) => [infra[i], ultra[i]].filter(Boolean));
+}
+// Ordre d'affichage : une rangée par exemple, l'infrason puis l'ultrason.
+export const SOURCES = SOURCE_GROUPS.flatMap((g) => groupRows(g).flat());
 export const RANGES = [
 	['Éléphant', 16, 12000],
 	['Chat', 45, 64000],
-	['Chien', 67, 45000],
-	['Souris', 2300, 92000],
 	['Chauve-souris', 2000, 110000],
 	['Dauphin', 20, 150000]
 ];
@@ -40,15 +83,6 @@ export const DB_ZONES = [
 	[87, 120, 'Dangereux', '#c8423c'],
 	[120, 130, 'Douleur', '#8e1f1f']
 ];
-
-// Dégradé CSS à bandes franches pour des zones [bas, haut, , couleur], `pos` donnant la position en %.
-export function bandsGradient(zones, pos) {
-	return (
-		'linear-gradient(90deg,' +
-		zones.map(([a, b, , c]) => `${c} ${pos(a)}%,${c} ${pos(b)}%`).join(',') +
-		')'
-	);
-}
 
 // Barres de la frise éclairées par la fréquence f (aucune pour un bruit ou si les valeurs sont cachées).
 export function litBars(bars, f, { noise, hidden }) {

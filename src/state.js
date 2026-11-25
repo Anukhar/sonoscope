@@ -19,7 +19,7 @@ export const st = {
 	cur: [], // points de mesure (temps en ms)
 	nm: [], // noms des points, dans le même ordre
 	pending: 0, // ligne vide en attente de saisie dans la liste des points
-	sweep: null, // balayage de l'âge de l'oreille en cours
+	sweep: null, // balayage en cours (âge de l'oreille ou limites du matériel) : { owner, dir, from, to, t0, dur }
 	playing: false
 };
 

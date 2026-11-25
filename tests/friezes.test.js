@@ -4,11 +4,12 @@ import {
 	DOMAINS,
 	RANGES,
 	SOURCES,
-	bandsGradient,
+	SOURCE_GROUPS,
+	groupRows,
 	exposureMessage,
 	litBars
 } from '../src/lib/friezes.js';
-import { dbx, px } from '../src/lib/scales.js';
+import { px } from '../src/lib/scales.js';
 
 describe('données des frises', () => {
 	it('chaque plage a une borne basse inférieure à la borne haute, dans la frise', () => {
@@ -17,6 +18,40 @@ describe('données des frises', () => {
 			expect(a, n).toBeGreaterThanOrEqual(0.1);
 			expect(b, n).toBeLessThanOrEqual(300000);
 		}
+	});
+	it('chaque catégorie a des exemples sous 20 Hz et au-dessus de 20 kHz', () => {
+		expect(SOURCE_GROUPS.map((g) => g.id)).toEqual(['nat', 'tec', 'fau']);
+		for (const g of SOURCE_GROUPS) {
+			expect(g.infra.length, g.title).toBeGreaterThanOrEqual(2);
+			expect(g.ultra, g.title).toHaveLength(3);
+			for (const [n, a, b] of g.infra) {
+				expect(a, n).toBeLessThan(20);
+				expect(b, n).toBeLessThanOrEqual(40);
+			}
+			for (const [n, a] of g.ultra) expect(a, n).toBeGreaterThanOrEqual(20000);
+		}
+		expect(SOURCES).toHaveLength(17);
+	});
+	it('groupRows apparie infrason et ultrason, même si l’un manque', () => {
+		expect(
+			groupRows({
+				infra: [['a', 1, 2]],
+				ultra: [
+					['b', 3, 4],
+					['c', 5, 6]
+				]
+			})
+		).toEqual([
+			[
+				['a', 1, 2],
+				['b', 3, 4]
+			],
+			[['c', 5, 6]]
+		]);
+	});
+	it('ni chien ni souris dans l’audition des animaux', () => {
+		expect(RANGES.map(([n]) => n)).not.toContain('Chien');
+		expect(RANGES.map(([n]) => n)).not.toContain('Souris');
 	});
 	it('les domaines se suivent sans trou, de 0,1 Hz à 300 kHz', () => {
 		DOMAINS.forEach(([, hi], i) => {
@@ -29,23 +64,6 @@ describe('données des frises', () => {
 	it('les zones de niveau suivent les seuils 80, 85, 87 dB(A) et vont jusqu’à 130', () => {
 		expect(DB_ZONES.map(([a]) => a)).toEqual([0, 80, 85, 87, 120]);
 		expect(DB_ZONES.at(-1)[1]).toBe(130);
-	});
-});
-
-describe('bandsGradient', () => {
-	it('bandes franches : chaque couleur de sa borne basse à sa borne haute', () => {
-		const g = bandsGradient(
-			[
-				[0, 50, '', '#111'],
-				[50, 100, '', '#222']
-			],
-			(v) => v
-		);
-		expect(g).toBe('linear-gradient(90deg,#111 0%,#111 50%,#222 50%,#222 100%)');
-	});
-	it('la mini-jauge reprend les positions de l’échelle des niveaux', () => {
-		const g = bandsGradient(DB_ZONES, dbx);
-		expect(g).toContain(`#c9a227 ${dbx(80)}%,#c9a227 ${dbx(85)}%`);
 	});
 });
 

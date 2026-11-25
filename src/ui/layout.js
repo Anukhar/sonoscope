@@ -13,7 +13,7 @@ export function stackPanels() {
 		els.forEach((e) => d.append(e));
 	};
 	wrap(['p-gen', 'p-osc', 'p-act']);
-	wrap(['reg-osc', 'reg-niv', 'reg-fri']);
+	wrap(['reg-osc', 'reg-niv']);
 }
 
 // Onglets Générateur, Réglages, Activités et sous-onglets des réglages.
@@ -22,7 +22,10 @@ export function initPanelTabs({ st, setExam, syncDbTop }) {
 	const TABS = ['gen', 'osc', 'act'];
 	function showTab(k) {
 		// Entrer dans Activités cache les valeurs : la classe doit mesurer. Seul l'œil les révèle.
-		if (k === 'act' && $('p-act').hidden && !st.exam && !st.sweep) setExam(true);
+		// Les valeurs ne sont cachées que dans Activités : on les montre en sortant.
+		const inAct = !$('p-act').hidden;
+		if (k === 'act' && !inAct && !st.exam && !st.sweep) setExam(true);
+		else if (k !== 'act' && inAct && st.exam) setExam(false);
 		TABS.forEach((t) => {
 			$('t-' + t).setAttribute('aria-selected', t === k);
 			$('p-' + t).hidden = t !== k;
@@ -47,7 +50,7 @@ export function initPanelTabs({ st, setExam, syncDbTop }) {
 		document
 			.querySelectorAll('#regSeg button')
 			.forEach((x) => x.setAttribute('aria-checked', x === b));
-		['osc', 'niv', 'fri'].forEach((k) => ($('reg-' + k).hidden = k !== b.dataset.r));
+		['osc', 'niv'].forEach((k) => ($('reg-' + k).hidden = k !== b.dataset.r));
 	});
 }
 

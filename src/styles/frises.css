@@ -1,15 +1,7 @@
 /* Échelle des niveaux, frise des sources et des animaux. */
-.frises {
-	grid-area: fr;
-	align-self: start;
-	margin-top: 0;
-	background: var(--panel);
-	border-radius: 14px;
-	padding: 6px 20px 20px;
-	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-}
 .scale {
 	display: flex;
+	align-items: center;
 	flex-wrap: wrap;
 	gap: 6px 18px;
 	color: var(--ink);
@@ -21,26 +13,53 @@
 	font-weight: 600;
 	white-space: nowrap;
 }
+.spech {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+}
+.spech .friseX {
+	justify-self: end;
+}
 .ftog {
 	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-}
-.ftog .sub {
-	padding-left: 28px;
+	align-items: center;
+	justify-content: center;
+	gap: 0 18px;
+	flex-wrap: wrap;
 }
 .ftog .auto {
 	min-height: 38px;
 }
-.ftog input:disabled + *,
-.ftog label:has(input:disabled) {
-	opacity: 0.45;
+.ftog .fgrp {
+	color: var(--muted);
+	font-weight: 600;
 }
-.frises[hidden] {
+.ftog .fsep {
+	align-self: stretch;
+	border-left: 1px solid var(--line);
+	margin: 6px 0;
+}
+.friseX {
+	height: 34px;
+	min-height: 0;
+	min-width: 38px;
+	padding: 0 10px;
+	font-size: 18px;
+	line-height: 1;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	color: var(--ink);
+	cursor: pointer;
+}
+.friseX[hidden] {
 	display: none;
 }
-.hide-src .gsrc,
-.hide-ani .gani {
+.hide-nat .gnat,
+.hide-tec .gtec,
+.hide-fau .gfau,
+.hide-aud .gaud {
 	display: none;
 }
 .dbscale {
@@ -126,22 +145,57 @@
 	font-size: 15px;
 	max-width: none;
 }
+/* accordion under the spectrum band: it covers the oscilloscope instead of pushing it down */
 .frise {
-	position: relative;
-	margin-top: 4px;
-	padding: 10px 0 6px;
+	position: absolute;
+	left: -1px;
+	right: -1px;
+	top: calc(100% - 1px);
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.25s ease;
+	padding: 0 var(--dbp);
+	background: var(--panel);
+	border: 0 solid var(--line);
+	border-radius: 0 0 14px 14px;
 	color: var(--ink);
 	font-size: 15px;
+}
+.frise.open {
+	grid-template-rows: 1fr;
+	padding-bottom: 14px;
+	border-width: 0 1px 1px;
+	box-shadow: 0 16px 28px rgba(0, 0, 0, 0.35);
+}
+.fin {
+	position: relative;
+	min-height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	transition: visibility 0.25s;
+}
+.frise.open .fin {
+	visibility: visible;
 }
 .rows {
 	position: relative;
 	margin-top: 6px;
 	display: grid;
-	gap: 3px;
+	gap: 14px;
+}
+.gnat,
+.gtec,
+.gfau,
+.gaud {
+	display: grid;
+	gap: 6px;
 }
 .rw {
 	position: relative;
-	height: 26px;
+	height: 24px;
+}
+.br.hov.out span {
+	visibility: hidden;
 }
 .br {
 	position: absolute;
@@ -149,8 +203,8 @@
 	bottom: 0;
 	min-width: 6px;
 	border-radius: 4px;
-	background: #4d5a5c;
-	color: #fff;
+	background: #f7e7a3;
+	color: #3b2f00;
 	padding: 0 6px;
 	display: flex;
 	align-items: center;
@@ -171,19 +225,15 @@
 	right: auto;
 	left: calc(100% + 6px);
 }
-.br.on {
-	background: var(--trace);
-	color: #10231e;
-}
 .br.src {
-	color: var(--ink);
-	background: transparent;
-	border: 1.5px dashed var(--muted);
+	background: #f8cf9a;
+	color: #3b1f00;
 }
+.br.on,
 .br.src.on {
 	background: var(--srcon);
-	border-color: var(--srcon);
 	color: #2a1d00;
+	box-shadow: 0 0 0 2px var(--ink);
 }
 .cap {
 	font-size: 15px;
@@ -200,16 +250,6 @@
 	font-style: italic;
 	color: var(--muted);
 }
-/* in projection the top band already shows the domains: the bottom frieze appears only with its details */
-body:not(.fdet) .frise {
-	display: none;
-}
-#fdetBtn {
-	display: flex;
-	min-height: 38px;
-	font-size: 15px;
-	margin: 0 0 6px auto;
-}
 .scale .curhint {
 	align-self: center;
 	font-size: inherit;
@@ -223,4 +263,9 @@ body:not(.fdet) .frise {
 }
 .scale .curhint > span + span {
 	margin-left: 1.4em;
+}
+#dbTop:has(.frise.open) {
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+	border-bottom-color: transparent;
 }

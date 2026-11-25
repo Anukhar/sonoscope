@@ -134,16 +134,3 @@ test('Bruit et santé remplace le spectre par l’échelle ; Audiogramme remplac
 	await openActivity(page, 'sob');
 	await expect(page.locator('#fig')).not.toHaveClass(/aud/);
 });
-
-test('niveau CAP : Audiogramme masqué ; s’il était ouvert, on passe à Bruit et santé', async ({
-	page
-}) => {
-	await openActivity(page, 'aud');
-	await page.locator('[data-lvl="cap"]').first().click();
-	await expect(page.locator('#ah-aud')).toBeHidden();
-	await expect(page.locator('#ah-exp')).toHaveAttribute('aria-expanded', 'true');
-	await page.locator('.accx:visible').click();
-	await page.locator('#ah-freq').focus();
-	await page.keyboard.press('End'); // le dernier en-tête visible est « Bruit et santé »
-	await expect(page.locator('#ah-exp')).toBeFocused();
-});

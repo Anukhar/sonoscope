@@ -136,3 +136,48 @@ export function soundOrNoiseFeedback(answer, waveName, f, good) {
 		note: "En PSE, on appelle aussi « bruit » tout son gênant ou désagréable, même s'il est périodique."
 	};
 }
+
+// --- Limites du matériel : balayage de 20 Hz à 20 kHz avec deux clics (on commence à entendre, on n'entend plus).
+export const HEARING_LOW = 20;
+export const HEARING_HIGH = 20000;
+export const LIMIT_MATERIALS = { hp: 'PC', casque: 'Casque', enceinte: 'Enceinte' };
+export const LIMIT_PROBLEM =
+	"Problématique : le son est à l'écran, pas dans tes oreilles. Oreille ou matériel ?";
+
+// Bande entendue { lo, hi } (Hz, null si inconnue) d'après les deux clics d'un balayage.
+// Croissant : 1er clic = début d'audition (bas), 2e = fin (haut). Décroissant : l'inverse.
+export function heardBand(dir, marks) {
+	if (dir !== 'up' && dir !== 'down') {
+		throw new RangeError(`heardBand : « up » ou « down » attendu (reçu « ${dir} »)`);
+	}
+	const [first = null, second = null] = marks;
+	return dir === 'up' ? { lo: first, hi: second } : { lo: second, hi: first };
+}
+
+// Phrases (HTML) qui comparent la bande entendue au domaine audible, sans accuser l'oreille ni le matériel.
+export function limitDiagnosis({ lo, hi }) {
+	const out = [];
+	if (lo !== null && lo > 50) {
+		out.push(`Graves coupés : début à <b>${fmtF(lo)}</b> (attendu ≈ ${HEARING_LOW} Hz).`);
+	}
+	if (hi !== null && hi < 16000) {
+		out.push(`Aigus coupés : fin à <b>${fmtF(hi)}</b> (attendu ≈ ${fmtF(HEARING_HIGH)}).`);
+	}
+	if (hi === null && lo !== null) out.push(`Encore audible à ${fmtF(HEARING_HIGH)}.`);
+	if (!out.length && lo !== null) {
+		out.push('Tout le domaine audible est entendu.');
+	}
+	return out;
+}
+
+// Compare les essais [{ mat, lo, hi }] faits avec des matériels différents.
+export function compareRuns(runs) {
+	const mats = new Set(runs.map((r) => r.mat));
+	if (mats.size < 2) return 'Essaie un autre matériel pour comparer.';
+	const lows = runs.map((r) => r.lo).filter((v) => v !== null),
+		highs = runs.map((r) => r.hi).filter((v) => v !== null);
+	const spread = (v) => (v.length < 2 ? 1 : Math.max(...v) / Math.min(...v));
+	return spread(lows) > 1.5 || spread(highs) > 1.2
+		? 'Limite différente selon le matériel : il intervient.'
+		: 'Même limite avec les deux matériels : piste oreille ?';
+}

@@ -9,20 +9,12 @@
 .proj #dbTop .dbq b {
 	font-size: 22px;
 }
-/* sources and animals in projection: the oscilloscope gives them room */
-.proj.fdet .bench > .scope .fig {
-	height: max(170px, 28vh);
-	min-height: 170px;
-}
-.proj:not(.fdet) .bench.dbt {
-	grid-template-rows: auto minmax(0, 1fr) auto;
-}
-.proj:not(.fdet) .bench > .scope {
+.proj .bench > .scope {
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
 }
-.proj:not(.fdet) .bench > .scope .fig {
+.proj .bench > .scope .fig {
 	flex: 1 1 0;
 	height: auto;
 	min-height: 200px;
@@ -48,50 +40,64 @@
 }
 body.proj {
 	overflow: hidden;
+	--projw: min(400px, 32vw);
 }
 .proj .band {
 	padding: 0;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
 }
+.proj .wrap {
+	max-width: none;
+	margin: 0;
+	width: 100%;
+	box-sizing: border-box;
+	padding-right: var(--projw);
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+/* the app header stays visible in projection */
 .proj .head {
-	display: none;
+	flex: none;
+	padding: 8px 20px;
+	border-bottom: 1px solid var(--line);
+	background: var(--card);
 }
 .proj .bench {
-	grid-template-areas: 'scope panel' 'fr panel';
-	grid-template-rows: auto minmax(0, 1fr);
-	position: fixed;
-	inset: 0;
-	z-index: 50;
+	grid-template-areas: 'scope';
+	grid-template-rows: minmax(0, 1fr);
+	flex: 1;
+	min-height: 0;
+	align-items: stretch;
 	margin: 0;
 	gap: 0;
 	background: var(--panel);
-	grid-template-columns: minmax(0, 1fr) min(400px, 32vw);
-	height: 100vh;
+	grid-template-columns: minmax(0, 1fr);
 }
 .proj .scope {
 	border-radius: 0;
 	box-shadow: none;
 	padding: 14px 20px 8px;
 }
-.proj .bench > .panel {
-	height: 100vh;
-}
 .proj .readouts .card.lvl span {
 	white-space: nowrap;
 }
+/* in projection the panel takes the full height of the page; the buttons stay on top, the rest is centred */
 .proj .panel {
+	position: fixed;
+	top: 0;
+	right: 0;
 	height: 100vh;
+	width: var(--projw);
+	z-index: 60;
+	box-sizing: border-box;
 	overflow: auto;
+	min-height: 0;
 	border-radius: 0;
 	border-width: 0 0 0 1px;
-}
-.proj .frises {
-	align-self: stretch;
-	overflow: auto;
-	margin: 0;
-	padding: 8px 20px 14px;
-	border-radius: 0;
-	box-shadow: none;
-	border-top: 1px solid var(--line);
 }
 .proj .bench > .scope {
 	height: auto;
@@ -103,13 +109,6 @@ body.proj {
 }
 .proj .scale {
 	font-size: 17px;
-}
-.proj #fdetBtn {
-	display: flex;
-}
-.proj:not(.fdet) .rows,
-.proj:not(.fdet) .dbnote {
-	display: none;
 }
 .proj .dbh,
 .proj .dbticks span,
@@ -137,22 +136,26 @@ body.proj {
 	gap: 6px clamp(16px, 1.6vw, 32px);
 }
 .proj #dbTop {
+	--dbp: 20px;
 	min-height: 142px;
 	border-radius: 0;
 	border-width: 0 0 1px;
-	padding: 12px 20px 14px;
+	padding: 12px var(--dbp) 14px;
 	background: var(--card);
 }
 /* in projection the panel keeps the full height of the screen: the scale goes above the oscilloscope only */
 .proj .bench.dbt {
-	grid-template-areas: 'top panel' 'scope panel' 'fr panel';
-	grid-template-rows: auto auto minmax(0, 1fr);
-}
-.proj .mg {
-	height: 8px;
-	margin-top: 6px;
+	grid-template-areas: 'top' 'scope';
+	grid-template-rows: auto minmax(0, 1fr);
 }
 @media (max-width: 860px) {
+	body.proj {
+		--projw: 0px;
+	}
+	.proj .panel {
+		position: static;
+		width: auto;
+	}
 	.proj .bench > .panel,
 	.proj .panel {
 		height: auto;
@@ -162,7 +165,19 @@ body.proj {
 		min-height: 160px;
 	}
 }
-.proj .lvlsel .seg button {
-	min-height: 40px;
-	font-size: 20px;
+
+.proj .panel > .etat {
+	flex: none;
+}
+.proj .panel > .etat + * {
+	margin-top: auto;
+}
+.proj .panel > :last-child {
+	margin-bottom: auto;
+}
+.proj #dlBtn {
+	display: none;
+}
+.proj .bench > .panel {
+	align-self: stretch;
 }

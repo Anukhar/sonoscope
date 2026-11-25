@@ -35,6 +35,7 @@
 }
 #dbTop .spec {
 	margin-top: 0;
+	position: static;
 }
 #dbTop .dbscale[hidden],
 .spec[hidden] {
@@ -160,9 +161,7 @@
 }
 /* marker: a line between two opposite triangles */
 .specm::before,
-.specm::after,
-.mg i::before,
-.mg i::after {
+.specm::after {
 	content: '';
 	position: absolute;
 	left: 50%;
@@ -170,15 +169,54 @@
 	border-left: 6px solid transparent;
 	border-right: 6px solid transparent;
 }
-.specm::before,
-.mg i::before {
+.specm::before {
 	top: 0;
 	border-top: 7px solid var(--meas);
 }
-.specm::after,
-.mg i::after {
+.specm::after {
 	bottom: 0;
 	border-bottom: 7px solid var(--meas);
+}
+.specb {
+	font-style: normal;
+	position: absolute;
+	margin-left: -2px;
+	border-left: 4px dotted var(--meas);
+	pointer-events: none;
+	z-index: 2;
+}
+.specb .lab {
+	position: absolute;
+	bottom: 0;
+	right: 6px;
+	transform: translateY(50%);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 1px 6px;
+	border-radius: 6px;
+	background: var(--panel);
+	font-size: 16px;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+#specB2 .lab {
+	right: auto;
+	left: 6px;
+	flex-direction: row-reverse;
+}
+.specb .nm {
+	color: var(--ink);
+}
+.specb b {
+	color: var(--meas);
+	font-weight: 700;
+}
+.specb .nm:empty {
+	display: none;
+}
+.specb[hidden] {
+	display: none;
 }
 .specm[hidden] {
 	display: none;
@@ -194,62 +232,16 @@
 .ticks span.lim.r::before {
 	left: 0;
 }
-.fc {
-	position: absolute;
-	top: 4px;
-	bottom: 0;
-	width: 2px;
-	margin-left: -1px;
-	background: var(--meas);
-	transition: left 0.3s ease-out;
-	pointer-events: none;
-}
-.fc::before,
-.fc::after {
-	content: '';
-	position: absolute;
-	left: 50%;
-	transform: translateX(-50%);
-	border-left: 6px solid transparent;
-	border-right: 6px solid transparent;
-}
-.fc::before {
-	top: 0;
-	border-top: 7px solid var(--meas);
-}
-.fc::after {
-	bottom: 0;
-	border-bottom: 7px solid var(--meas);
-}
-.fc b {
-	position: absolute;
-	bottom: calc(100% + 2px);
-	left: 50%;
-	transform: translateX(-50%);
-	color: var(--meas);
-	font-size: 15px;
-	font-weight: 700;
-	white-space: nowrap;
-	line-height: 1;
-}
-.fc.flip b {
-	transform: translateX(calc(-100% + 6px));
-}
-/* the value is shown on the top band: the bottom marker is a line only */
-.frise .fc b {
-	display: none;
-}
-.exam .fc {
-	display: none;
-}
-/* mini gauges: the scale of the friezes, always in view under the value */
 /* both scales take the same height: the screen does not move when Bruit et santé opens */
 #dbTop {
+	--dbp: 18px;
+	position: relative;
+	z-index: 5;
 	grid-area: top;
 	background: var(--panel);
 	border: 1px solid var(--line);
 	border-radius: 14px;
-	padding: 12px 18px;
+	padding: 12px var(--dbp);
 	min-height: 140px;
 }
 #dbTop[hidden] {
@@ -262,35 +254,6 @@
 #dbTop #expTxt,
 #dbTop .dbnote,
 #dbTop .estn {
-	display: none;
-}
-.mg {
-	position: relative;
-	align-self: stretch;
-	height: 6px;
-	border-radius: 3px;
-	margin-top: 9px;
-}
-.mg i {
-	position: absolute;
-	top: -5px;
-	bottom: -5px;
-	width: 2px;
-	margin-left: -1px;
-	background: var(--meas);
-}
-.mg i::before,
-.mg i::after {
-	border-left-width: 5px;
-	border-right-width: 5px;
-}
-.mg i::before {
-	border-top-width: 5px;
-}
-.mg i::after {
-	border-bottom-width: 5px;
-}
-.mg i[hidden] {
 	display: none;
 }
 .dbq {

@@ -326,3 +326,20 @@
 	gap: 4px;
 	margin: 0;
 }
+
+#limMat button[aria-checked='true'] {
+	background: var(--set);
+	color: var(--set-ink);
+	border-color: var(--set);
+}
+.limtab {
+	border-collapse: collapse;
+	font-size: 15px;
+}
+.limtab td {
+	padding: 2px 16px 2px 0;
+}
+.limtab td:first-child {
+	color: var(--set);
+	font-weight: 600;
+}

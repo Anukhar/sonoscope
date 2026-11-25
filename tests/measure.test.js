@@ -38,17 +38,14 @@ describe('periodsHint', () => {
 
 describe('solutionText', () => {
 	it('bruit : pas de période', () => {
-		expect(solutionText(440, 1, { noise: true, cap: false })).toMatch(/pas de période/);
+		expect(solutionText(440, 1, { noise: true })).toMatch(/pas de période/);
 	});
-	it('T = 1/f, avec le rappel ms -> s en CAP seulement', () => {
-		const bp = solutionText(440, 1, { noise: false, cap: false });
-		expect(bp).toContain('f = 1 ÷ T = 440 Hz');
-		expect(bp).not.toContain('Rappel');
-		expect(solutionText(440, 1, { noise: false, cap: true })).toContain('1 ms = 0,001 s');
+	it('T = 1/f', () => {
+		expect(solutionText(440, 1, { noise: false })).toContain('f = 1 ÷ T = 440 Hz');
 	});
 	it('erreur explicite pour une fréquence invalide', () => {
-		expect(() => solutionText(0, 1, { noise: false, cap: false })).toThrow(RangeError);
-		expect(() => solutionText(NaN, 1, { noise: false, cap: false })).toThrow(/reçu NaN/);
+		expect(() => solutionText(0, 1, { noise: false })).toThrow(RangeError);
+		expect(() => solutionText(NaN, 1, { noise: false })).toThrow(/reçu NaN/);
 	});
 });
 

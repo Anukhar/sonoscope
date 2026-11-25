@@ -88,12 +88,6 @@ test('Audiogramme : le graphique remplace l’écran, une réponse donne la corr
 	await expect(page.locator('#audScore')).toHaveText('0 / 0');
 });
 
-test('niveau CAP : l’Audiogramme est masqué', async ({ page }) => {
-	await page.locator('[data-lvl="cap"]').first().click();
-	await page.locator('#t-act').click();
-	await expect(page.locator('#ah-aud')).toBeHidden();
-});
-
 test('calibration : valeur mémorisée, puis réinitialisée', async ({ page }) => {
 	await page.locator('#t-osc').click();
 	await page.locator('#regSeg button[data-r="niv"]').click();
@@ -116,21 +110,59 @@ test('calibration : valeur mémorisée, puis réinitialisée', async ({ page }) 
 	await expect(page.locator('#rL')).toContainText('≈');
 });
 
-test('frises : cases mémorisées, détails en projection', async ({ page }) => {
-	await page.locator('#t-osc').click();
-	await page.locator('#regSeg button[data-r="fri"]').click();
-	await page.locator('#cSrc').uncheck();
-	await expect(page.locator('#frises')).toHaveClass(/hide-src/);
+test('sources sonores : volet par-dessus l’oscilloscope, cases mémorisées, croix', async ({
+	page
+}) => {
+	await expect(page.locator('#frise')).not.toHaveClass(/open/);
+	const scopeTop = (await page.locator('#scope').boundingBox()).y;
+	await page.locator('#cNat').check();
+	await expect(page.locator('#frise')).toHaveClass(/open/);
+	await expect(page.locator('#frise')).toHaveClass(/hide-tec/);
+	await expect(page.locator('#friseX')).toBeVisible();
+	await page.waitForTimeout(400);
+	expect((await page.locator('#scope').boundingBox()).y).toBe(scopeTop);
 	await page.reload();
-	await page.locator('#t-osc').click();
-	await page.locator('#regSeg button[data-r="fri"]').click();
-	await expect(page.locator('#cSrc')).not.toBeChecked();
-	await expect(page.locator('#frises')).toHaveClass(/hide-src/);
+	await expect(page.locator('#cNat')).toBeChecked();
+	await expect(page.locator('#frise')).toHaveClass(/open/);
 
-	await expect(page.locator('#fdetBtn')).toHaveText(/Afficher les sources/);
-	await page.locator('#fdetBtn').click();
-	await expect(page.locator('body')).toHaveClass(/fdet/);
-	await expect(page.locator('#fdetBtn')).toHaveText(/Masquer les sources/);
+	await page.locator('#friseX').click();
+	await expect(page.locator('#cNat')).not.toBeChecked();
+	await expect(page.locator('#frise')).not.toHaveClass(/open/);
+	await expect(page.locator('#friseX')).toBeHidden();
+});
+
+test('survol d’une source : ses bornes apparaissent en pointillé sur le spectre', async ({
+	page
+}) => {
+	await page.locator('#cNat').check();
+	await expect(page.locator('#specB1')).toBeHidden();
+	await page.waitForTimeout(400);
+	await page.locator('#br0').hover();
+	await expect(page.locator('#specB1')).toBeVisible();
+	await expect(page.locator('#specB2')).toBeVisible();
+	await expect(page.locator('#specB1 b')).toHaveText(/Hz/);
+	await expect(page.locator('#specB2 b')).toHaveText(/Hz/);
+	await page.mouse.move(5, 5);
+	await expect(page.locator('#specB1')).toBeHidden();
+	await expect(page.locator('#fc')).toHaveCount(0);
+});
+
+test('bouton télécharger : enregistre sonoscope.html', async ({ page }) => {
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		page.locator('#dlBtn').click()
+	]);
+	expect(download.suggestedFilename()).toBe('sonoscope.html');
+});
+
+test('projection : l’en-tête reste visible', async ({ page }) => {
+	await page.locator('#projBtn').click();
+	await expect(page.locator('.head h1')).toBeVisible();
+	const vh = await page.evaluate(() => innerHeight);
+	const box = await page.locator('.panel').boundingBox();
+	expect(box.y).toBe(0);
+	expect(Math.round(box.height)).toBe(vh);
+	expect((await page.locator('#thBtn').boundingBox()).y).toBeLessThan(80);
 });
 
 test('Bruit et santé : l’échelle des niveaux remplace le spectre', async ({ page }) => {
@@ -164,4 +196,33 @@ test('Âge de l’oreille : deux sens donnent une moyenne ; ↻ efface ; ■ int
 	await page.locator('.actctl[data-a="age"] .ic[data-c="stop"]').click();
 	await expect(page.locator('#swHit')).toBeDisabled();
 	await expect(page.locator('#led')).not.toHaveClass(/on/);
+});
+
+test('Limites du matériel : deux clics donnent une bande, la problématique et un tableau', async ({
+	page
+}) => {
+	await page.locator('#t-act').click();
+	await openActivity(page, 'lim');
+	await page.locator('#limMat button[data-m="casque"]').click();
+	await page.locator('#limUp').click();
+	await expect(page.locator('#limHit')).toHaveText("J'entends le son !");
+	await page.locator('#limHit').click();
+	await expect(page.locator('#limHit')).toHaveText("Je n'entends plus");
+	await page.locator('#limHit').click();
+	await expect(page.locator('#fig')).toHaveClass(/lim/);
+	await expect(page.locator('#limg')).toBeVisible();
+	await expect(page.locator('#limg')).toContainText('Problématique');
+	await expect(page.locator('#limg .limtab')).toContainText('Casque');
+	await expect(page.locator('#limg .lm-mat')).toHaveText('Casque');
+	await expect(page.locator('#limHit')).toBeDisabled();
+});
+
+test('les valeurs ne sont cachées que dans Activités', async ({ page }) => {
+	await expect(page.locator('#rF')).toHaveText('440 Hz');
+	await page.locator('#t-act').click();
+	await expect(page.locator('#rF')).toHaveText('?');
+	await page.locator('#t-gen').click();
+	await expect(page.locator('#rF')).toHaveText('440 Hz');
+	await page.locator('#t-osc').click();
+	await expect(page.locator('#rF')).toHaveText('440 Hz');
 });

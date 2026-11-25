@@ -46,9 +46,7 @@
 							>Sonoscope
 							<span class="tagl">«&nbsp;Enfin un générateur de son qui fera du bruit&nbsp;»</span>
 						</h1>
-						<p class="sub">
-							PSE · Sciences · <span id="lvlTxt">Bac Pro</span> · Lycée professionnel
-						</p>
+						<p class="sub">PSE · Sciences · Lycée professionnel</p>
 						<p class="credit">
 							Conçu par <b class="auth">Vivien CAPO</b> ·
 							<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a> ·
@@ -67,6 +65,15 @@
 					</div>
 					<div class="hright">
 						<div class="hbtns" id="hbtns">
+							<button
+								type="button"
+								id="dlBtn"
+								class="info th"
+								title="Télécharger l'application (fichier HTML)"
+								aria-label="Télécharger l'application (fichier HTML)"
+							>
+								⬇
+							</button>
 							<button
 								type="button"
 								id="thBtn"
@@ -141,12 +148,12 @@
 							<div class="card lvl">
 								<span id="rLlab">Niveau sonore (intensité)</span>
 								<div class="big" id="rL">–</div>
-								<div class="mg" id="mgL" aria-hidden="true"><i></i></div>
 							</div>
 						</div>
 						<div class="fig" id="fig">
 							<canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
 							<div class="audg" id="audg" aria-label="Audiogramme"></div>
+							<div class="limg" id="limg" aria-label="Résultat : limites du matériel"></div>
 							<div class="blind" aria-live="polite">
 								<div><span>🎧</span>Écoute bien…<br />l'écran est masqué</div>
 							</div>
@@ -156,12 +163,44 @@
 							id="spec"
 							aria-label="Spectre auditif : position de la fréquence jouée"
 						>
-							<div class="dbh spech"><span>Spectre auditif</span></div>
+							<div class="dbh spech">
+								<span>Spectre auditif</span>
+								<div class="ftog">
+									<span class="fgrp">Sources sonores :</span>
+									<label class="auto"
+										><input type="checkbox" id="cNat" /> Évènements naturels</label
+									>
+									<label class="auto"
+										><input type="checkbox" id="cTec" /> Objets technologiques</label
+									>
+									<label class="auto"><input type="checkbox" id="cFau" /> Animaux / Insectes</label>
+									<i class="fsep" aria-hidden="true"></i>
+									<label class="auto"
+										><input type="checkbox" id="cAni" /> Audition des animaux</label
+									>
+								</div>
+								<button
+									type="button"
+									id="friseX"
+									class="friseX"
+									aria-label="Replier les sources et les animaux"
+									title="Replier"
+									hidden
+								>
+									✕
+								</button>
+							</div>
 							<div class="specw">
 								<div class="specz" id="specZ"></div>
 								<div class="spect" id="specT"></div>
 								<i class="specm" id="specM"><b id="specV"></b></i>
 							</div>
+							<i class="specb" id="specB1" hidden
+								><span class="lab"><span class="nm"></span><b></b></span></i
+							><i class="specb" id="specB2" hidden
+								><span class="lab"><span class="nm"></span><b></b></span
+							></i>
+							<div class="frise" id="frise" aria-label="Sources de sons et animaux"></div>
 						</div>
 						<div class="scale">
 							<span>Horizontal : <b id="tbTxt">–</b></span>
@@ -173,47 +212,29 @@
 						</div>
 					</div>
 
-					<section class="frises" id="frises" aria-label="Frises">
-						<button type="button" id="fdetBtn" class="ghost" aria-pressed="false">
-							Afficher les sources et les animaux
-						</button>
-						<div class="dbscale" hidden>
-							<div class="dbh">
-								<span
-									>Niveau sonore et durée d'exposition
-									<em class="estn" id="estNote">≈ niveau estimé, non calibré au sonomètre</em></span
-								><b id="expTxt">–</b>
-							</div>
-							<div class="dbwrap">
-								<div class="dbbar" id="dbbar"></div>
-								<div class="dbticks" id="dbticks"></div>
-								<div class="dbc" id="dbc"><b id="dbcTxt"></b></div>
-								<div class="dbq" id="dbq" hidden><b id="dbqTxt"></b></div>
-							</div>
-							<p class="dbnote">
-								80 dB(A) sur 8 h : seuil de nocivité, protections auditives mises à disposition · 85
-								dB(A) : port des protections contrôlé, zone signalée · 87 dB(A) : valeur limite à ne
-								jamais dépasser, protections comprises (Code du travail). Chaque fois qu'on ajoute 3
-								dB, la durée d'exposition sans danger est divisée par 2.
-							</p>
+					<div class="dbscale" hidden>
+						<div class="dbh">
+							<span
+								>Niveau sonore et durée d'exposition
+								<em class="estn" id="estNote">≈ niveau estimé, non calibré au sonomètre</em></span
+							><b id="expTxt">–</b>
 						</div>
-						<div
-							class="frise"
-							id="frise"
-							aria-label="Frise des fréquences : sources et animaux"
-						></div>
-					</section>
+						<div class="dbwrap">
+							<div class="dbbar" id="dbbar"></div>
+							<div class="dbticks" id="dbticks"></div>
+							<div class="dbc" id="dbc"><b id="dbcTxt"></b></div>
+							<div class="dbq" id="dbq" hidden><b id="dbqTxt"></b></div>
+						</div>
+						<p class="dbnote">
+							80 dB(A) sur 8 h : seuil de nocivité, protections auditives mises à disposition · 85
+							dB(A) : port des protections contrôlé, zone signalée · 87 dB(A) : valeur limite à ne
+							jamais dépasser, protections comprises (Code du travail). Chaque fois qu'on ajoute 3
+							dB, la durée d'exposition sans danger est divisée par 2.
+						</p>
+					</div>
+
 					<div class="panel">
 						<div class="etat"></div>
-						<div class="lvlsel" role="radiogroup" aria-label="Niveau de la classe">
-							<span>Niveau</span>
-							<div class="seg">
-								<button type="button" role="radio" aria-checked="false" data-lvl="cap">CAP</button
-								><button type="button" role="radio" aria-checked="true" data-lvl="bacpro">
-									Bac Pro
-								</button>
-							</div>
-						</div>
 						<button id="play" type="button">
 							<i class="led" id="led"></i><span class="pst" id="ledTxt">Son arrêté</span
 							><span class="pact" id="playAct">▶ Démarrer</span>
@@ -327,15 +348,12 @@
 						<div class="pane" role="tabpanel" id="p-osc" aria-labelledby="t-osc" hidden>
 							<div class="grp">
 								<div class="lab">Réglage</div>
-								<div class="seg three" id="regSeg" role="radiogroup" aria-label="Réglage">
+								<div class="seg" id="regSeg" role="radiogroup" aria-label="Réglage">
 									<button type="button" role="radio" data-r="osc" aria-checked="true">
 										Oscilloscope
 									</button>
 									<button type="button" role="radio" data-r="niv" aria-checked="false">
 										Niveau
-									</button>
-									<button type="button" role="radio" data-r="fri" aria-checked="false">
-										Frises
 									</button>
 								</div>
 							</div>
@@ -400,16 +418,6 @@
 									<button type="button" id="calReset" class="linkish">
 										Annuler la calibration
 									</button>
-								</div>
-							</div>
-							<div class="regp" id="reg-fri" hidden>
-								<div class="grp">
-									<div class="ftog">
-										<label class="auto"
-											><input type="checkbox" id="cSrc" checked /> Sources de sons</label
-										>
-										<label class="auto"><input type="checkbox" id="cAni" checked /> Animaux</label>
-									</div>
 								</div>
 							</div>
 						</div>
@@ -609,6 +617,82 @@
 										<p class="fb" id="sobFb" aria-live="polite"></p>
 									</div>
 								</section>
+								<section class="item" data-a="lim">
+									<h4 class="acch">
+										<button
+											type="button"
+											class="acct"
+											id="ah-lim"
+											data-a="lim"
+											aria-expanded="false"
+											aria-controls="actLim"
+										>
+											<span class="acctt">Limites du matériel</span>
+											<span class="qt"
+												><span class="pill">MSP</span><span class="pill">PSE</span></span
+											>
+										</button>
+										<button
+											type="button"
+											class="accx"
+											data-a="lim"
+											title="Fermer l'activité (sans la réinitialiser)"
+											aria-label="Fermer l'activité Limites du matériel"
+										>
+											×
+										</button>
+									</h4>
+									<div class="grp abody" id="actLim" role="region" aria-labelledby="ah-lim" hidden>
+										<div class="qh">
+											<span class="actctl" data-a="lim"
+												><button
+													type="button"
+													class="ic"
+													data-c="stop"
+													title="Arrêter (le score est conservé)"
+													aria-label="Arrêter"
+												>
+													■</button
+												><button
+													type="button"
+													class="ic"
+													data-c="reset"
+													title="Réinitialiser l'activité"
+													aria-label="Réinitialiser"
+												>
+													↻
+												</button></span
+											>
+										</div>
+										<div
+											class="seg sub three"
+											id="limMat"
+											role="radiogroup"
+											aria-label="Matériel d'écoute"
+										>
+											<button type="button" role="radio" data-m="hp" aria-checked="true">PC</button>
+											<button type="button" role="radio" data-m="casque" aria-checked="false">
+												Casque
+											</button>
+											<button type="button" role="radio" data-m="enceinte" aria-checked="false">
+												Enceinte
+											</button>
+										</div>
+										<div class="seg sub two">
+											<button type="button" id="limUp" role="radio" aria-checked="false">
+												↗ 20 Hz → 20 kHz
+											</button>
+											<button type="button" id="limDown" role="radio" aria-checked="false">
+												↘ 20 kHz → 20 Hz
+											</button>
+										</div>
+										<p class="warn" style="margin: 0">
+											Clique dès que tu entends, puis quand tu n'entends plus.
+										</p>
+										<button type="button" id="limHit" disabled>Clique au bon moment</button>
+										<div class="res" id="limRes" aria-live="polite"></div>
+									</div>
+								</section>
 								<h3 class="accg">Santé auditive</h3>
 								<section class="item" data-a="age">
 									<h4 class="acch">
@@ -763,7 +847,7 @@
 										</div>
 									</div>
 								</section>
-								<section class="item bponly" data-a="aud">
+								<section class="item" data-a="aud">
 									<h4 class="acch">
 										<button
 											type="button"
@@ -908,20 +992,6 @@
 						</p>
 					</section>
 					<section>
-						<h3>Niveau Bac Pro / CAP</h3>
-						<ul>
-							<li>
-								Le choix <b>Niveau</b> (CAP ou Bac Pro), en haut du panneau de droite, adapte
-								l'application à la classe. Il est mémorisé dans le navigateur.
-							</li>
-							<li>
-								<b>CAP</b> : l'activité Audiogramme est masquée (hors programme de CAP), les
-								sensibilités de l'oscilloscope passent en Auto et la correction du calcul de
-								fréquence rappelle la conversion des ms en s.
-							</li>
-						</ul>
-					</section>
-					<section>
 						<h3>Onglet Générateur</h3>
 						<ul>
 							<li>
@@ -960,9 +1030,8 @@
 								si vous changez le volume de l'ordinateur.
 							</li>
 							<li>
-								<b>Frises</b> : choisissez ce qu'affiche le bouton
-								<b>Afficher les sources et les animaux</b>, sous l'oscilloscope : sources de sons,
-								animaux, ou les deux.
+								<b>Sources et animaux</b> : cases à cocher dans le bandeau du spectre, au-dessus de
+								l'oscilloscope. Le bandeau se déplie selon les cases cochées ; la croix ✕ le replie.
 							</li>
 						</ul>
 					</section>
@@ -1078,8 +1147,8 @@
 								pédagogiques.
 							</li>
 							<li>
-								Les réglages de thème, de frises et de calibration sont mémorisés dans le navigateur
-								de cet ordinateur uniquement.
+								Les réglages de thème, de sources et d’animaux affichés et de calibration sont
+								mémorisés dans le navigateur de cet ordinateur uniquement.
 							</li>
 						</ul>
 					</section>

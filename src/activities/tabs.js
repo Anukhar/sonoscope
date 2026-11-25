@@ -4,9 +4,16 @@
 import { $ } from './common.js';
 
 // Corps de chaque activité, dans l'ordre d'affichage des en-têtes.
-const BODIES = { freq: 'actFreq', sob: 'actSob', age: 'actAge', exp: 'actExp', aud: 'bsAud' };
+const BODIES = {
+	freq: 'actFreq',
+	sob: 'actSob',
+	lim: 'actLim',
+	age: 'actAge',
+	exp: 'actExp',
+	aud: 'bsAud'
+};
 
-// env = { fig, redrawScope, fitLabels, fitPlist, hasExposureQuestion, hasAudiogramQuestion }
+// env = { fig, redrawScope, fitLabels, fitPlist, hasExposureQuestion, hasAudiogramQuestion, hasLimitResult }
 export function initActivityTabs(env) {
 	const { fig, redrawScope, fitLabels, fitPlist } = env;
 	let current = 'freq'; // activité courante : elle reste celle de l'écran même quand son volet est refermé
@@ -37,6 +44,7 @@ export function initActivityTabs(env) {
 		if (k !== 'sob') fig.classList.remove('listen');
 		$('dbq').hidden = k !== 'exp' || !env.hasExposureQuestion();
 		fig.classList.toggle('aud', k === 'aud' && env.hasAudiogramQuestion());
+		fig.classList.toggle('lim', k === 'lim' && env.hasLimitResult());
 		syncDbTop();
 		requestAnimationFrame(fitPlist);
 	}

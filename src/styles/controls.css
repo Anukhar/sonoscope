@@ -460,11 +460,6 @@ kbd {
 	text-decoration: underline;
 	font-weight: 500;
 }
-.lvlsel .seg button {
-	min-height: 34px;
-	font-size: 17px;
-	font-weight: 700;
-}
 .hbtns #projBtn {
 	margin-left: 0;
 	min-height: 44px;

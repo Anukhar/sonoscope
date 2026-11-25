@@ -9,6 +9,9 @@ import {
 	ageGroup,
 	ageMeaning,
 	judgeFrequency,
+	compareRuns,
+	heardBand,
+	limitDiagnosis,
 	sweepSummary
 } from '../src/lib/exercises.js';
 
@@ -99,5 +102,30 @@ describe('ageMeaning et sweepSummary', () => {
 		expect(sweepSummary({ up: null, down: null }, 'Fin du balayage sans clic.')).toMatch(
 			/^Fin du balayage sans clic\.<br>/
 		);
+	});
+});
+
+describe('limites du matériel', () => {
+	it('heardBand : croissant = début puis fin, décroissant = l’inverse', () => {
+		expect(heardBand('up', [100, 15000])).toEqual({ lo: 100, hi: 15000 });
+		expect(heardBand('down', [15000, 100])).toEqual({ lo: 100, hi: 15000 });
+		expect(heardBand('up', [100])).toEqual({ lo: 100, hi: null });
+		expect(() => heardBand('x', [])).toThrow(RangeError);
+	});
+	it('limitDiagnosis : graves coupés, aigus coupés, ou tout le domaine', () => {
+		const low = limitDiagnosis({ lo: 150, hi: 19000 });
+		expect(low).toHaveLength(1);
+		expect(low[0]).toContain('Graves');
+		expect(limitDiagnosis({ lo: 30, hi: 12000 })[0]).toContain('Aigus');
+		expect(limitDiagnosis({ lo: 30, hi: 19000 })[0]).toContain('Tout le domaine');
+		expect(limitDiagnosis({ lo: 30, hi: null })[0]).toContain('Encore audible');
+	});
+	it('compareRuns : un seul matériel, limite qui change, limite stable', () => {
+		const a = { mat: 'hp', lo: 150, hi: 12000 };
+		expect(compareRuns([a])).toContain('autre matériel');
+		expect(compareRuns([a, { mat: 'casque', lo: 30, hi: 16000 }])).toContain(
+			'différente selon le matériel'
+		);
+		expect(compareRuns([a, { mat: 'casque', lo: 160, hi: 12500 }])).toContain('piste oreille');
 	});
 });

@@ -12,9 +12,8 @@ const MAX_NAME = 3;
 const FULL_MESSAGE_MS = 4000;
 const MIN_LIST_HEIGHT = 46; // au moins une ligne reste visible
 
-// env = { st, update, setWave, setF, setA, setExam, sigAt, tbNow, level }
-//   level() : 'bacpro' ou 'cap'.
-export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, tbNow, level }) {
+// env = { st, update, setWave, setF, setA, setExam, sigAt, tbNow }
+export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, tbNow }) {
 	// Une ligne modifiable par point : taper t en ms, ou cliquer sur l'écran. Une ligne vide attend une valeur.
 	function render() {
 		const rows = st.cur.length + st.pending,
@@ -135,8 +134,7 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 	$('mSol').addEventListener('click', () => {
 		$('mSolTxt').hidden = false;
 		$('mSolTxt').textContent = solutionText(st.f, tbNow(), {
-			noise: isNoise(st.wave),
-			cap: level() === 'cap'
+			noise: isNoise(st.wave)
 		});
 		fitPlist();
 	});

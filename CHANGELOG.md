@@ -6,12 +6,33 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
+## [0.14.0] – 2026-11-25
+
+### Modifié
+
+- Limites du matériel : une fois les deux clics faits, l'écran de l'oscilloscope laisse place au résultat (matériel en orange, mesures en bleu, diagnostic, problématique, tableau des essais) ; le panneau ne garde qu'un rappel.
+- Les valeurs des cadres ne sont cachées que dans l'onglet Activités : en le quittant (Générateur, Réglages), elles réapparaissent.
+- Téléchargement : refuse explicitement un fichier non autonome (version de développement) au lieu d'enregistrer une page cassée ; message « lance npm run build ».
+- Activité Limites du matériel plus lisible : mesures en bleu, matériel choisi en orange plein, textes raccourcis. Pistes d'amélioration notées dans `docs/ideas/limits-activity-improvements.md`.
+- Bornes au survol : le repère descend jusqu'au milieu de la barre et chaque valeur est écrite à côté de la barre, centrée verticalement (le nom d'une barre à libellé extérieur est repris dans l'étiquette). Espace de 6 px entre les barres.
+- Projection : le panneau occupe toute la hauteur de la page (l'en-tête reste à gauche), les trois boutons (thème, aide, quitter) restent en haut et le reste est centré ; le bouton ⬇ y est masqué.
+- Sources de sons et animaux intégrés au bandeau du spectre auditif : cases « Sources de sons » et « Animaux » alignées sur la première ligne, le bas du bandeau se déplie selon les cases (accordéon), une croix en haut le replie. Replié par défaut ; état mémorisé (`gs-frise`).
+- Ligne « Horizontal / Vertical » de l'oscilloscope centrée verticalement.
+
+### Supprimé
+
+- Mode de niveau CAP / Bac Pro (sélecteur, mémorisation, masquage de l'Audiogramme, rappel ms → s) : l'Audiogramme est toujours visible, la correction du calcul de fréquence n'a plus de rappel.
+- Bouton « Afficher les sources et les animaux », frise du bas et sous-onglet « Frises » des Réglages.
+
+---
+
 ## [0.13.0] – 2026-11-25
 
 Refonte technique (le comportement ne change pas) et nouvelle présentation des activités en accordéon.
 
 ### Ajouté
 
+- Activité **Limites du matériel** (MSP / PSE) : balayage de 20 Hz à 20 kHz (croissant ou décroissant), deux clics (on commence à entendre, on n'entend plus), choix du matériel (haut-parleur du PC, casque, enceinte). Elle compare la bande entendue au domaine audible, pose la problématique « oreille ou matériel ? » et, après un second essai avec un autre matériel, conclut si la limite change avec le matériel.
 - **Projet Vite** : `npm run build` produit toujours **un seul fichier** `dist/index.html`, sans dépendance, grâce à `vite-plugin-singlefile`. Commandes : `dev`, `build`, `format`, `lint`, `test`, `test:e2e` et `check` (Prettier, ESLint, Vitest, build, Playwright). Dépôt git, `.gitignore`, `TODO.md`.
 - **Sources découpées** (`main.js` passe de 1 866 à 87 lignes, il n'assemble plus que les modules) :
   - moteur : `state.js` (état et étalonnage), `storage.js` (réglages mémorisés), `audio.js` (Web Audio, sans accès au DOM), `generator.js` (fréquence, intensité, forme d'onde, étalonnage, réglages de l'oscilloscope, son), `readouts.js` (mesures du haut, alerte de volume) ;

@@ -10,7 +10,7 @@ const SWEEP_HIGH = 20000;
 const SWEEP_SECONDS = 30;
 
 // env = { st, audio, start, stop, setF, setExam } ; start et stop pilotent le son (et mettent l'écran à jour).
-export function initAge({ st, audio, start, stop, setF, setExam }) {
+export function initAge({ st, audio, start, stop, setF, setExam, endSweep: endAny }) {
 	// Dernière limite trouvée dans chaque sens (Hz).
 	const res = { up: null, down: null };
 	const showRes = (msg) => {
@@ -18,7 +18,7 @@ export function initAge({ st, audio, start, stop, setF, setExam }) {
 	};
 
 	async function startSweep(dir) {
-		if (st.sweep) endSweep(null);
+		endAny();
 		if (st.exam) setExam(false);
 		if (isNoise(st.wave)) {
 			st.wave = 'sine';
@@ -30,7 +30,7 @@ export function initAge({ st, audio, start, stop, setF, setExam }) {
 			to = dir === 'up' ? SWEEP_HIGH : SWEEP_LOW;
 		st.wave = 'sine';
 		const t0 = audio.rampFrequency(from, to, SWEEP_SECONDS);
-		st.sweep = { dir, from, to, t0, dur: SWEEP_SECONDS };
+		st.sweep = { owner: 'age', dir, from, to, t0, dur: SWEEP_SECONDS };
 		$('swUp').setAttribute('aria-checked', dir === 'up');
 		$('swDown').setAttribute('aria-checked', dir === 'down');
 		$('swHit').disabled = false;
@@ -54,6 +54,7 @@ export function initAge({ st, audio, start, stop, setF, setExam }) {
 
 	// Termine le balayage ; f = fréquence trouvée (Hz), ou null s'il est interrompu sans résultat.
 	function endSweep(f) {
+		if (st.sweep && st.sweep.owner !== 'age') return;
 		const s = st.sweep;
 		st.sweep = null;
 		$('swUp').setAttribute('aria-checked', false);

@@ -41,13 +41,15 @@ Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les racco
 
 - **Spectre auditif**, affiché en permanence au-dessus de l'oscilloscope (échelle logarithmique) : infrasons / audibles / ultrasons, bornes 20 Hz et 20 kHz, repère 10 kHz et repère bleu de la fréquence jouée.
 - **Échelle des niveaux sonores** de 0 à 130 dB(A), à la même place, dans Bruit et santé : seuils du Code du travail (80, 85 et 87 dB(A)) et durée d'exposition équivalente.
-- **Sources et animaux**, sous l'oscilloscope, sur demande (« Afficher les sources et les animaux ») : sources de sons (tempête, volcan, tonnerre, sifflet pour chien, capteur de recul, chauve-souris) et plages d'audition de plusieurs animaux.
+- **Sources sonores**, dans le bandeau du spectre : cases à cocher centrées (Évènements naturels, Objets technologiques, Animaux / Insectes, Audition des animaux), repliées par défaut. Le volet se déplie par-dessus l'oscilloscope, la croix ✕ le replie. Des exemples sous 20 Hz et trois au-dessus de 20 kHz par catégorie. Survoler une barre trace ses bornes en pointillé sur le spectre.
+- **Bouton ⬇** de l'en-tête : télécharge l'application (un seul fichier HTML, utilisable hors ligne).
 
 ### Activités
 
 | Activité                  | Discipline           | Objectif                                                                                      |
 | ------------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
 | **Calcul de fréquence**   | MSP (maths-sciences) | Lire la période sur l'écran et calculer f = 1 / T, avec vérification                          |
+| **Limites du matériel**   | MSP / PSE            | Balayage 20 Hz – 20 kHz, deux clics : l'oreille ou le matériel limite-t-il l'expérience ?     |
 | **Âge de l'oreille**      | PSE                  | Balayage de 8 à 20 kHz pour repérer sa limite d'audition (repère indicatif)                   |
 | **Son ou bruit ?**        | PSE, MSP             | Reconnaître à l'oreille un son pur, un son complexe ou un bruit (écran masqué)                |
 | **Bruit et santé**        | PSE                  | Appliquer la règle des 3 dB à partir de 8 h à 80 dB(A) (niveau affiché, jamais joué)          |
@@ -59,7 +61,6 @@ Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire*
 
 ### Classe
 
-- **Niveau CAP ou Bac Pro**, choisi en haut du panneau de droite et mémorisé dans le navigateur. En CAP : activité Audiogramme masquée (hors programme), sensibilités de l'oscilloscope en automatique, rappel de la conversion ms → s dans la correction.
 - **Mode projection** plein écran, mesures en gros caractères.
 - **Thème sombre ou clair**.
 - **Raccourcis clavier** : `Espace` son, `←` `→` fréquence, `↑` `↓` intensité, `P` projection, `Échap` fermer ou quitter.
@@ -87,7 +88,7 @@ Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire*
 | Identifier les effets du bruit sur l'organisme                                | « Âge de l'oreille »                                               |
 | Trajet du son dans l'oreille, prévention, protecteurs individuels             | À traiter avec d'autres supports                                   |
 
-L'audiogramme dépasse les attendus du CAP : il est masqué au niveau CAP.
+L'audiogramme (activité Bac Pro) dépasse les attendus du CAP : à ne pas proposer en CAP.
 
 ### Physique-chimie – 2nde Bac Pro et CAP, « Acoustique : comment caractériser et exploiter un signal sonore ? »
 
@@ -143,7 +144,7 @@ src/points-ui.js    points de mesure (clic, glisser, éditeur)
 src/friezes.js      spectre, frises, échelle des niveaux
 src/noise-tables.js bruits précalculés pour l'affichage
 src/activities/     une activité par fichier (+ sous-onglets, boutons communs)
-src/ui/             thème, menus, aide, raccourcis, onglets, projection, niveau CAP
+src/ui/             thème, menus, aide, raccourcis, onglets, projection
 src/lib/            logique pure testée (format, scales, acoustics, signal, waves, points,
                     friezes, readouts, shortcuts, measure, exercises, audiogram, random)
 tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)

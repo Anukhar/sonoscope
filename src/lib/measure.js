@@ -41,13 +41,9 @@ export function periodsHint(T, tb) {
 }
 
 // Solution : T = 1 / f. En CAP, rappel de la conversion ms -> s.
-export function solutionText(f, tb, { noise, cap }) {
+export function solutionText(f, tb, { noise }) {
 	if (noise) return "Un bruit n'a pas de période.";
 	if (!(f > 0)) throw new RangeError(`solutionText : fréquence positive attendue (reçu ${f})`);
 	const T = 1000 / f;
-	return (
-		`T = ${fmtT(T)} = ${nf(T / 1000, 6)} s ; f = 1 ÷ T = ${fmtF(f)}.` +
-		(cap ? ' Rappel : 1 ms = 0,001 s (on divise par 1 000).' : '') +
-		periodsHint(T, tb)
-	);
+	return `T = ${fmtT(T)} = ${nf(T / 1000, 6)} s ; f = 1 ÷ T = ${fmtF(f)}.` + periodsHint(T, tb);
 }
