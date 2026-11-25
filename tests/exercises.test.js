@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { wave } from '../src/lib/signal.js';
 import { exposureHours } from '../src/lib/acoustics.js';
 import { fmtDur } from '../src/lib/format.js';
-import { APROF, EXP, EXPCH, ageGroup, judgeFrequency } from '../src/lib/exercises.js';
+import {
+	APROF,
+	EXP,
+	EXPCH,
+	ageGroup,
+	ageMeaning,
+	judgeFrequency,
+	sweepSummary
+} from '../src/lib/exercises.js';
 
 describe('wave', () => {
 	it('sinus, carré, triangle, dent de scie : valeurs clés', () => {
@@ -61,5 +69,35 @@ describe('données des activités', () => {
 		}
 		// 83 dB -> 4 h, 92 dB -> 30 min
 		expect(exposureHours(92) * 60).toBeCloseTo(30, 6);
+	});
+});
+
+describe('ageMeaning et sweepSummary', () => {
+	it('ageMeaning : tranche d’âge et mise en garde', () => {
+		expect(ageMeaning(17000)).toContain('<b>21-30 ans</b> (ou plus jeune)');
+		expect(ageMeaning(13000)).toContain('<b>41-50 ans</b>');
+		expect(ageMeaning(13000)).not.toContain('ou plus jeune');
+		expect(ageMeaning(9000)).toContain('plus de 60 ans');
+		expect(ageMeaning(9000)).toContain('le haut-parleur qui coupe');
+	});
+	it('sweepSummary : invitation à faire les deux balayages', () => {
+		expect(sweepSummary({ up: null, down: null })).toBe(
+			'Fais les deux : la moyenne est plus fiable.'
+		);
+	});
+	it('sweepSummary : un seul sens, puis la moyenne des deux', () => {
+		const one = sweepSummary({ up: 15000, down: null });
+		expect(one).toContain('Croissant');
+		expect(one).not.toContain('Décroissant');
+		expect(one).toContain('Limite ≈');
+		const two = sweepSummary({ up: 14000, down: 16000 });
+		expect(two).toContain('Limite moyenne ≈');
+		expect(two).toContain('15 kHz');
+		expect(two).toContain('31-40 ans'); // 15 kHz : entre 14 et 16 kHz
+	});
+	it('sweepSummary : message en tête', () => {
+		expect(sweepSummary({ up: null, down: null }, 'Fin du balayage sans clic.')).toMatch(
+			/^Fin du balayage sans clic\.<br>/
+		);
 	});
 });

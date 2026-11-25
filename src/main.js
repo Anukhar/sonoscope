@@ -19,11 +19,12 @@ import { NZA, noise } from './noise-tables.js';
 import { drawScope } from './scope.js';
 import { initFriezes } from './friezes.js';
 import { initMeasure } from './activities/measure.js';
+import { initAge } from './activities/age.js';
 import { initPoints } from './points-ui.js';
 import { st, cal, saveCal, resetCal } from './state.js';
 import { createAudio } from './audio.js';
 import { readText, writeText } from './storage.js';
-import { ageGroup, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
+import { AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 {
 	const wrap = (els) => {
 		const d = document.createElement('div');
@@ -64,7 +65,7 @@ import { ageGroup, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 
 	function setF(f, from) {
 		f = Math.min(FMAX, Math.max(FMIN, Number(f) || FMIN));
-		if (from !== 'sweep' && st.sweep) endSweep(null);
+		if (from !== 'sweep' && st.sweep) age.endSweep(null);
 		st.f = f;
 		if (from !== 'slider') $('fs').value = f2s(f);
 		if (from !== 'num') $('fn').value = Math.round(f);
@@ -209,90 +210,14 @@ import { ageGroup, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 		update();
 	}
 	function stop() {
-		if (st.sweep) endSweep(null);
+		if (st.sweep) age.endSweep(null);
 		audio.stop();
 		st.playing = false;
 		update();
 	}
 	$('play').addEventListener('click', () => (st.playing ? stop() : start()));
 
-	/* ---------- hearing-age sweep ---------- */
-	// Wang et al. 2021, 162 adults with normal hearing, calibrated audiometer:
-	// upper limit typical of each age group (group trend, not an individual age test).
-	const res = { up: null, down: null };
-	function meaning(m) {
-		const g = ageGroup(m);
-		return (
-			(g
-				? `Âge de l'oreille ≈ <b>${g}</b>${g === '21-30 ans' ? ' (ou plus jeune)' : ''}`
-				: `Âge de l'oreille ≈ <b>plus de 60 ans</b>`) +
-			` : c'est la limite typique de ce groupe d'âge dans une étude de 2021. Tendance moyenne, pas une mesure de ton âge : si tout le monde obtient le même résultat, c'est le haut-parleur qui coupe.`
-		);
-	}
-	function showRes(msg) {
-		const done = ['up', 'down'].filter((k) => res[k]);
-		let html = done
-			.map((k) => `${k === 'up' ? 'Croissant' : 'Décroissant'} : <b>${fmtF(res[k])}</b>`)
-			.join(' · ');
-		if (done.length) {
-			const m = done.reduce((s, k) => s + res[k], 0) / done.length;
-			html += `<br>Limite ${done.length === 2 ? 'moyenne ' : ''}≈ <b>${fmtF(m)}</b>.<br>${meaning(m)}`;
-		}
-		$('swRes').innerHTML =
-			(msg ? msg + '<br>' : '') + (html || 'Fais les deux : la moyenne est plus fiable.');
-	}
-	async function startSweep(dir) {
-		if (st.sweep) endSweep(null);
-		if (st.exam) setExam(false);
-		if (isNoise(st.wave)) {
-			st.wave = 'sine';
-			if (st.playing) stop();
-		}
-		if (!st.playing) await start();
-		if (!audio.hasOscillator()) return;
-		const from = dir === 'up' ? 8000 : 20000,
-			to = dir === 'up' ? 20000 : 8000;
-		st.wave = 'sine';
-		const t0 = audio.rampFrequency(from, to, 30);
-		st.sweep = { dir, from, to, t0, dur: 30 };
-		$('swUp').setAttribute('aria-checked', dir === 'up');
-		$('swDown').setAttribute('aria-checked', dir === 'down');
-		$('swHit').disabled = false;
-		$('swHit').textContent = dir === 'up' ? "Je n'entends plus" : "J'entends le son !";
-		requestAnimationFrame(sweepLoop);
-	}
-	function sweepLoop() {
-		const s = st.sweep;
-		if (!s || audio.now() === null) return;
-		const k = (audio.now() - s.t0) / s.dur;
-		if (k >= 1) {
-			endSweep(null);
-			stop();
-			showRes('Fin du balayage sans clic.');
-			return;
-		}
-		setF(s.from * (s.to / s.from) ** k, 'sweep');
-		requestAnimationFrame(sweepLoop);
-	}
-	function endSweep(f) {
-		const s = st.sweep;
-		st.sweep = null;
-		$('swUp').setAttribute('aria-checked', false);
-		$('swDown').setAttribute('aria-checked', false);
-		$('swHit').disabled = true;
-		$('swHit').textContent = "J'ai cliqué au bon moment";
-		audio.holdFrequency();
-		if (s && f) res[s.dir] = f;
-	}
-	$('swUp').addEventListener('click', () => startSweep('up'));
-	$('swDown').addEventListener('click', () => startSweep('down'));
-	$('swHit').addEventListener('click', () => {
-		if (!st.sweep) return;
-		const f = st.f;
-		endSweep(f);
-		stop();
-		showRes('');
-	});
+	const age = initAge({ st, audio, start, stop, setF, setExam: (on) => setExam(on) });
 
 	/* ---------- memory, cursors, exercise ---------- */
 	$('mem').addEventListener('click', () => {
@@ -783,7 +708,7 @@ import { ageGroup, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 
 	/* ---------- activity stop / restart ---------- */
 	function quietAll() {
-		if (st.sweep) endSweep(null);
+		if (st.sweep) age.endSweep(null);
 		if (st.playing) stop();
 	}
 	const ACT = {
@@ -802,8 +727,7 @@ import { ageGroup, AF, APROF, ANAME, EXP, EXPCH } from './lib/exercises.js';
 			},
 			reset() {
 				quietAll();
-				res.up = res.down = null;
-				showRes('');
+				age.reset();
 			}
 		},
 		sob: {

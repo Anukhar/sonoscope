@@ -140,3 +140,27 @@ test('Bruit et santé : l’échelle des niveaux remplace le spectre', async ({ 
 	await page.locator('#actSeg button[data-a="freq"]').click();
 	await expect(page.locator('#spec')).toBeVisible();
 });
+
+test('Âge de l’oreille : deux sens donnent une moyenne ; ↻ efface ; ■ interrompt', async ({
+	page
+}) => {
+	await goActivity(page, 'age');
+	await page.locator('#swUp').click();
+	await expect(page.locator('#swHit')).toBeEnabled();
+	await page.locator('#swHit').click();
+	await page.locator('#swDown').click();
+	await expect(page.locator('#swHit')).toBeEnabled();
+	await expect(page.locator('#swHit')).toHaveText("J'entends le son !");
+	await page.locator('#swHit').click();
+	await expect(page.locator('#swRes')).toContainText('Décroissant');
+	await expect(page.locator('#swRes')).toContainText('Limite moyenne');
+
+	await reset(page, 'age');
+	await expect(page.locator('#swRes')).toContainText('Fais les deux');
+
+	await page.locator('#swUp').click();
+	await expect(page.locator('#swHit')).toBeEnabled();
+	await page.locator('.actctl[data-a="age"] .ic[data-c="stop"]').click();
+	await expect(page.locator('#swHit')).toBeDisabled();
+	await expect(page.locator('#led')).not.toHaveClass(/on/);
+});

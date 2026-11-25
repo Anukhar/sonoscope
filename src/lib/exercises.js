@@ -1,4 +1,5 @@
 // Données et corrections des activités.
+import { fmtF } from './format.js';
 
 // Wang et al. 2021 : limite haute typique de chaque tranche d'âge (tendance de groupe).
 export const AGES = [
@@ -9,6 +10,30 @@ export const AGES = [
 ];
 // Tranche d'âge pour une limite d'audition m (Hz), ou null au-delà de 60 ans.
 export const ageGroup = (m) => AGES.find(([thr]) => m >= thr)?.[1] ?? null;
+
+// Texte (HTML) sur la limite d'audition moyenne m (Hz) : tranche d'âge et mise en garde.
+export function ageMeaning(m) {
+	const g = ageGroup(m);
+	return (
+		(g
+			? `Âge de l'oreille ≈ <b>${g}</b>${g === AGES[0][1] ? ' (ou plus jeune)' : ''}`
+			: `Âge de l'oreille ≈ <b>plus de 60 ans</b>`) +
+		` : c'est la limite typique de ce groupe d'âge dans une étude de 2021. Tendance moyenne, pas une mesure de ton âge : si tout le monde obtient le même résultat, c'est le haut-parleur qui coupe.`
+	);
+}
+
+// Résultat des balayages (HTML) : res = { up, down } en Hz (null si non fait), msg facultatif en tête.
+export function sweepSummary(res, msg = '') {
+	const done = ['up', 'down'].filter((k) => res[k]);
+	let html = done
+		.map((k) => `${k === 'up' ? 'Croissant' : 'Décroissant'} : <b>${fmtF(res[k])}</b>`)
+		.join(' · ');
+	if (done.length) {
+		const m = done.reduce((t, k) => t + res[k], 0) / done.length;
+		html += `<br>Limite ${done.length === 2 ? 'moyenne ' : ''}≈ <b>${fmtF(m)}</b>.<br>${ageMeaning(m)}`;
+	}
+	return (msg ? msg + '<br>' : '') + (html || 'Fais les deux : la moyenne est plus fiable.');
+}
 
 // Calcul de fréquence : écart relatif entre la réponse de l'élève et la fréquence réglée.
 // Retourne { err, verdict } avec verdict 'ok' (≤ 5 %), 'near' (≤ 15 %) ou 'far'.
