@@ -27,12 +27,28 @@ function fakeContext() {
 	return { g, log };
 }
 
-const colors = { grid: '#111', axis: '#222', ref: '#333', trace: '#444', cur: '#555' };
+const colors = {
+	grid: '#111',
+	axis: '#222',
+	refs: ['#331', '#332', '#333'],
+	trace: '#444',
+	cur: '#555'
+};
 const noise = { tables: { white: new Float32Array([0.5, -0.5, 1, -1]) }, sr: 48000 };
 const base = () => ({
 	W: 1000,
 	H: 640,
-	st: { f: 440, a: 100, wave: 'sine', playing: false, ref: null, cur: [], nm: [] },
+	st: {
+		f: 440,
+		a: 100,
+		wave: 'sine',
+		playing: false,
+		trace: true,
+		spot: false,
+		refs: [],
+		cur: [],
+		nm: []
+	},
 	tb: 1,
 	vs: 1,
 	colors,
@@ -83,10 +99,10 @@ describe('renderScope', () => {
 		renderScope(a.g, base());
 		const b = fakeContext();
 		const p = base();
-		p.st.ref = { f: 880, a: 50, wave: 'sine' };
+		p.st.refs = [{ f: 880, a: 50, wave: 'sine', color: 0, slot: 0 }];
 		renderScope(b.g, p);
 		expect(b.log.lines).toBeGreaterThan(a.log.lines);
-		expect(b.log.dashes).toContainEqual([7, 6]);
+		expect(b.log.dashes).toContainEqual([8, 6]);
 	});
 	it('points de mesure : étiquette A(t ; u) en notation française', () => {
 		const { g, log } = fakeContext();

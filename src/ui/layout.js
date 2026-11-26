@@ -1,5 +1,5 @@
-// Mise en page : panneaux empilés, onglets du panneau, sous-onglets des réglages, mode projection.
-import { $, setChecked } from '../dom.js';
+// Mise en page : panneaux empilés, onglets du panneau, mode projection.
+import { $ } from '../dom.js';
 
 // Empile les panneaux d'un même groupe dans une cellule : la hauteur est celle du plus grand,
 // elle ne change pas d'un onglet à l'autre.
@@ -11,18 +11,19 @@ export function stackPanels() {
 		els[0].before(d);
 		els.forEach((e) => d.append(e));
 	};
-	wrap(['p-gen', 'p-osc', 'p-act']);
-	wrap(['reg-osc', 'reg-niv']);
+	wrap(['p-gen', 'p-act']);
 }
 
-// Onglets Générateur, Réglages, Activités et sous-onglets des réglages.
-// env = { st, setExam, syncDbTop }
-export function initPanelTabs({ st, setExam, syncDbTop }) {
-	const TABS = ['gen', 'osc', 'act'];
+// Onglets Instrument et Activités.
+// env = { st, setExam, resetScreen, syncDbTop } ; resetScreen() vide l'écran (tracés, points).
+export function initPanelTabs({ st, setExam, resetScreen, syncDbTop }) {
+	const TABS = ['gen', 'act'];
 	function showTab(k) {
 		// Entrer dans Activités cache les valeurs : la classe doit mesurer. Seul l'œil les révèle.
 		// Les valeurs ne sont cachées que dans Activités : on les montre en sortant.
 		const inAct = !$('p-act').hidden;
+		// Entrer dans Activités repart d'un écran vierge.
+		if (k === 'act' && !inAct) resetScreen();
 		if (k === 'act' && !inAct && !st.exam && !st.sweep) setExam(true);
 		else if (k !== 'act' && inAct && st.exam) setExam(false);
 		TABS.forEach((t) => {
@@ -41,13 +42,6 @@ export function initPanelTabs({ st, setExam, syncDbTop }) {
 				$('t-' + n).focus();
 			}
 		});
-	});
-
-	$('regSeg').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (!b) return;
-		setChecked('#regSeg button', (x) => x === b);
-		['osc', 'niv'].forEach((k) => ($('reg-' + k).hidden = k !== b.dataset.r));
 	});
 }
 

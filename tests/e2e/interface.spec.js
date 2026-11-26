@@ -6,6 +6,13 @@ test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 });
 
+// Tape une valeur sur l'affichage modifiable (fréquence #fTxt, niveau #aTxt) et valide par Entrée.
+async function typeValue(page, id, text) {
+	await page.locator(id).click();
+	await page.locator('input.valedit').fill(text);
+	await page.locator('input.valedit').press('Enter');
+}
+
 test('raccourcis : ← → changent la fréquence, ↑ ↓ l’intensité', async ({ page }) => {
 	await page.keyboard.press('Shift+ArrowRight');
 	await expect(page.locator('#rF')).toHaveText('880 Hz');
@@ -25,43 +32,40 @@ test('raccourci Espace : démarre puis arrête le son', async ({ page }) => {
 });
 
 test('un bruit n’a pas de fréquence : ← → sans effet, description affichée', async ({ page }) => {
-	await page.locator('#kind button[data-k="bruit"]').click();
+	await page.locator('#wave').selectOption('white');
 	await expect(page.locator('#rF')).toHaveText('—');
 	await expect(page.locator('#nzNote')).toBeVisible();
 	await expect(page.locator('#nzDesc')).toContainText('Bruit blanc');
 	await page.keyboard.press('ArrowRight');
 	await expect(page.locator('#rF')).toHaveText('—');
-	await page.locator('#variant button[data-w="pink"]').click();
+	await page.locator('#wave').selectOption('pink');
 	await expect(page.locator('#rD')).toHaveText('Bruit rose');
-	await page.locator('#kind button[data-k="pur"]').click();
+	await page.locator('#wave').selectOption('sine');
 	await expect(page.locator('#rF')).toHaveText('440 Hz');
 });
 
-test('fréquence saisie : décimale acceptée, valeur invalide remplacée par la fréquence actuelle', async ({
-	page
-}) => {
-	await page.locator('#fn').fill('1000.5');
-	await page.locator('#fn').press('Enter');
+test('fréquence tapée : décimale acceptée, valeur invalide ignorée', async ({ page }) => {
+	await typeValue(page, '#fTxt', '1000,5');
 	await expect(page.locator('#rF')).toHaveText('1 kHz');
-	await page.locator('#fn').fill('-3');
-	await page.locator('#fn').press('Enter');
-	await expect(page.locator('#fn')).toHaveValue('1001');
+	await typeValue(page, '#fTxt', '-3');
+	await expect(page.locator('#rF')).toHaveText('1 kHz');
+	await expect(page.locator('#fTxt')).toHaveText('1 kHz');
 });
 
-test('menu déroulant de la base de temps : clavier et souris', async ({ page }) => {
-	await page.locator('#t-osc').click();
-	await page.locator('#tbAuto').uncheck();
-	const btn = page.locator('.dd .ddb').first();
-	await btn.focus();
-	await page.keyboard.press('ArrowDown');
-	await expect(page.locator('.dd.open')).toHaveCount(1);
-	await page.keyboard.press('ArrowDown');
-	await page.keyboard.press('Enter');
-	await expect(page.locator('.dd.open')).toHaveCount(0);
-	await expect(page.locator('#tbTxt')).not.toContainText('auto');
-	await btn.click();
-	await page.keyboard.press('Escape');
-	await expect(page.locator('.dd.open')).toHaveCount(0);
+test('curseur de la base de temps : réglage manuel par défaut, un cran par flèche', async ({
+	page
+}) => {
+	await expect(page.locator('#tbAuto')).not.toBeChecked();
+	await expect(page.locator('#vsAuto')).not.toBeChecked();
+	await expect(page.locator('#tbTxt')).toHaveText('1 ms / div');
+	await expect(page.locator('#vsTxt')).toHaveText('0,5 u.a. / div');
+	await page.locator('#tb').focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(page.locator('#tbTxt')).toHaveText('2 ms / div');
+	await expect(page.locator('#rF')).toHaveText('440 Hz');
+	await page.locator('#tbAuto').check();
+	await expect(page.locator('#tb')).toBeDisabled();
+	await expect(page.locator('#tbTxt')).toHaveText('1 ms / div');
 });
 
 test('aide : s’ouvre avec ⓘ, se ferme avec Échap', async ({ page }) => {
@@ -90,54 +94,151 @@ test('projection : P entre, Échap sort', async ({ page }) => {
 	await expect(page.locator('#projBtn')).toHaveText(/Projection/);
 });
 
-test('oscilloscope : base de temps manuelle, mémoriser la trace', async ({ page }) => {
-	await page.locator('#t-osc').click();
-	await expect(page.locator('#tbTxt')).toContainText('auto');
+test('oscilloscope : sensibilité manuelle, mémoriser la trace', async ({ page }) => {
 	await page.locator('#tbAuto').uncheck();
 	await expect(page.locator('#tb')).toBeEnabled();
-	await page.locator('#mem').click();
-	await page.locator('#clr').click();
 	await page.locator('#vsAuto').uncheck();
-	await expect(page.locator('#vsTxt')).not.toContainText('auto');
+	await expect(page.locator('#vs')).toBeEnabled();
+	const before = await page.locator('#vsTxt').textContent();
+	await page.locator('#vs').focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(page.locator('#vsTxt')).not.toHaveText(before);
 });
 
 test('spot : désactivé au départ, vitesse en Auto, la trace s’anime', async ({ page }) => {
-	await page.locator('#t-osc').click();
-	await expect(page.locator('#spot')).not.toBeChecked();
+	await expect(page.locator('input[name="disp"][value="trace"]')).toBeChecked();
 	await expect(page.locator('#swAuto')).toBeChecked();
 	await expect(page.locator('#sw')).toBeDisabled();
 	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
 	const still = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).toBe(still); // sans spot, l'écran ne bouge pas
-	await page.locator('#spot').check();
+	await page.locator('input[name="disp"][value="spot"]').check();
 	await expect(page.locator('#sw')).toBeDisabled(); // Auto
 	const a = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).not.toBe(a);
 	await page.locator('#swAuto').uncheck();
 	await expect(page.locator('#sw')).toBeEnabled();
-	await page.locator('#spot').uncheck();
+	await page.locator('input[name="disp"][value="trace"]').check();
 	const b = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).toBe(b);
 });
 
-test('spot : le ralenti est affiché ; le mode réel montre une trace continue', async ({ page }) => {
-	await page.locator('#t-osc').click();
-	await expect(page.locator('#swTxt')).toHaveText('');
-	await page.locator('#spot').check();
-	await expect(page.locator('#swTxt')).toContainText('Ralenti ×');
+test('spot : le mode réel montre une trace continue', async ({ page }) => {
+	await page.locator('input[name="disp"][value="spot"]').check();
 	await page.locator('#swAuto').uncheck();
-	await page.locator('#sw').evaluate((el) => {
-		el.value = 'real';
-		el.dispatchEvent(new Event('change', { bubbles: true }));
-	});
-	await expect(page.locator('#swTxt')).toHaveText('Vitesse réelle');
+	await page.locator('#sw').focus();
+	await page.keyboard.press('End'); // dernier cran : vitesse réelle
+	await expect(page.locator('#swVal')).toHaveText('Réelle');
 	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
 	const a = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).toBe(a); // balayage trop rapide pour être vu : trace fixe
-	await page.locator('#swAuto').check();
-	await expect(page.locator('#swTxt')).toContainText('Ralenti ×');
+});
+
+test('tracés mémorisés : 2 au plus avec légende, ✕ en efface un, croix ou bouton pour tout effacer', async ({
+	page
+}) => {
+	const mem = page.locator('#mem'),
+		lg = page.locator('#refLg');
+	const setF = (f) => typeValue(page, '#fTxt', f);
+	await expect(lg).toBeHidden();
+	await expect(mem).toHaveText('Mémoriser le tracé (0 / 2)');
+	await setF('200');
+	await mem.click();
+	await setF('400');
+	await mem.click();
+	await setF('1000');
+	await expect(lg.locator('li')).toHaveText(['Tracés✕', '1 kHz (en cours)', '200 Hz✕', '400 Hz✕']);
+	await expect(lg.locator('li.s1 i')).toHaveCSS('border-top-style', 'dotted');
+	await expect(mem).toHaveText('Effacer les tracés');
+	await lg.locator('button[data-s="0"]').click();
+	await expect(lg.locator('li')).toHaveCount(3);
+	await expect(mem).toHaveText('Mémoriser le tracé (1 / 2)');
+	await mem.click(); // reprend la place libérée
+	await expect(lg.locator('li.s0')).toContainText('1 kHz');
+	await mem.click(); // plein : efface tout
+	await expect(lg).toBeHidden();
+	await mem.click();
+	await lg.locator('button[data-all]').click(); // la croix de l'en-tête efface tout
+	await expect(lg).toBeHidden();
+	await expect(mem).toHaveText('Mémoriser le tracé (0 / 2)');
+});
+
+test('bruit : pas de bouton Mémoriser ; entrer dans Activités vide l’écran', async ({ page }) => {
+	await page.locator('#mem').click();
+	await expect(page.locator('#refLg')).toBeVisible();
+	await page.locator('#wave').selectOption('white');
+	await expect(page.locator('#mem')).toBeHidden();
+	await page.locator('#wave').selectOption('sine');
+	await expect(page.locator('#mem')).toBeVisible();
+	await page.locator('#t-act').click();
+	await expect(page.locator('#refLg')).toBeHidden();
+	await expect(page.locator('#mem')).toHaveText('Mémoriser le tracé (0 / 2)');
+});
+
+test('affichage : tracé, spot ou les deux (spot sur le tracé estompé)', async ({ page }) => {
+	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
+	const full = await shot();
+	await page.locator('input[name="disp"][value="both"]').check();
+	await expect(page.locator('input[name="disp"][value="trace"]')).not.toBeChecked();
+	const a = await shot();
+	expect(a).not.toBe(full);
+	await page.waitForTimeout(250);
+	expect(await shot()).not.toBe(a); // le spot avance au-dessus du tracé estompé
+});
+
+test('cases Auto recochées d’après l’état (coches restaurées par le navigateur)', async ({
+	page
+}) => {
+	// Simule Firefox qui restaure au rechargement une case décochée sans prévenir l'application.
+	await page.locator('#swAuto').evaluate((e) => (e.checked = false));
+	await page.locator('input[name="disp"][value="spot"]').check();
+	await expect(page.locator('#swAuto')).toBeChecked();
+	await expect(page.locator('#sw')).toBeDisabled();
+	await page.locator('#swAuto').uncheck();
+	await expect(page.locator('#sw')).toBeEnabled();
+});
+
+test('valeurs orange : un clic pour taper la fréquence ou le niveau, Entrée ou sortie valide', async ({
+	page
+}) => {
+	await page.locator('#fTxt').click();
+	const fIn = page.locator('input.valedit');
+	await expect(fIn).toBeFocused();
+	await fIn.fill('2k');
+	await fIn.press('Enter');
+	await expect(page.locator('#fTxt')).toHaveText('2 kHz');
+	const fs = await page.locator('#fs').inputValue();
+
+	// Échap annule, un texte non numérique est ignoré
+	await page.locator('#fTxt').click();
+	await page.locator('input.valedit').fill('500');
+	await page.locator('input.valedit').press('Escape');
+	await expect(page.locator('#fTxt')).toHaveText('2 kHz');
+	await page.locator('#fTxt').click();
+	await page.locator('input.valedit').fill('abc');
+	await page.locator('input.valedit').press('Enter');
+	await expect(page.locator('#fs')).toHaveValue(fs);
+
+	// niveau : validé en quittant le champ, le curseur suit
+	const as = await page.locator('#as').inputValue();
+	await page.locator('#aTxt').click();
+	await page.locator('input.valedit').fill('40');
+	await page.locator('input.valedit').blur();
+	await expect(page.locator('#aTxt')).toHaveText('≈ 40 dB(A)');
+	expect(await page.locator('#as').inputValue()).not.toBe(as);
+});
+
+test('changer de signal ne change pas la hauteur du panneau (ni de l’écran)', async ({ page }) => {
+	const h = () =>
+		page.locator('.panel').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+	await page.evaluate(() => document.fonts.ready);
+	const ref = await h();
+	for (const w of ['triangle', 'white', 'pink', 'brown', 'blue', 'violet', 'grey', 'sine']) {
+		await page.locator('#wave').selectOption(w);
+		expect(await h(), w).toBe(ref);
+	}
 });

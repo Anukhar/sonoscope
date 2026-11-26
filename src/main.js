@@ -12,7 +12,6 @@ import { initSpot } from './spot.js';
 import { drawScope } from './scope.js';
 import { st } from './state.js';
 import { initDownload } from './ui/download.js';
-import { initDropdowns } from './ui/dropdowns.js';
 import { initHelp } from './ui/help.js';
 import { initPanelTabs, initProjection, stackPanels } from './ui/layout.js';
 import { initScopeControls } from './ui/scope-controls.js';
@@ -28,7 +27,7 @@ const spot = initSpot({ st, draw });
 
 const generator = initGenerator({ st, update, endSweep: () => activities.endSweep() });
 const { setF, setA, setWave, start, stop, tbNow, vsNow } = generator;
-const { setExam } = initScopeControls({ st, update, draw });
+const { setExam, renderTraces, resetScreen } = initScopeControls({ st, update, draw });
 const sigAt = (t) => signalAt(st, t, noise);
 initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => activities.measure.ptFull(on) });
 
@@ -50,7 +49,6 @@ const activities = initActivities({
 	fitLabels: friezes.fitLabels
 });
 const readouts = initReadouts({ st, isCalibrated: generator.isCalibrated });
-const dropdowns = initDropdowns();
 
 const redrawAll = () => {
 	friezes.fitLabels();
@@ -60,7 +58,7 @@ initTheme({ redraw: redrawAll });
 initHelp();
 initDownload();
 initShortcuts({ st, setF, setA });
-initPanelTabs({ st, setExam, syncDbTop: activities.tabs.syncDbTop });
+initPanelTabs({ st, setExam, resetScreen, syncDbTop: activities.tabs.syncDbTop });
 initProjection({
 	redraw: () => {
 		redrawAll();
@@ -81,7 +79,7 @@ function update() {
 	readouts.render(L);
 	friezes.update(L);
 	activities.measure.render();
-	dropdowns.sync();
+	renderTraces();
 	spot.sync();
 	draw();
 }

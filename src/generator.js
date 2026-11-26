@@ -15,19 +15,22 @@ import {
 	rel,
 	s2f
 } from './lib/scales.js';
-import { SWEEPS, currentSweep, realSweep, slowdown } from './lib/spot.js';
+import { SWEEPS, currentSweep } from './lib/spot.js';
 import { KINDS, VLAB, kindOf } from './lib/waves.js';
 import { NZA } from './noise-tables.js';
-import { cal, resetCal, saveCal } from './state.js';
-import { $, renderList, setChecked } from './dom.js';
-import { HEARING_HIGH, HEARING_LOW } from './lib/hearing.js';
+import { cal, clearCal, saveCal } from './state.js';
+import { $, renderList } from './dom.js';
+import { amplitudeForLevel, parseTyped } from './lib/typed.js';
+import { makeEditable } from './ui/inline-edit.js';
 
 const PRESETS = [10, 20, 320, 440, 2000, 15000, 20000, 22000];
-const PRESET_GROUPS = [
-	['Infrasons', PRESETS.filter((p) => p < HEARING_LOW)],
-	['Audibles', PRESETS.filter((p) => p >= HEARING_LOW && p <= HEARING_HIGH)],
-	['Ultrasons', PRESETS.filter((p) => p > HEARING_HIGH)]
-];
+
+// Cran d'un curseur : indice du calibre dans sa liste (erreur si la valeur n'en fait pas partie).
+function stepOf(list, v, name) {
+	const i = list.indexOf(v);
+	if (i < 0) throw new RangeError(`${name} : valeur parmi ${list} attendue (reçu ${v})`);
+	return i;
+}
 
 // env = { st, update, endSweep } ; endSweep() interrompt un balayage de l'âge en cours.
 export function initGenerator({ st, update, endSweep }) {
@@ -35,24 +38,14 @@ export function initGenerator({ st, update, endSweep }) {
 	const calKey = () => (isNoise(st.wave) ? st.wave : 'sine');
 	const isCalibrated = () => Boolean(cal[calKey()]?.ok);
 
-	// --- listes de réglages et fréquences de référence
-	renderList('vs', VSS, (v) => `<option value="${v}">${nf(v, 1)} u.a. / div</option>`);
-	$('sw').innerHTML =
-		SWEEPS.map((v) => `<option value="${v}">${nf(v, 1)} s / écran</option>`).join('') +
-		'<option value="real">Réel (10 × base de temps)</option>';
-	renderList('tb', TBS, (v) => `<option value="${v}">${fmtT(v)} / div</option>`);
-	$('presets').innerHTML = PRESET_GROUPS.map(
-		([t, list]) =>
-			`<div class="pgr"><span>${t}</span><div class="row chips">${list
-				.map(
-					(p) =>
-						`<button type="button" data-f="${p}"${t !== 'Audibles' ? ' class="out"' : ''}>${fmtF(p)}</button>`
-				)
-				.join('')}</div></div>`
-	).join('');
+	// --- curseurs à crans des réglages (la position est l'indice du calibre) et fréquences de référence
+	$('tb').max = TBS.length - 1;
+	$('vs').max = VSS.length - 1;
+	$('sw').max = SWEEPS.length; // dernier cran : vitesse réelle
+	renderList('presets', PRESETS, (p) => `<button type="button" data-f="${p}">${fmtF(p)}</button>`);
 
 	// --- fréquence et intensité
-	// from : origine du changement ('slider', 'num', 'sweep') pour ne pas réécrire le champ modifié.
+	// from : origine du changement ('slider', 'sweep') pour ne pas réécrire le curseur déplacé.
 	function setF(f, from) {
 		const n = Number(f);
 		if (!Number.isFinite(n))
@@ -60,7 +53,6 @@ export function initGenerator({ st, update, endSweep }) {
 		if (from !== 'sweep' && st.sweep) endSweep();
 		st.f = Math.min(FMAX, Math.max(FMIN, n));
 		if (from !== 'slider') $('fs').value = f2s(st.f);
-		if (from !== 'num') $('fn').value = Math.round(st.f);
 		if (from !== 'sweep') audio.applyFrequency();
 		update();
 	}
@@ -73,64 +65,68 @@ export function initGenerator({ st, update, endSweep }) {
 		update();
 	}
 	$('fs').addEventListener('input', (e) => setF(s2f(Number(e.target.value)), 'slider'));
-	$('fn').addEventListener('change', (e) => {
-		const v = Number(String(e.target.value).replace(',', '.'));
-		if (e.target.value === '' || !(v > 0)) $('fn').value = Math.round(st.f);
-		else setF(v, 'num');
-	});
-	$('fn').addEventListener('keydown', (e) => {
-		if (e.key === 'Enter') e.target.blur();
-	});
 	$('presets').addEventListener('click', (e) => {
 		const b = e.target.closest('button');
 		if (b) setF(b.dataset.f);
 	});
 	$('as').addEventListener('input', (e) => setA(100 * 10 ** (Number(e.target.value) / 20)));
 
-	// --- forme d'onde : famille (pur, complexe, bruit) puis variante
-	const lastVariant = { pur: 'sine', complexe: 'triangle', bruit: 'white' };
+	// --- valeurs modifiables au clavier : fréquence (« 2k » = 2000 Hz) et niveau en dB(A)
+	const fEdit = makeEditable($('fTxt'), {
+		label: 'Fréquence en hertz',
+		current: () => (isNoise(st.wave) ? null : String(Math.round(st.f))),
+		commit: (text) => {
+			const v = parseTyped(text, { kilo: true });
+			if (v !== null && v > 0) setF(v);
+		}
+	});
+	const aEdit = makeEditable($('aTxt'), {
+		label: 'Niveau sonore en dB(A)',
+		current: () => {
+			const L = levelDBA(st, cal, NZA);
+			return typeof L === 'number' ? String(Math.round(L)) : null;
+		},
+		commit: (text) => {
+			const v = parseTyped(text),
+				L100 = levelDBA({ ...st, a: 100 }, cal, NZA);
+			if (v !== null && typeof L100 === 'number') setA(amplitudeForLevel(v, L100));
+		}
+	});
+
+	// --- forme d'onde : liste déroulante groupée par famille (son pur, son complexe, bruit)
+	const FAMILY = { pur: 'Son pur', complexe: 'Son complexe', bruit: 'Bruit' };
+	$('wave').innerHTML = Object.entries(KINDS)
+		.map(
+			([k, waves]) =>
+				`<optgroup label="${FAMILY[k]}">${waves
+					.map(
+						(w) =>
+							`<option value="${w}">${FAMILY[k]} · ${w === 'sine' ? 'Sinusoïde' : VLAB[w]}</option>`
+					)
+					.join('')}</optgroup>`
+		)
+		.join('');
 	function setWave(v) {
+		kindOf(v); // erreur explicite pour un signal inconnu
 		const was = st.wave;
 		st.wave = v;
-		lastVariant[kindOf(v)] = v;
 		if (st.playing && (isNoise(was) || isNoise(v))) {
 			stop();
 			start();
 		} else audio.applyWave();
 		update();
 	}
-	function renderWave() {
-		const k = kindOf(st.wave);
-		setChecked('#kind button', (b) => b.dataset.k === k);
-		$('variant').hidden = k === 'pur';
-		$('variant').innerHTML =
-			k === 'pur'
-				? ''
-				: KINDS[k]
-						.map(
-							(w) =>
-								`<button type="button" role="radio" data-w="${w}" aria-checked="${w === st.wave}">${VLAB[w]}</button>`
-						)
-						.join('');
-	}
-	$('kind').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (b) setWave(lastVariant[b.dataset.k]);
-	});
-	$('variant').addEventListener('click', (e) => {
-		const b = e.target.closest('button');
-		if (b) setWave(b.dataset.w);
-	});
+	$('wave').addEventListener('change', (e) => setWave(e.target.value));
 
 	// --- oscilloscope : base de temps et sensibilité, manuelles ou automatiques
 	const tbNow = () => currentTimebase(st);
 	const vsNow = () => currentSensitivity(st);
-	$('tb').addEventListener('change', (e) => {
-		st.tb = Number(e.target.value);
+	$('tb').addEventListener('input', (e) => {
+		st.tb = TBS[Number(e.target.value)];
 		update();
 	});
-	$('vs').addEventListener('change', (e) => {
-		st.vs = Number(e.target.value);
+	$('vs').addEventListener('input', (e) => {
+		st.vs = VSS[Number(e.target.value)];
 		update();
 	});
 	$('tbAuto').addEventListener('change', (e) => {
@@ -146,15 +142,25 @@ export function initGenerator({ st, update, endSweep }) {
 		update();
 	});
 
-	// --- spot : balayage animé, de vitesse manuelle ou automatique
-	$('spot').addEventListener('change', (e) => {
-		st.spot = e.target.checked;
-		st.spotPhase = 0;
-		update();
-	});
-	$('sw').addEventListener('change', (e) => {
-		st.swReal = e.target.value === 'real';
-		if (!st.swReal) st.sw = Number(e.target.value);
+	// --- affichage : tracé seul, spot seul ou les deux (le spot avance sur le tracé estompé)
+	const DISP = { trace: [true, false], spot: [false, true], both: [true, true] };
+	const dispOf = () => (st.trace && st.spot ? 'both' : st.spot ? 'spot' : 'trace');
+	document.querySelectorAll('input[name="disp"]').forEach((r) =>
+		r.addEventListener('change', (e) => {
+			const d = DISP[e.target.value];
+			if (!d)
+				throw new RangeError(`affichage : trace, spot ou both attendu (reçu ${e.target.value})`);
+			const wasSpot = st.spot;
+			[st.trace, st.spot] = d;
+			if (st.spot && !wasSpot) st.spotPhase = 0;
+			update();
+		})
+	);
+	// --- vitesse du balayage du spot, manuelle ou automatique
+	$('sw').addEventListener('input', (e) => {
+		const i = Number(e.target.value);
+		st.swReal = i === SWEEPS.length;
+		if (!st.swReal) st.sw = SWEEPS[i];
 		update();
 	});
 	$('swAuto').addEventListener('change', (e) => {
@@ -165,24 +171,62 @@ export function initGenerator({ st, update, endSweep }) {
 		update();
 	});
 
-	// --- étalonnage au sonomètre (un par type de signal)
+	// --- étalonnage au sonomètre (un par type de signal), dans une fenêtre
+	function setCalDialog(open) {
+		$('calDlg').hidden = !open;
+		if (open) {
+			// La dernière valeur saisie reste dans le champ : une nouvelle mesure la remplace.
+			$('calIn').value = isCalibrated() ? String(cal[calKey()].m) : '';
+			syncCalClear();
+			$('calIn').focus();
+			$('calIn').select();
+		} else $('calOpen').focus();
+	}
+	$('calOpen').addEventListener('click', () => setCalDialog(true));
+	$('calX').addEventListener('click', () => setCalDialog(false));
+	$('calDlg').addEventListener('click', (e) => {
+		if (e.target === $('calDlg')) setCalDialog(false);
+	});
+	$('calDlg').addEventListener('keydown', (e) => {
+		if (e.key === 'Escape') {
+			e.kbHandled = true;
+			setCalDialog(false);
+		} else if (e.key === 'Enter' && e.target === $('calIn')) {
+			// Sans preventDefault, l'Entrée rouvrirait la fenêtre sur le bouton qui reprend le focus.
+			e.preventDefault();
+			$('calBtn').click();
+		}
+	});
 	$('calBtn').addEventListener('click', () => {
 		const m = Number($('calIn').value),
 			k = calKey();
 		if (!m || st.a <= 0) return;
-		cal[k] = { L: m - 20 * Math.log10(st.a / 100) - (k === 'sine' ? AW(st.f) : 0), ok: true };
+		cal[k] = {
+			L: m - 20 * Math.log10(st.a / 100) - (k === 'sine' ? AW(st.f) : 0),
+			m, // valeur lue au sonomètre, affichée sur le bouton
+			ok: true
+		};
 		saveCal();
+		setCalDialog(false);
 		update();
 	});
-	$('calReset').addEventListener('click', () => {
-		resetCal();
+	const syncCalClear = () => ($('calInX').hidden = $('calIn').value === '');
+	$('calIn').addEventListener('input', syncCalClear);
+	$('calInX').addEventListener('click', () => {
+		$('calIn').value = '';
+		syncCalClear();
+		$('calIn').focus();
+	});
+	$('calDel').addEventListener('click', () => {
+		clearCal(calKey());
 		update();
 	});
 
 	// --- son
 	async function start() {
 		try {
-			await audio.start();
+			// Faux si un arrêt est arrivé pendant la reprise du contexte audio : le son reste coupé.
+			if (!(await audio.start())) return;
 			st.playing = true;
 		} catch (err) {
 			console.error('Son indisponible :', err);
@@ -216,7 +260,9 @@ export function initGenerator({ st, update, endSweep }) {
 		render() {
 			const f = st.f,
 				nz = isNoise(st.wave);
-			renderWave();
+			$('wave').value = st.wave;
+			fEdit.sync();
+			aEdit.sync();
 			$('fTxt').textContent = nz ? '—' : fmtF(f);
 			$('nzNote').hidden = !nz;
 			if (nz) $('nzDesc').textContent = noiseDescription(st.wave);
@@ -229,26 +275,28 @@ export function initGenerator({ st, update, endSweep }) {
 				);
 			$('as').value = rel(st.a);
 			$('calSt').textContent = calibrationNote(isCalibrated(), nz);
+			// Valeur mesurée (en bleu) pour le type de signal joué, ou « – dB(A) » sans mesure.
+			const measured = isCalibrated() ? cal[calKey()].m : null;
+			$('calVal').textContent = measured === null ? '– dB(A)' : `${nf(measured, 1)} dB(A)`;
+			$('calDel').hidden = measured === null;
 			const tb = tbNow(),
 				vs = vsNow();
-			$('tbTxt').textContent = fmtT(tb) + ' / div' + (st.tbAuto ? ' (auto)' : '');
-			$('vsTxt').textContent = nf(vs, 1) + ' u.a. / div' + (st.vsAuto ? ' (auto)' : '');
-			$('tb').value = String(tb);
+			$('tbTxt').textContent = fmtT(tb) + ' / div';
+			$('vsTxt').textContent = nf(vs, 1) + ' u.a. / div';
+			$('tb').value = String(stepOf(TBS, tb, 'base de temps'));
 			$('tb').disabled = st.tbAuto;
-			$('vs').value = String(vs);
+			// Cases recochées d'après l'état : Firefox restaure les anciennes coches au rechargement.
+			$('tbAuto').checked = st.tbAuto;
+			$('vsAuto').checked = st.vsAuto;
+			$('swAuto').checked = st.swAuto;
+			$('vs').value = String(stepOf(VSS, vs, 'sensibilité'));
 			$('vs').disabled = st.vsAuto;
-			$('spot').checked = st.spot;
-			const real = st.spot && st.swReal && !st.swAuto,
-				sweep = real ? realSweep(tb) : currentSweep(st),
-				ratio = slowdown(sweep, tb);
-			$('sw').value = real ? 'real' : String(currentSweep(st));
-			$('swTxt').textContent = !st.spot
-				? ''
-				: real || Math.abs(ratio - 1) < 0.005
-					? 'Vitesse réelle'
-					: ratio > 1
-						? `Ralenti × ${nf(ratio, ratio < 10 ? 1 : 0)}`
-						: `Accéléré × ${nf(1 / ratio, 1 / ratio < 10 ? 1 : 0)}`;
+			document.querySelector(`input[name="disp"][value="${dispOf()}"]`).checked = true;
+			const real = st.spot && st.swReal && !st.swAuto;
+			$('sw').value = String(
+				real ? SWEEPS.length : stepOf(SWEEPS, currentSweep(st), 'vitesse du balayage')
+			);
+			$('swVal').textContent = real ? 'Réelle' : `${nf(currentSweep(st), 1)} s / écran`;
 			$('sw').disabled = st.swAuto || !st.spot;
 			$('swAuto').disabled = !st.spot;
 			$('playAct').textContent = st.playing ? '■ Arrêter' : '▶ Démarrer';

@@ -21,7 +21,7 @@ export const NDESC = {
 	brown: 'Énergie surtout dans les graves : un grondement, comme des vagues ou un orage lointain.',
 	blue: "Plus d'énergie dans les aigus que le bruit blanc : un sifflement.",
 	violet: 'Énergie très concentrée dans les aigus : un chuintement très aigu.',
-	grey: "Corrigé pour que l'oreille perçoive toutes les fréquences avec la même force (ici d'après la pondération A)."
+	grey: "Corrigé pour que l'oreille perçoive toutes les fréquences aussi fort (pondération A)."
 };
 
 // Famille d'un signal : 'pur', 'complexe' ou 'bruit'.

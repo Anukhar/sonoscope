@@ -88,25 +88,39 @@ test('Audiogramme : le graphique remplace l’écran, une réponse donne la corr
 	await expect(page.locator('#audScore')).toHaveText('0 / 0');
 });
 
-test('calibration : valeur mémorisée, puis réinitialisée', async ({ page }) => {
-	await page.locator('#t-osc').click();
-	await page.locator('#regSeg button[data-r="niv"]').click();
-	await expect(page.locator('#calSt')).toContainText('indicatives');
+test('calibration : fenêtre, valeur gardée dans le champ, croix pour effacer', async ({ page }) => {
+	await expect(page.locator('#calVal')).toHaveText('– dB(A)');
+	await expect(page.locator('#calDel')).toBeHidden();
 	await expect(page.locator('#rL')).toContainText('≈');
-	await page.locator('#calIn').fill('70');
-	await page.locator('#calBtn').click();
-	await expect(page.locator('#calSt')).toContainText('mesure au sonomètre');
+	await page.locator('#calOpen').click();
+	await expect(page.locator('#calDlg')).toBeVisible();
+	await expect(page.locator('#calSt')).toContainText('indicatives');
+	await page.locator('#calIn').fill('72');
+	await page.locator('#calIn').press('Enter');
+	await expect(page.locator('#calDlg')).toBeHidden();
+	await expect(page.locator('#calVal')).toHaveText('72 dB(A)');
+	await expect(page.locator('#calDel')).toBeVisible();
 	await expect(page.locator('#rL')).not.toContainText('≈');
 	const level = await page.locator('#rL').textContent();
 
 	await page.reload();
-	await page.locator('#t-osc').click();
-	await page.locator('#regSeg button[data-r="niv"]').click();
-	await expect(page.locator('#calSt')).toContainText('mesure au sonomètre');
+	await expect(page.locator('#calVal')).toHaveText('72 dB(A)');
 	await expect(page.locator('#rL')).toHaveText(level);
 
-	await page.locator('#calReset').click();
-	await expect(page.locator('#calSt')).toContainText('indicatives');
+	// la fenêtre garde la dernière valeur ; la croix du champ le vide
+	await page.locator('#calOpen').click();
+	await expect(page.locator('#calSt')).toContainText('mesure au sonomètre');
+	await expect(page.locator('#calIn')).toHaveValue('72');
+	await page.locator('#calInX').click();
+	await expect(page.locator('#calIn')).toHaveValue('');
+	await expect(page.locator('#calInX')).toBeHidden();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#calDlg')).toBeHidden();
+
+	// la croix à côté de la valeur efface la calibration
+	await page.locator('#calDel').click();
+	await expect(page.locator('#calVal')).toHaveText('– dB(A)');
+	await expect(page.locator('#calDel')).toBeHidden();
 	await expect(page.locator('#rL')).toContainText('≈');
 });
 
@@ -223,6 +237,41 @@ test('les valeurs ne sont cachées que dans Activités', async ({ page }) => {
 	await expect(page.locator('#rF')).toHaveText('?');
 	await page.locator('#t-gen').click();
 	await expect(page.locator('#rF')).toHaveText('440 Hz');
-	await page.locator('#t-osc').click();
-	await expect(page.locator('#rF')).toHaveText('440 Hz');
+});
+
+// Compte les sources audio démarrées et pas encore arrêtées (oscillateurs et bruits en boucle).
+const countSources = (page) =>
+	page.addInitScript(() => {
+		window.__sources = 0;
+		// Firefox définit start / stop sur chaque type de source, pas sur leur parent commun.
+		for (const P of [OscillatorNode.prototype, AudioBufferSourceNode.prototype]) {
+			const start = P.start,
+				stop = P.stop;
+			P.start = function (...a) {
+				window.__sources++;
+				this.__on = true;
+				return start.apply(this, a);
+			};
+			P.stop = function (...a) {
+				if (this.__on) window.__sources--;
+				this.__on = false;
+				return stop.apply(this, a);
+			};
+		}
+	});
+
+test('un seul son à la fois : signaux mystère enchaînés et double clic sur ▶', async ({ page }) => {
+	await countSources(page);
+	await page.reload();
+	await goActivity(page, 'sob');
+	for (let i = 0; i < 12; i++) await page.locator('#sobNew').click({ delay: 0 });
+	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
+	await expect.poll(() => page.evaluate(() => window.__sources)).toBe(1);
+
+	await page.locator('#play').click(); // arrêt
+	await expect.poll(() => page.evaluate(() => window.__sources)).toBe(0);
+	await page.locator('#play').dblclick();
+	await page.waitForTimeout(200);
+	const n = await page.evaluate(() => window.__sources);
+	expect(n).toBeLessThanOrEqual(1);
 });

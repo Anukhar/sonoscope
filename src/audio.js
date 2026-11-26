@@ -17,11 +17,30 @@ export function createAudio(st) {
 	// Un bruit est une source en boucle, sans fréquence ni forme d'onde réglables.
 	const hasOscillator = () => osc !== null && Boolean(osc.frequency);
 
+	let stops = 0; // nombre d'arrêts demandés : un démarrage en attente ignore la suite s'il a changé
+
+	// Coupe la source en cours avec un fondu court.
+	function stopSource() {
+		stops++;
+		if (!osc) return;
+		const o = osc,
+			g = gain,
+			t = ctx.currentTime;
+		g.gain.setTargetAtTime(0, t, SMOOTH);
+		o.stop(t + 0.15);
+		osc = null;
+	}
+
 	return {
-		// Démarre le son (lève une erreur si l'audio est indisponible).
+		// Démarre le son (lève une erreur si l'audio est indisponible) ; retourne faux si un arrêt est
+		// demandé pendant la reprise du contexte. Une source déjà en cours est coupée d'abord :
+		// il n'y a jamais deux sons superposés.
 		async start() {
+			const asked = stops;
 			if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
 			if (ctx.state === 'suspended') await ctx.resume();
+			if (stops !== asked) return false;
+			stopSource();
 			gain = ctx.createGain();
 			if (isNoise(st.wave)) {
 				const sr = ctx.sampleRate,
@@ -39,16 +58,10 @@ export function createAudio(st) {
 			osc.connect(gain).connect(ctx.destination);
 			osc.start();
 			gain.gain.setTargetAtTime(outGain(), ctx.currentTime, SMOOTH);
+			return true;
 		},
 		// Coupe le son avec un fondu court.
-		stop() {
-			if (!osc) return;
-			const o = osc,
-				t = ctx.currentTime;
-			gain.gain.setTargetAtTime(0, t, SMOOTH);
-			o.stop(t + 0.15);
-			osc = null;
-		},
+		stop: stopSource,
 		hasOscillator,
 		now: () => (ctx ? ctx.currentTime : null),
 		// Applique st.f (et le gain, car il dépend de la fréquence) au son en cours.

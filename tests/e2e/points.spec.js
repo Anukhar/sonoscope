@@ -8,6 +8,8 @@ test.beforeEach(async ({ page }) => {
 	await page.locator('#t-act').click();
 	await openActivity(page, 'freq');
 	await expect(page.locator('#actFreq')).toBeVisible();
+	// les clics sont donnés en coordonnées : l'écran doit être entièrement dans la fenêtre
+	await page.locator('#fig').evaluate((el) => el.scrollIntoView({ block: 'center' }));
 });
 
 // Clic à une fraction de la largeur de l'écran de l'oscilloscope, à mi-hauteur.
@@ -144,4 +146,15 @@ test('fréquence secrète : fixe la fréquence sans l’afficher', async ({ page
 	await expect(page.locator('#fSec2')).toHaveValue('');
 	await page.locator('#exBtn').click();
 	await expect(page.locator('#rF')).toHaveText('1 kHz');
+});
+
+test("mode d'emploi des points : dans l'activité, effacé dès le premier point", async ({
+	page
+}) => {
+	await expect(page.locator('#curTxt')).toBeVisible();
+	await expect(page.locator('#curTxt')).toContainText('Clic gauche');
+	await clickAt(page, 0.5);
+	await expect(page.locator('#curTxt')).toBeHidden();
+	await page.locator('#ptsClr').click();
+	await expect(page.locator('#curTxt')).toBeVisible();
 });

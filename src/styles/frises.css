@@ -1,18 +1,4 @@
 /* Échelle des niveaux, frise des sources et des animaux. */
-.scale {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 6px 18px;
-	color: var(--ink);
-	font-size: 15px;
-	margin-top: 10px;
-}
-.scale b {
-	color: var(--set);
-	font-weight: 600;
-	white-space: nowrap;
-}
 .spech {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -249,20 +235,6 @@
 	white-space: nowrap;
 	font-style: italic;
 	color: var(--muted);
-}
-.scale .curhint {
-	align-self: center;
-	font-size: inherit;
-	white-space: normal;
-	flex: 1 1 220px;
-	text-align: right;
-}
-.scale .curhint > span {
-	display: inline-block;
-	white-space: nowrap;
-}
-.scale .curhint > span + span {
-	margin-left: 1.4em;
 }
 #dbTop:has(.frise.open) {
 	border-bottom-left-radius: 0;

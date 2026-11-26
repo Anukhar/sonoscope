@@ -152,6 +152,7 @@
 						</div>
 						<div class="fig" id="fig">
 							<canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
+							<ul class="reflg" id="refLg" aria-label="Légende des tracés" hidden></ul>
 							<div class="audg" id="audg" aria-label="Audiogramme"></div>
 							<div class="limg" id="limg" aria-label="Résultat : limites du matériel"></div>
 							<div class="blind" aria-live="polite">
@@ -202,13 +203,9 @@
 							></i>
 							<div class="frise" id="frise" aria-label="Sources de sons et animaux"></div>
 						</div>
-						<div class="scale">
-							<span>Horizontal : <b id="tbTxt">–</b></span>
-							<span>Vertical : <b id="vsTxt">–</b></span>
-							<span class="curhint" id="curTxt"
-								><span>Clic gauche : placer, déplacer</span
-								><span>Clic droit : modifier, supprimer</span></span
-							>
+						<div class="presbar noex" id="presGrp">
+							<span class="presl">Fréquences de référence</span>
+							<div class="chips" id="presets"></div>
 						</div>
 					</div>
 
@@ -248,16 +245,7 @@
 								aria-selected="true"
 								aria-controls="p-gen"
 							>
-								Générateur
-							</button>
-							<button
-								type="button"
-								role="tab"
-								id="t-osc"
-								aria-selected="false"
-								aria-controls="p-osc"
-							>
-								Réglages
+								Instrument
 							</button>
 							<button
 								type="button"
@@ -272,19 +260,10 @@
 
 						<div class="pane" role="tabpanel" id="p-gen" aria-labelledby="t-gen">
 							<div class="grp">
-								<div class="lab">Type de signal</div>
-								<div class="seg" id="kind" role="radiogroup" aria-label="Type de signal">
-									<button type="button" role="radio" data-k="pur">Son pur</button>
-									<button type="button" role="radio" data-k="complexe">Son complexe</button>
-									<button type="button" role="radio" data-k="bruit">Bruit</button>
+								<div class="lab wavel">
+									<label for="wave">Type de signal</label
+									><select id="wave"></select>
 								</div>
-								<div
-									class="seg sub"
-									id="variant"
-									role="radiogroup"
-									aria-label="Variante"
-									hidden
-								></div>
 							</div>
 							<div class="grp noex">
 								<div class="lab">
@@ -292,24 +271,9 @@
 								</div>
 								<div class="fctl" id="fctl">
 									<input type="range" id="fs" min="0" max="1000" step="1" />
-									<div class="frow">
-										<input
-											type="number"
-											id="fn"
-											min="10"
-											max="22000"
-											step="1"
-											aria-label="Fréquence en hertz"
-										/><span>Hz</span>
-									</div>
 								</div>
 								<div id="nzNote" hidden>
 									<p class="warn" style="margin: 0"><b id="nzDesc"></b></p>
-									<p class="warn" style="margin: 6px 0 0">
-										Un bruit mélange de nombreuses fréquences en même temps : il n'a ni fréquence
-										unique, ni période, ni hauteur. Choisis « Son pur » ou « Son complexe » pour
-										régler la fréquence.
-									</p>
 								</div>
 								<p class="warn" id="nyq" style="margin: 0" hidden>
 									Au-delà d'environ 22 kHz, l'ordinateur ne peut pas émettre de son : l'onde est
@@ -339,86 +303,77 @@
 								</div>
 								<input type="range" id="as" min="-60" max="0" step="1" value="-6" />
 							</div>
-							<div class="grp noex" id="presGrp">
-								<div class="lab">Fréquences de référence</div>
-								<div id="presets"></div>
-							</div>
-						</div>
-
-						<div class="pane" role="tabpanel" id="p-osc" aria-labelledby="t-osc" hidden>
 							<div class="grp">
-								<div class="lab">Réglage</div>
-								<div class="seg" id="regSeg" role="radiogroup" aria-label="Réglage">
-									<button type="button" role="radio" data-r="osc" aria-checked="true">
-										Oscilloscope
-									</button>
-									<button type="button" role="radio" data-r="niv" aria-checked="false">
-										Niveau
-									</button>
+								<div class="lab">Oscilloscope</div>
+								<div
+									class="sctl"
+									id="scopeCtl"
+									role="group"
+									aria-label="Réglages de l'oscilloscope"
+								>
+									<div class="knob">
+										<div class="lab kh">
+											<label for="tb">Base de temps (horizontal)</label
+											><b class="kval" id="tbTxt">–</b
+											><label class="auto"><input type="checkbox" id="tbAuto" /> Auto</label>
+										</div>
+										<input type="range" id="tb" min="0" step="1" />
+									</div>
+									<div class="knob">
+										<div class="lab kh">
+											<label for="vs">Sensibilité verticale</label><b class="kval" id="vsTxt">–</b
+											><label class="auto"><input type="checkbox" id="vsAuto" /> Auto</label>
+										</div>
+										<input type="range" id="vs" min="0" step="1" />
+									</div>
+									<div class="knob">
+										<div class="lab disp" role="radiogroup" aria-label="Affichage de la courbe">
+											<label class="auto"
+												><input type="radio" name="disp" value="trace" checked /> Tracé</label
+											><label class="auto"
+												><input type="radio" name="disp" value="spot" /> Spot (balayage
+												animé)</label
+											><label class="auto"
+												><input type="radio" name="disp" value="both" /> Les deux</label
+											>
+										</div>
+										<div class="swbox">
+											<div class="lab kh">
+												<label for="sw">Vitesse du balayage</label><b class="kval" id="swVal">–</b
+												><label class="auto"
+													><input type="checkbox" id="swAuto" checked /> Auto</label
+												>
+											</div>
+											<input type="range" id="sw" min="0" step="1" />
+										</div>
+									</div>
 								</div>
 							</div>
-							<div class="regp" id="reg-osc">
-								<div class="grp">
-									<div class="lab">
-										<label for="tb">Base de temps (horizontal)</label>
-										<label class="auto"><input type="checkbox" id="tbAuto" checked /> Auto</label>
-									</div>
-									<select id="tb"></select>
-								</div>
-								<div class="grp">
-									<div class="lab">
-										<label for="vs">Sensibilité verticale</label>
-										<label class="auto"><input type="checkbox" id="vsAuto" checked /> Auto</label>
-									</div>
-									<select id="vs"></select>
-								</div>
-								<div class="grp">
-									<div class="lab">
-										<label class="auto"
-											><input type="checkbox" id="spot" /> Spot (balayage animé)</label
-										>
-									</div>
-									<div class="lab">
-										<label for="sw">Vitesse du balayage</label>
-										<label class="auto"><input type="checkbox" id="swAuto" checked /> Auto</label>
-									</div>
-									<select id="sw"></select>
-									<p class="warn" id="swTxt" style="margin: 0"></p>
-								</div>
-								<div class="grp">
-									<div class="lab">Comparer deux sons</div>
-									<div class="seg sub two">
-										<button type="button" id="mem">Mémoriser la trace</button>
-										<button type="button" id="clr">Tout effacer</button>
-									</div>
-									<p class="warn" style="margin: 0">
-										La trace mémorisée reste affichée en pointillés violets.
-									</p>
-								</div>
+							<div class="calrow">
+								<button type="button" id="calOpen" aria-haspopup="dialog" aria-describedby="calVal">
+									Calibration au sonomètre</button
+								><span class="calv"
+									><b id="calVal">– dB(A)</b
+									><button
+										type="button"
+										id="calDel"
+										class="ghost"
+										aria-label="Effacer la calibration de ce type de signal"
+										title="Effacer la calibration"
+										hidden
+									>
+										✕
+									</button></span
+								>
 							</div>
-							<div class="regp" id="reg-niv" hidden>
-								<div class="grp">
-									<p class="warn" id="calSt" style="margin: 0"></p>
-									<p class="warn" style="margin: 0">
-										Lance le son, mesure au sonomètre là où sont les élèves, puis saisis la valeur
-										lue.
-									</p>
-									<div class="frow">
-										<input
-											type="number"
-											id="calIn"
-											min="20"
-											max="130"
-											step="0.5"
-											placeholder="Valeur lue"
-											aria-label="Valeur lue au sonomètre en dB(A)"
-										/><span>dB(A)</span>
-										<button type="button" id="calBtn">Calibrer</button>
-									</div>
-									<button type="button" id="calReset" class="linkish">
-										Annuler la calibration
-									</button>
-								</div>
+							<div class="knob trace">
+								<button
+									type="button"
+									id="mem"
+									title="Garde la courbe en pointillés pour la comparer au son suivant (2 tracés au plus)."
+								>
+									Mémoriser le tracé
+								</button>
 							</div>
 						</div>
 
@@ -503,6 +458,10 @@
 												<span>Points de mesure</span
 												><button type="button" id="ptsClr" class="ghost">Effacer les points</button>
 											</div>
+											<p class="curhint" id="curTxt">
+												<span>Clic gauche sur l'écran : placer, déplacer un point</span
+												><span>Clic droit sur un point : modifier, supprimer</span>
+											</p>
 											<div class="plist" id="plist"></div>
 											<button
 												type="button"
@@ -930,6 +889,36 @@
 			</div>
 		</div>
 
+		<div class="modal" id="calDlg" role="dialog" aria-modal="true" aria-labelledby="calT" hidden>
+			<div class="mbox calbox">
+				<div class="mhead">
+					<h2 id="calT">Calibration au sonomètre</h2>
+					<button type="button" id="calX" class="ghost" aria-label="Fermer">✕</button>
+				</div>
+				<div class="mbody">
+					<p class="warn" id="calSt"></p>
+					<p class="warn">
+						Lance le son, mesure au sonomètre là où sont les élèves, puis saisis la valeur lue.
+					</p>
+					<div class="frow">
+						<span class="clr"
+							><input
+								type="number"
+								id="calIn"
+								min="20"
+								max="130"
+								step="0.5"
+								placeholder="Valeur lue"
+								aria-label="Valeur lue au sonomètre en dB(A)"
+							/><button type="button" id="calInX" class="ghost" aria-label="Vider le champ" hidden>
+								✕
+							</button></span
+						><span>dB(A)</span>
+						<button type="button" id="calBtn">Calibrer</button>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
 			<div class="mbox">
 				<div class="mhead">
@@ -959,8 +948,8 @@
 						<h3>Expérience de base : comparer deux sons</h3>
 						<ul>
 							<li>
-								Jouez un premier son, puis <b>Réglages › Mémoriser la trace</b> : la courbe reste
-								affichée en pointillés violets.
+								Jouez un premier son, puis <b>Mémoriser le tracé</b> (onglet Instrument) : la courbe
+								reste affichée en pointillés, avec sa fréquence en légende.
 							</li>
 							<li>
 								Changez la fréquence ou le niveau : les deux courbes se superposent. Plus aigu, les
@@ -992,46 +981,69 @@
 						</p>
 					</section>
 					<section>
-						<h3>Onglet Générateur</h3>
+						<h3>Onglet Instrument</h3>
 						<ul>
 							<li>
-								<b>Type de signal</b> : <b>Son pur</b> (sinusoïde), <b>Son complexe</b> (triangle,
-								carré, dent de scie) ou <b>Bruit</b> (blanc, rose, brun, bleu, violet, gris). Un
-								bruit n'a pas de fréquence : les réglages de fréquence disparaissent.
+								<b>Type de signal</b>, liste déroulante par famille : <b>Son pur</b> (sinusoïde),
+								<b>Son complexe</b> (triangle, carré, dent de scie) ou <b>Bruit</b> (blanc, rose,
+								brun, bleu, violet, gris). Un bruit n'a pas de fréquence : les réglages de fréquence
+								disparaissent.
 							</li>
 							<li>
-								<b>Fréquence</b> : curseur, saisie en Hz (valider avec <kbd>Entrée</kbd>) ou
-								flèches. Au-delà d'environ 22 kHz, l'ordinateur n'émet plus de son.
+								<b>Fréquence</b> : curseur ou flèches. Un clic sur la <b>valeur orange</b> (crayon
+								✎) permet de la taper (« 2k » = 2 000 Hz) ; <kbd>Entrée</kbd> ou un clic ailleurs
+								valide, <kbd>Échap</kbd> annule. Au-delà d'environ 22 kHz, l'ordinateur n'émet plus
+								de son.
 							</li>
 							<li>
-								<b>Niveau sonore (intensité)</b> : curseur ou flèches, affiché en dB(A). La PSE
-								parle d'« intensité », la physique-chimie de « niveau d'intensité sonore » : c'est
-								la même grandeur. Au-delà de 85 dB(A), une alerte rappelle de vérifier le volume de
-								la salle.
+								<b>Niveau sonore (intensité)</b> : curseur ou flèches, affiché en dB(A) ; un clic
+								sur la valeur orange (crayon ✎) permet de taper le niveau voulu. La PSE parle d'«
+								intensité », la physique-chimie de « niveau d'intensité sonore » : c'est la même
+								grandeur. Au-delà de 85 dB(A), une alerte rappelle de vérifier le volume de la
+								salle.
 							</li>
 							<li>
-								<b>Fréquences de référence</b> : infrasons, sons audibles et ultrasons en un clic.
-								Le bouton de la fréquence jouée est surligné.
-							</li>
-						</ul>
-					</section>
-					<section>
-						<h3>Onglet Réglages</h3>
-						<ul>
-							<li>
-								<b>Oscilloscope</b> : base de temps (horizontal) et sensibilité verticale, en manuel
-								ou <b>Auto</b>. <b>Mémoriser la trace</b> garde la courbe en pointillés violets pour
-								comparer deux sons ; <b>Tout effacer</b> la retire avec les points.
+								<b>Fréquences de référence</b>, sous l'écran : de 10 Hz à 22 kHz en un clic. Le
+								bouton de la fréquence jouée est surligné.
 							</li>
 							<li>
-								<b>Niveau</b> : sans calibration, les dB(A) sont <b>estimés</b> (signe ≈). Pour des
-								valeurs réelles : lancez un son, mesurez au sonomètre (ou avec une application) à la
-								place des élèves, saisissez la valeur lue et cliquez sur <b>Calibrer</b>. À refaire
-								si vous changez le volume de l'ordinateur.
+								<b>Calibration au sonomètre</b>, bouton en bas de l'onglet : sans calibration, les
+								dB(A) sont <b>estimés</b> (signe ≈) et la valeur à droite du bouton affiche « –
+								dB(A) ». Pour des valeurs réelles : lancez un son, ouvrez la fenêtre, mesurez au
+								sonomètre (ou avec une application) à la place des élèves, saisissez la valeur lue
+								et cliquez sur <b>Calibrer</b>. La valeur mesurée s'affiche en bleu à droite du
+								bouton ; la croix ✕ à côté l'efface (pour ce type de signal). La fenêtre garde la
+								dernière valeur saisie : une nouvelle mesure la remplace. À refaire si vous changez
+								le volume de l'ordinateur.
 							</li>
 							<li>
 								<b>Sources et animaux</b> : cases à cocher dans le bandeau du spectre, au-dessus de
 								l'oscilloscope. Le bandeau se déplie selon les cases cochées ; la croix ✕ le replie.
+							</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Réglages de l'oscilloscope (onglet Instrument)</h3>
+						<ul>
+							<li>
+								<b>Base de temps (horizontal)</b> et <b>Sensibilité verticale</b> : un curseur à
+								crans, un cran par calibre, réglés à la main par défaut comme sur un vrai
+								oscilloscope ; <b>Auto</b> les règle d'après le son.
+							</li>
+							<li>
+								<b>Affichage</b> : <b>Tracé</b> (par défaut), <b>Spot (balayage animé)</b> ou
+								<b>Les deux</b> (le spot avance sur le tracé estompé). La
+								<b>vitesse du balayage</b> du spot se règle au curseur, le dernier cran est la
+								vitesse réelle.
+							</li>
+							<li>
+								<b>Mémoriser le tracé</b> garde la courbe en pointillés de couleur pour la comparer
+								au son suivant, 2 tracés au plus (couleur tirée au hasard parmi orange, rose et
+								blanc ; tirets pour le premier, points pour le second). La légende en haut à gauche
+								de l'écran donne la fréquence de chacun ; ✕ en efface un, celui de l'en-tête «
+								Tracés » les efface tous. Une fois les 2 tracés pris, le bouton devient
+								<b>Effacer les tracés</b>. Un bruit ne se mémorise pas : sa courbe est aléatoire.
+								L'écran est vidé (tracés, points) en entrant dans les Activités.
 							</li>
 						</ul>
 					</section>

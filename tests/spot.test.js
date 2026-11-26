@@ -5,8 +5,7 @@ import {
 	PERSISTENCE,
 	advancePhase,
 	currentSweep,
-	realSweep,
-	slowdown,
+	screenLayers,
 	trailFraction
 } from '../src/lib/spot.js';
 
@@ -42,13 +41,14 @@ describe('spot', () => {
 		expect(() => advancePhase(0, 0.01, 0)).toThrow(RangeError);
 		expect(() => trailFraction(0)).toThrow(RangeError);
 	});
-	it('un balayage réel dure 10 fois la base de temps', () => {
-		expect(realSweep(0.5)).toBeCloseTo(0.005, 9);
-		expect(realSweep(50)).toBeCloseTo(0.5, 9);
-		expect(() => realSweep(0)).toThrow(RangeError);
-	});
-	it('le ralenti compare la durée affichée à la durée réelle', () => {
-		expect(slowdown(1, 0.5)).toBeCloseTo(200, 6);
-		expect(slowdown(0.5, 50)).toBeCloseTo(1, 9);
+	it('couches affichées : trace entière, spot, ou les deux (trace estompée)', () => {
+		const L = (trace, spot, swReal = false) => screenLayers({ trace, spot, swReal });
+		expect(L(true, false)).toEqual({ full: true, dim: false, spot: false });
+		expect(L(false, true)).toEqual({ full: false, dim: false, spot: true });
+		expect(L(true, true)).toEqual({ full: true, dim: true, spot: true });
+		expect(L(false, false)).toEqual({ full: false, dim: false, spot: false });
+		// vitesse réelle : le spot paraît une trace continue
+		expect(L(false, true, true)).toEqual({ full: true, dim: false, spot: false });
+		expect(() => screenLayers({ trace: 1, spot: false })).toThrow(/booléens attendus/);
 	});
 });

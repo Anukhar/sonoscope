@@ -1,16 +1,17 @@
 // Écran de l'oscilloscope : grille, trace, trace mémorisée, points de mesure.
+import { TRACE_COLORS, TRACE_DASHES } from './lib/traces.js';
 import { fmtU, nf } from './lib/format.js';
 import { pointName } from './lib/points.js';
 import { signalAt, wave } from './lib/signal.js';
 import { isNoise } from './lib/acoustics.js';
-import { currentSweep, trailFraction } from './lib/spot.js';
+import { currentSweep, screenLayers, trailFraction } from './lib/spot.js';
 
 const GRID_X = 10; // divisions horizontales
 const GRID_Y = 8; // divisions verticales
 const MAX_PERIODS_PER_PIXEL = 1 / 3; // au-delà, la trace est illisible
 
 // Dessine l'écran dans le contexte 2D `g` (coordonnées CSS, W × H pixels).
-// p = { W, H, st, tb (ms/div), vs (u.a./div), colors: {grid, axis, ref, trace, cur}, noise }
+// p = { W, H, st, tb (ms/div), vs (u.a./div), colors: {grid, axis, refs, trace, cur}, noise }
 export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 	if (!(W > 0 && H > 0))
 		throw new RangeError(`renderScope : taille positive attendue (reçu ${W} × ${H})`);
@@ -128,9 +129,17 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 		g.restore();
 		return true;
 	}
-	if (st.ref) trace(st.ref, colors.ref, [7, 6], false);
-	const slow = st.spot && !st.swReal;
-	if (!(slow ? spotTrace(st, colors.trace) : trace(st, colors.trace, [], st.playing || st.spot))) {
+	for (const r of st.refs) trace(r, colors.refs[r.color], TRACE_DASHES[r.slot], false);
+	const layers = screenLayers(st);
+	let readable = true;
+	if (layers.full) {
+		g.save();
+		if (layers.dim) g.globalAlpha = 0.3;
+		readable = trace(st, colors.trace, [], st.playing || st.spot);
+		g.restore();
+	}
+	if (layers.spot) readable = spotTrace(st, colors.trace) && readable;
+	if (!readable) {
 		g.fillStyle = 'rgba(14,35,31,.85)';
 		g.fillRect(0, y0 - 28, W, 56);
 		g.fillStyle = '#fff';
@@ -211,7 +220,7 @@ export function drawScope({ cv, fig, st, tb, vs, noise }) {
 	const colors = {
 		grid: col('--grid'),
 		axis: col('--axis'),
-		ref: col('--ref'),
+		refs: TRACE_COLORS.map(col),
 		trace: col('--trace'),
 		cur: col('--cur')
 	};

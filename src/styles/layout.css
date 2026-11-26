@@ -91,7 +91,7 @@
 }
 .tabs {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 0;
 	border-bottom: 1px solid var(--line);
 }
@@ -318,4 +318,216 @@
 		flex: none;
 		aspect-ratio: 10/8;
 	}
+}
+
+/* Réglages de l'oscilloscope dans l'onglet Instrument : un curseur à crans par calibre. */
+.sctl {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.knob {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.knob .lab {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0 8px;
+	font-weight: 500;
+}
+.knob .auto {
+	min-height: 30px;
+	gap: 6px;
+}
+/* Trace et Spot côte à côte, cumulables. */
+.knob .lab.disp {
+	justify-content: flex-start;
+	gap: 0 18px;
+}
+/* Réglage à crans : libellé, calibre (aligné d'un réglage à l'autre) et Auto à droite ;
+   curseur pleine largeur dessous, comme la fréquence et le niveau. */
+.knob .lab.kh {
+	display: grid;
+	grid-template-columns: 12.5em minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 10px;
+}
+/* Calibres alignés à droite (« div », « écran » l'un sous l'autre), juste avant Auto. */
+.knob .lab.kh .kval {
+	justify-self: end;
+	text-align: right;
+}
+.kval {
+	flex: none;
+	color: var(--set);
+	font-size: 19px;
+	font-weight: 600;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.swbox {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.panel .knob input[type='range'] {
+	height: 26px;
+}
+/* Fréquences de référence sous l'écran : une rangée de boutons de même taille. */
+.presbar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--line);
+}
+.presl {
+	font-size: 14px;
+	color: var(--muted);
+	flex: none;
+	max-width: 6.5em;
+	line-height: 1.2;
+}
+.presbar .chips {
+	flex: 1;
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 6px;
+}
+.presbar .chips button {
+	min-height: 36px;
+	padding: 0 4px;
+	white-space: nowrap;
+}
+@media (max-width: 600px) {
+	.presbar .chips {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+/* Calibration : le bouton ouvre une fenêtre ; à sa droite, la valeur lue au sonomètre en bleu
+   (c'est une mesure), « – dB(A) » tant qu'il n'y en a pas. */
+.calrow {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+}
+.calrow b {
+	color: var(--curtxt);
+	font-size: 18px;
+	font-variant-numeric: tabular-nums;
+}
+.calv {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.calv button {
+	min-height: 0;
+	padding: 2px 8px;
+}
+.calbox {
+	width: min(460px, 100%);
+}
+.calbox .mbody {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px 18px;
+}
+/* Légende des tracés, en haut à gauche de l'écran : trait plein pour le son en cours,
+   pointillés de la couleur de chaque tracé mémorisé. */
+.reflg {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 2;
+	margin: 0;
+	padding: 6px 8px;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	background: rgba(14, 35, 31, 0.85);
+	border: 1px solid var(--axis);
+	border-radius: 6px;
+	color: #e8f0ec;
+	font-size: 17px;
+	font-variant-numeric: tabular-nums;
+	cursor: default;
+}
+.reflg[hidden] {
+	display: none;
+}
+.reflg li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 30px;
+}
+/* en-tête : « Tracés » et la croix qui les efface tous */
+.reflg .hd {
+	border-bottom: 1px solid var(--axis);
+	margin-bottom: 2px;
+}
+.reflg .hd i {
+	display: none;
+}
+.reflg .hd span {
+	color: #e8f0ec;
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+.reflg i {
+	width: 26px;
+	border-top: 3px dashed var(--c);
+}
+.reflg .now i {
+	border-top-style: solid;
+	--c: var(--trace);
+}
+.reflg .c0 {
+	--c: var(--ref1);
+}
+.reflg .c1 {
+	--c: var(--ref2);
+}
+.reflg .c2 {
+	--c: var(--ref3);
+}
+.reflg .s1 i {
+	border-top-style: dotted;
+}
+.reflg span {
+	color: var(--c);
+	font-weight: 600;
+	margin-right: auto;
+}
+.reflg button {
+	min-height: 0;
+	height: 28px;
+	width: 28px;
+	font-size: 17px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #e8f0ec;
+	cursor: pointer;
+}
+.reflg button:hover {
+	color: var(--ref1);
+}
+/* Fenêtre de calibration : champ plus large, bouton Calibrer à droite. */
+.calbox .clr {
+	flex: 0 0 11em;
+}
+.calbox #calBtn {
+	margin-left: auto;
 }

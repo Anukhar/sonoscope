@@ -24,8 +24,11 @@
 	--grid: rgba(190, 235, 215, 0.13);
 	--axis: rgba(190, 235, 215, 0.32);
 	--trace: #c9f5a2;
-	--ref: #d9a3ff;
+	--ref1: #e69f00; /* orange (Okabe-Ito) */
+	--ref2: #e07bb5; /* rose violacé (Okabe-Ito, éclairci pour l'écran sombre) */
+	--ref3: #f2f2f2; /* blanc */
 	--cur: #9fd3ff;
+	--famtxt: #c9f5a2; /* familles de signaux : vert de la trace, rappel de la sinusoïde */
 }
 :root.light {
 	color-scheme: light;
@@ -42,6 +45,7 @@
 	--acc: #d9501f;
 	--curtxt: #1f6fb8;
 	--srcon: #e0a800;
+	--famtxt: #2f7d1f;
 }
 * {
 	box-sizing: border-box;

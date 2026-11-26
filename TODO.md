@@ -21,10 +21,39 @@
 - [x] Activité « Limites du matériel » (balayage, deux clics, résultat à la place de l'écran) (2026-11-25).
 - [x] Bouton ⬇ de téléchargement du fichier autonome, refus explicite en version de développement (2026-11-25).
 - [x] Sources et animaux intégrés au bandeau du spectre ; mode de niveau CAP / Bac Pro supprimé (2026-11-25).
+- [x] Deux onglets (Instrument, Activités), réglages de l'oscilloscope sous l'écran en curseurs à crans, calibration repliée (2026-11-26).
+- [x] 2 tracés mémorisés (couleurs Okabe-Ito au hasard, tirets / points) avec légende, un seul bouton ; calibration en fenêtre ; Auto désactivé par défaut (2026-11-26).
+- [x] Type de signal en liste déroulante groupée, affichage Tracé / Spot / Les deux en boutons radio, ralenti supprimé, valeur de calibration hors du bouton avec croix, Auto resynchronisé (2026-11-26).
+- [x] Fréquence et niveau modifiables au clic sur leur valeur, crayon ✎, champ Hz supprimé ; famille visible dans la liste du signal (2026-11-26).
+- [x] Tous les curseurs pleine largeur, calibre sur la ligne du libellé ; hauteur du panneau fixe pour tous les signaux (2026-11-26).
+- [ ] Page sans défilement : impossible sur 840 px de haut (il faudrait gagner ≈ 220 px). Visée réaliste, la 1080p (zone visible ≈ 950 px) : en-tête sur une ligne (≈ 50 px), bandeau du spectre resserré (≈ 40 px), espacements du panneau (≈ 60 px). Le panneau seul n'y suffit pas (l'écran suit sa hauteur).
+
+### Réserves du comparatif ancienne / nouvelle interface (2026-11-26)
+
+Par ordre de priorité ; les deux premières sont de petites retouches sans risque pour la mise en page. Auto décoché par défaut n'est pas une réserve : c'est voulu (voir les décisions du CHANGELOG).
+
+- [ ] **Mémoriser au-dessus de la calibration** : actions fréquentes en haut, calibration (rare, enseignant) tout en bas ; la place réservée en mode bruit passe alors sous la calibration.
+- [ ] **Rendre visible le but de Mémoriser** (comparer deux sons) : l'ancienne interface avait le titre « Comparer deux sons » et une ligne d'explication ; aujourd'hui l'infobulle seule, absente sur TBI. Sous-titre « Comparer » ou libellé « Mémoriser pour comparer ».
+- [ ] Description du bruit en 12 px (réduite pour la hauteur fixe) : vérifier sa lisibilité en projection, au fond de la classe.
+- [ ] Vide de 12 px sous le curseur de fréquence pour un son (prix de la hauteur fixe) : discret, à surveiller.
+- [ ] Curseur de vitesse visible et grisé en mode Tracé : gardé pour que l'écran ne saute pas, mais il encombre.
+- [ ] Cibles tactiles : boutons radio et cases de 22 px, justes au doigt sur TBI ; viser 28 px.
+- [ ] Fréquences de référence : classement infrasons / audibles / ultrasons perdu (le bandeau du spectre compense en partie).
+- [ ] À décider : étendre la saisie directe à la base de temps, la sensibilité et la vitesse (calibre le plus proche) ?
+- [x] Bug : sons superposés dans les activités (démarrages concurrents) (2026-11-26).
 - [ ] Améliorer « Limites du matériel » (volume, référence indépendante, temps de réaction, seuils) : voir `docs/ideas/limits-activity-improvements.md`.
 - [ ] **Bug (déjà présent dans la version d'origine)** : entre 600 et 860 px de large (tablette en portrait), la colonne de l'oscilloscope s'écrase à environ 66 px, car la règle `.bench.dbt` (bandeau du haut) l'emporte sur le repli en une colonne. À corriger dans `src/styles/overrides.css`.
 - [ ] Idée (rendu du spot plus réaliste) : décroissance exponentielle de la rémanence, léger halo / flou du fond de l'écran, intensité du spot qui pâlit quand le balayage est rapide. Non prioritaire : le rendu actuel suffit pour l'usage pédagogique.
 - [ ] Nouvelles activités à ajouter (liste à définir avec Vivien) ; l'accordéon tient jusqu'à environ 10 volets, au-delà prévoir des cartes filtrables (voir la maquette).
+
+## Plus tard : oscilloscope réaliste (voir `docs/ideas/realistic-oscilloscope.md`)
+
+- [ ] Entrée micro : afficher le son réellement capté.
+- [ ] Déclenchement (trigger) : niveau et front, pour stabiliser un signal réel.
+- [ ] Deux voies (émis / capté) : retard de propagation, atténuation.
+- [ ] Sonomètre intégré au micro, après calibration.
+- [ ] Boutons de position verticale et horizontale ; léger bruit de fond sur la trace.
+- [ ] Spectre (FFT) du son capté.
 
 ## Avant la mise en ligne (projet pas encore publié ; version 1.0.0 à la mise en ligne)
 

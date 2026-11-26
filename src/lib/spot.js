@@ -23,11 +23,11 @@ export function advancePhase(phase, dt, sweep) {
 	return p - Math.floor(p);
 }
 
-// Durée réelle d'un balayage : 10 divisions × la base de temps (ms/div).
-export function realSweep(tb) {
-	if (!(tb > 0)) throw new RangeError(`realSweep : base de temps positive attendue (reçu ${tb})`);
-	return (10 * tb) / 1000;
+// Couches dessinées à l'écran : trace entière (full, estompée sous un spot lent : dim) et spot animé (spot).
+// À la vitesse réelle, le spot va si vite que l'œil voit une trace continue.
+export function screenLayers({ trace, spot, swReal }) {
+	if (typeof trace !== 'boolean' || typeof spot !== 'boolean')
+		throw new TypeError(`screenLayers : trace et spot booléens attendus (reçu ${trace}, ${spot})`);
+	const slow = spot && !swReal;
+	return { full: trace || (spot && !slow), dim: trace && slow, spot: slow };
 }
-
-// Rapport entre la durée affichée d'un balayage et sa durée réelle (> 1 : ralenti).
-export const slowdown = (sweep, tb) => sweep / realSweep(tb);

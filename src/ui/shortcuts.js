@@ -8,8 +8,8 @@ import { $ } from '../dom.js';
 export function initShortcuts({ st, setF, setA }) {
 	document.addEventListener('keydown', (e) => {
 		const t = e.target;
-		if (e.ctrlKey || e.metaKey || e.altKey || t.closest('input, select, textarea')) return;
-		if (e.key.startsWith('Arrow') && t.closest('[role=tab], .dd')) return;
+		if (e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea')) return;
+		if (e.key.startsWith('Arrow') && t.closest('[role=tab]')) return;
 		let handled = true;
 		if (e.key === ' ' && t.tagName !== 'BUTTON') $('play').click();
 		else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !isNoise(st.wave))

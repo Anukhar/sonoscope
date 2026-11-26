@@ -6,6 +6,44 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
+## [0.15.0] – 2026-11-26
+
+### Ajouté
+
+- **Valeurs modifiables** : un clic sur la fréquence ou le niveau sonore ouvre un champ ; Entrée ou un clic ailleurs valide (curseur et oscilloscope suivent), Échap annule, un texte non numérique est ignoré. « 2k » ou « 1,5 kHz » acceptés pour la fréquence ; le niveau visé est converti en intensité (`src/lib/typed.js`, `src/ui/inline-edit.js`). Le champ numérique en Hz sous le curseur est supprimé (redondant). Un **crayon ✎** signale les valeurs modifiables (masqué pour un bruit ou un ultrason). Les valeurs réglées restent **orange** et les valeurs lues ou mesurées **bleues** (essai en bleu abandonné : on ne distinguait plus la consigne de la lecture). La liste du type de signal affiche la famille (« Son pur · Sinusoïde », « Bruit · Rose »).
+
+### Modifié
+
+- Panneau en deux onglets, **Instrument** et **Activités** : l'onglet Réglages disparaît. Dans Instrument : signal, fréquence, niveau, puis le bloc **Oscilloscope** (Base de temps (horizontal), Sensibilité verticale, Spot (balayage animé), Vitesse du balayage : termes de l'ancienne interface) et le bouton de calibration.
+- Base de temps, sensibilité et vitesse du spot : **curseurs à crans** (un cran par calibre, valeur à droite ; dernier cran du spot = vitesse réelle) au lieu des menus déroulants. Module `src/ui/dropdowns.js` supprimé.
+- Base de temps et sensibilité **réglées à la main par défaut** (1 ms/div, 0,5 u.a./div), comme sur un vrai oscilloscope ; Auto reste disponible.
+- **Fréquences de référence** sous l'écran, en une rangée de 8 boutons de même taille, sans classement infrasons / audibles / ultrasons.
+- **Tracés mémorisés** : 2 au plus, couleur tirée au hasard parmi orange, rose violacé et blanc (palette d'Okabe et Ito, lisible par les daltoniens, distincte du vert de la trace et du bleu des points), tirets pour le premier et points pour le second. **Légende** en haut à gauche de l'écran (fréquence, type de son complexe ; « ? » quand les valeurs sont cachées), ✕ pour un tracé, ✕ de l'en-tête pour tous. Un seul bouton « Mémoriser le tracé (n / 2) », qui devient « Effacer les tracés » une fois plein, masqué pour un bruit. Le bouton « Tout effacer » disparaît.
+- Entrer dans l'onglet Activités **vide l'écran** (tracés et points de mesure).
+- **Calibration au sonomètre** dans une fenêtre ouverte par un bouton ; la valeur lue s'affiche en bleu à droite du bouton (« – dB(A) » sans mesure). Clé de stockage `gs-cal4` : les calibrations antérieures (sans valeur lue) sont à refaire.
+- **Type de signal** : une liste déroulante groupée par famille (Son pur / Son complexe / Bruit, en vert comme la sinusoïde), sur la ligne du libellé, au lieu des boutons famille + variante.
+- **Affichage** de la courbe par 3 boutons radio, **Tracé** (par défaut), **Spot (balayage animé)** ou **Les deux** (le spot avance sur le tracé estompé), à la place de la seule case Spot. Les boutons radio évitent un écran vide (ni tracé ni spot). État `st.trace` / `st.spot`, couches calculées par `screenLayers` (`src/lib/spot.js`).
+- **Ralenti × n supprimé** sous la vitesse du balayage (information secondaire) ; le dernier cran affiche « Réelle ». `slowdown` et `realSweep` supprimés.
+- Valeur de calibration **à droite du bouton**, toujours en bleu, avec une croix ✕ qui efface la calibration du type de signal joué (`clearCal`). Dans la fenêtre, le lien « Annuler la calibration » disparaît : le champ garde la dernière valeur saisie (remplacée par une nouvelle mesure) et une croix le vide. `resetCal` supprimé. Fenêtre aérée : champ plus large, bouton Calibrer à droite ; valeurs de base de temps, sensibilité et vitesse du balayage en plus gros.
+- Texte d'explication du bruit retiré de l'onglet Instrument (l'activité « Son ou bruit ? » le donne déjà dans sa correction) ; seule la description du bruit choisi reste.
+- Mode d'emploi des points de mesure (clic gauche / clic droit) déplacé de sous l'écran vers l'activité « Calcul de fréquence » ; il s'efface dès le premier point posé.
+
+### Corrigé
+
+- **Curseur de vitesse du balayage grisé** alors que la case Auto paraît décochée : Firefox restaure les coches au rechargement sans prévenir l'application. Les cases Auto sont désormais recochées d'après l'état à chaque rendu (test e2e).
+- **Sons superposés** dans les activités (« Son ou bruit ? », balayages) : un nouveau son est lancé alors que le précédent démarrait encore, et l'ancien ne pouvait plus être arrêté. Le moteur audio coupe désormais toute source en cours avant d'en créer une, et un arrêt demandé pendant le démarrage l'annule. Test e2e qui compte les sources actives.
+
+### Décisions
+
+- Base de temps, sensibilité et vitesse : libellé, calibre (aligné à droite d'un réglage à l'autre) et Auto à droite sur une ligne, **curseur pleine largeur** dessous, comme la fréquence et le niveau.
+- **Hauteur du panneau fixe quel que soit le signal** : « Mémoriser le tracé » descend sous la calibration et garde sa place quand il est masqué (bruit) ; la description du bruit tient dans la hauteur du curseur de fréquence (3 lignes au plus, même en police de secours). Description du bruit gris raccourcie. Test e2e sur la hauteur du panneau pour chaque signal.
+- Hauteur du panneau : l'écran de l'oscilloscope s'étire à la hauteur du panneau, qui reste fixe. Masquer la vitesse hors Spot raccourcirait l'écran et le ferait sauter au changement d'affichage : écarté. Le défilement de la page vient surtout de l'en-tête et du bandeau du spectre (≈ 300 px au-dessus de l'écran).
+- **Auto décoché par défaut, volontairement** : avec une base de temps fixe, monter la fréquence resserre visiblement les périodes à l'écran ; en Auto, la base de temps s'adapterait et masquerait ce lien. Le message « Trop de périodes » ne propose donc pas de cocher Auto.
+- Code couleur : **orange = ce qu'on règle**, **bleu = ce qu'on lit ou mesure** (lectures au-dessus de l'écran, points de mesure, valeur du sonomètre).
+- Affichage par défaut : **Tracé** (courbe fixe pour mesurer) ; Spot et Les deux servent à expliquer la formation de la courbe.
+
+---
+
 ## [0.14.0] – 2026-11-25
 
 ### Modifié

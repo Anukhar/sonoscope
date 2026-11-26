@@ -107,9 +107,6 @@ body.proj {
 	height: 52vh;
 	min-height: 280px;
 }
-.proj .scale {
-	font-size: 17px;
-}
 .proj .dbh,
 .proj .dbticks span,
 .proj .ticks span,
@@ -120,7 +117,6 @@ body.proj {
 	font-size: 16px;
 }
 .proj .panel .warn,
-.proj .pgr > span,
 .proj .agesrc,
 .proj .seg.sub button,
 .proj .keys {

@@ -23,19 +23,20 @@ Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les racco
 
 ## Fonctionnalités
 
-### Générateur
+### Instrument (onglet)
 
 - **Son pur** (sinusoïde), **son complexe** (triangle, carré, dent de scie) et **bruits colorés** (blanc, rose, brun, bleu, violet, gris).
-- Fréquence de 10 Hz à 22 kHz : curseur, saisie en Hz ou fréquences de référence (infrasons, audibles, ultrasons).
-- Intensité affichée en **dB(A)**, estimée ou **calibrée au sonomètre**.
+- Fréquence de 10 Hz à 22 kHz : curseur, valeur tapée au clic ou fréquences de référence (rangée de boutons sous l'écran).
+- Intensité affichée en **dB(A)**, estimée ou **calibrée au sonomètre** (bloc replié en bas de l'onglet).
 
 ### Oscilloscope
 
-- Base de temps et sensibilité verticale réglables, en manuel ou automatique.
+- Réglages dans l'onglet Instrument : base de temps et sensibilité verticale en **curseurs à crans** (un cran par calibre), affichage Tracé / Spot / Les deux (boutons radio) ; fréquence et niveau modifiables en cliquant sur leur valeur (crayon ✎), vitesse de balayage, mémoriser le tracé ; type de signal en liste déroulante groupée par famille.
 - Mesures affichées au-dessus de l'écran, à position fixe : **période T, fréquence f, domaine (spectre)** (infrason, audible, ultrason, bruit), **hauteur (grave / aigu)** et **niveau sonore (intensité)** avec une mini-jauge.
-- Base de temps et sensibilité en **Auto par défaut**.
-- **Points de mesure** (4 au plus) : clic gauche pour placer ou déplacer, clic droit pour renommer, modifier ou supprimer ; appui long sur tablette. L'aide reste affichée sous l'écran. Coordonnées en notation française **A(t ; u)**.
-- Trace mémorisée pour comparer deux sons.
+- Base de temps et sensibilité **réglées à la main par défaut** (1 ms/div, 0,5 u.a./div), case Auto à côté.
+- **Points de mesure** (4 au plus) : clic gauche pour placer ou déplacer, clic droit pour renommer, modifier ou supprimer ; appui long sur tablette. Le mode d'emploi s'affiche dans « Calcul de fréquence » tant qu'aucun point n'est posé. Coordonnées en notation française **A(t ; u)**.
+- **2 tracés mémorisés** au plus pour comparer des sons (couleur au hasard parmi orange, rose, blanc, lisibles par les daltoniens ; tirets puis points), avec une légende en haut à gauche de l'écran (fréquence, « ? » quand les valeurs sont cachées) ; ✕ efface un tracé ou tous. Pas de mémorisation pour un bruit. L'écran est vidé en entrant dans les Activités.
+- **Calibration au sonomètre** dans une fenêtre ; la valeur mesurée s'affiche en bleu à droite du bouton, une croix ✕ l'efface (« – dB(A) » sans mesure).
 
 ### Frises
 
@@ -144,7 +145,7 @@ src/points-ui.js    points de mesure (clic, glisser, éditeur)
 src/friezes.js      spectre, frises, échelle des niveaux
 src/noise-tables.js bruits précalculés pour l'affichage
 src/activities/     une activité par fichier (+ sous-onglets, boutons communs)
-src/ui/             thème, menus, aide, raccourcis, onglets, projection
+src/ui/             thème, aide, raccourcis, onglets, projection
 src/lib/            logique pure testée (format, scales, acoustics, signal, waves, points,
                     friezes, readouts, shortcuts, measure, exercises, audiogram, random)
 tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)

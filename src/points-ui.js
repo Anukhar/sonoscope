@@ -142,6 +142,6 @@ export function initPoints({ fig, st, tbNow, update, sigAt, onFull }) {
 	});
 	if (matchMedia('(pointer: coarse)').matches) {
 		$('curTxt').innerHTML =
-			'<span>Toucher : placer, déplacer</span><span>Appui long : modifier, supprimer</span>';
+			"<span>Toucher l'écran : placer, déplacer un point</span><span>Appui long sur un point : modifier, supprimer</span>";
 	}
 }

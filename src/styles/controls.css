@@ -175,9 +175,6 @@ button[aria-pressed='true'] {
 	padding: 0 10px;
 	line-height: 1.1;
 }
-.chips button.out {
-	border-style: dashed;
-}
 .chips small {
 	display: block;
 	font-size: 15px;
@@ -250,111 +247,26 @@ button[aria-pressed='true'] {
 	opacity: 0.45;
 	cursor: not-allowed;
 }
-select {
+/* Boutons radio assortis aux cases : rond, pastille orange une fois choisi. */
+.auto input[type='radio'] {
 	appearance: none;
 	-webkit-appearance: none;
-	cursor: pointer;
-	padding-right: 38px;
-	font-weight: 500;
-	background-image:
-		linear-gradient(45deg, transparent 50%, var(--set) 50%),
-		linear-gradient(135deg, var(--set) 50%, transparent 50%);
-	background-position:
-		calc(100% - 20px) 50%,
-		calc(100% - 14px) 50%;
-	background-size: 6px 6px;
-	background-repeat: no-repeat;
-}
-select:hover {
-	border-color: var(--set);
-}
-select:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
-select option {
-	background: var(--panel);
-	color: var(--ink);
-}
-.dd {
-	position: relative;
-}
-.dd select {
-	position: absolute;
-	opacity: 0;
-	pointer-events: none;
-	width: 1px;
-	height: 1px;
-}
-.ddb {
-	width: 100%;
-	height: 44px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 0 12px;
-	border: 1px solid var(--line);
-	border-radius: 8px;
-	background: var(--bg);
-	color: var(--ink);
-	font:
-		500 16px Barlow,
-		system-ui,
-		sans-serif;
-	text-align: left;
-}
-.ddb::after {
-	content: '';
-	width: 8px;
-	height: 8px;
-	border: solid var(--set);
-	border-width: 0 2px 2px 0;
-	transform: translateY(-2px) rotate(45deg);
-	transition: transform 0.15s;
-}
-.dd.open .ddb {
-	border-color: var(--set);
-}
-.dd.open .ddb::after {
-	transform: translateY(2px) rotate(-135deg);
-}
-.ddb:hover {
-	border-color: var(--set);
-}
-.ddb:disabled {
-	opacity: 0.55;
-	cursor: not-allowed;
-}
-.ddl {
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: calc(100% + 4px);
-	z-index: 30;
+	width: 22px;
+	height: 22px;
+	flex: none;
 	margin: 0;
-	padding: 4px;
-	list-style: none;
-	background: var(--panel);
-	border: 1px solid var(--line);
-	border-radius: 10px;
-	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-	max-height: 260px;
-	overflow: auto;
-}
-.ddl li {
-	padding: 9px 10px;
-	border-radius: 6px;
+	border: 1.5px solid var(--line);
+	border-radius: 50%;
+	background: var(--bg);
 	cursor: pointer;
-	font-size: 16px;
+	transition: border-color 0.15s;
 }
-.ddl li:hover,
-.ddl li.act {
-	background: var(--sel);
+.auto input[type='radio']:hover,
+.auto input[type='radio']:checked {
+	border-color: var(--set);
 }
-.ddl li[aria-selected='true'] {
-	color: var(--set);
-	font-weight: 600;
+.auto input[type='radio']:checked {
+	background: radial-gradient(circle, var(--set) 0 5px, var(--bg) 6px);
 }
 button:disabled,
 input:disabled {
@@ -392,31 +304,23 @@ input:disabled {
 #nzNote b {
 	color: var(--ink);
 	font-weight: 500;
+	font-size: 12px;
+	line-height: 1.2; /* 3 lignes au plus tiennent dans la hauteur réservée, même en police de secours */
+}
+/* Même hauteur pour un son et un bruit (la description remplace le curseur) : le panneau, donc
+   l'écran qui s'étire à sa hauteur, ne bouge pas quand on change de signal. */
+.panel .grp.noex {
+	min-height: 5.5rem;
+}
+/* Mémoriser masqué (bruit) : sa place reste réservée pour la même raison. */
+#mem[hidden] {
+	display: block;
+	visibility: hidden;
 }
 .fctl {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-}
-.pgr {
-	display: grid;
-	grid-template-columns: 74px minmax(0, 1fr);
-	align-items: center;
-	gap: 8px;
-}
-.pgr + .pgr {
-	margin-top: 6px;
-}
-.pgr > span {
-	font-size: 15px;
-	color: var(--muted);
-}
-.pgr .chips {
-	gap: 6px;
-}
-.pgr .chips button {
-	flex: 1 1 auto;
-	padding: 0 8px;
 }
 #presets button[aria-pressed='true'] {
 	background: var(--set);
@@ -490,7 +394,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 .panel input[type='number'],
 .panel input[type='password'],
-.panel .ddb {
+.panel select {
 	height: 36px;
 }
 .panel input[type='range'] {
@@ -498,9 +402,6 @@ input[type='number']::-webkit-outer-spin-button {
 }
 .panel #play {
 	min-height: 46px;
-}
-.panel .pgr + .pgr {
-	margin-top: 4px;
 }
 .mhead button {
 	min-height: 38px;
@@ -532,4 +433,83 @@ input[type='number']::-webkit-outer-spin-button {
 		font-size: 15px;
 		padding: 0 10px;
 	}
+}
+/* Type de signal : la liste déroulante sur la ligne du libellé. */
+.lab.wavel {
+	align-items: center;
+}
+#wave optgroup {
+	color: var(--famtxt);
+	font-weight: 700;
+}
+#wave option {
+	color: var(--ink);
+	font-weight: 400;
+}
+.lab.wavel select {
+	width: auto;
+	flex: 1;
+	max-width: 15em;
+	cursor: pointer;
+}
+/* Champ avec croix pour le vider (valeur de calibration). */
+.clr {
+	position: relative;
+	flex: 1 1 auto;
+	display: flex;
+}
+.clr input {
+	flex: 1;
+	padding-right: 36px;
+}
+.clr button {
+	position: absolute;
+	right: 4px;
+	top: 50%;
+	transform: translateY(-50%);
+	min-height: 0;
+	padding: 2px 8px;
+}
+/* Valeur modifiable : soulignée en pointillés au survol, remplacée par un champ au clic. */
+.val.editable {
+	cursor: text;
+	border-bottom: 1px dashed transparent;
+}
+.val.editable:hover,
+.val.editable:focus-visible {
+	border-bottom-color: var(--set);
+}
+input.valedit {
+	font-family: 'Barlow Semi Condensed', sans-serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--set);
+	width: auto;
+	height: 34px;
+	padding: 0 6px;
+	text-align: right;
+	border: 1.5px solid var(--set);
+	border-radius: 6px;
+	background: var(--bg);
+}
+/* Le cadre du champ suffit : pas de contour de focus en plus (sinon double bordure). */
+input.valedit:focus-visible {
+	outline: none;
+}
+/* Crayon : signale qu'un clic permet de taper la valeur (pas de survol sur tablette). */
+.val.editable::after {
+	content: '✎';
+	font-size: 0.6em;
+	margin-left: 6px;
+	opacity: 0.7;
+	vertical-align: 0.25em;
+}
+.val.editable.locked {
+	cursor: default;
+}
+.val.editable.locked::after {
+	content: none;
+}
+.val.editable.locked:hover {
+	border-bottom-color: transparent;
 }

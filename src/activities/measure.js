@@ -18,6 +18,7 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 		const rows = st.cur.length + st.pending,
 			list = $('plist');
 		list.hidden = $('ptsHead').hidden = !rows;
+		$('curTxt').hidden = rows > 0; // le mode d'emploi s'efface dès le premier point
 		const grew = rows > list.children.length;
 		if (list.children.length !== rows) {
 			list.innerHTML = Array.from(

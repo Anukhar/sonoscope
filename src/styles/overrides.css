@@ -35,8 +35,7 @@
 	flex: none;
 }
 /* fixed slots: each value keeps the width of its longest possible text, so labels never jump */
-.readouts .card .big,
-.scale b {
+.readouts .card .big {
 	font-variant-numeric: tabular-nums;
 	display: inline-block;
 }
@@ -59,9 +58,6 @@
 	font-family: 'Barlow Semi Condensed', sans-serif;
 	font-size: 20px;
 	color: var(--ink);
-}
-.ddl[hidden] {
-	display: none;
 }
 .seg.sub {
 	background: transparent;
