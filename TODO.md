@@ -26,7 +26,13 @@
 - [x] Type de signal en liste déroulante groupée, affichage Tracé / Spot / Les deux en boutons radio, ralenti supprimé, valeur de calibration hors du bouton avec croix, Auto resynchronisé (2026-11-26).
 - [x] Fréquence et niveau modifiables au clic sur leur valeur, crayon ✎, champ Hz supprimé ; famille visible dans la liste du signal (2026-11-26).
 - [x] Tous les curseurs pleine largeur, calibre sur la ligne du libellé ; hauteur du panneau fixe pour tous les signaux (2026-11-26).
-- [ ] Page sans défilement : impossible sur 840 px de haut (il faudrait gagner ≈ 220 px). Visée réaliste, la 1080p (zone visible ≈ 950 px) : en-tête sur une ligne (≈ 50 px), bandeau du spectre resserré (≈ 40 px), espacements du panneau (≈ 60 px). Le panneau seul n'y suffit pas (l'écran suit sa hauteur).
+- [x] Écran au format 10 × 8 à carreaux carrés dans une façade, en mode normal et en projection (2026-11-27).
+- [ ] Projection sur petits écrans : l'écran 10:8 est limité par la hauteur (333×267 sur 1366×768, 225×180 sur 1024×768). Piste : mesures (période, fréquence…) en colonne à côté de l'écran quand la place en largeur est libre, en-tête de projection sur une ligne.
+- [x] Crédits de l'en-tête allégés (« Conçu par Vivien CAPO · vivien-capo.fr ») et bouton **?** qui ouvre la fenêtre des crédits et licences (2026-11-27).
+- [x] Écran indépendant du panneau : même taille sur tous les onglets et activités ; page tenue dans la fenêtre (≥ 720 px de haut), panneau qui défile à l'intérieur s'il est trop haut (2026-11-27).
+- [x] Bandeau du spectre compacté (152 → 106 px) : cases des sources dans un menu « Sources sonores ▾ », valeur du marqueur sur la ligne du titre ; échelle des niveaux à la même hauteur, texte du Code du travail dans une bulle ⓘ (2026-11-27).
+- [ ] **Prochaine session** : fréquences de référence réparties à gauche et à droite de l'écran (4 + 4, en colonnes) pour rendre la rangée du dessous (≈ 67 px) à l'écran. Attention : aujourd'hui, à 1920×950, l'écran (668×534) est limité par la hauteur, mais la colonne ne fait que 774 px de large ; deux colonnes de ≈ 80 px laisseraient ≈ 586 px de large, donc un écran **plus petit** (586×469). Le gain suppose d'élargir `.wrap` sur les grands écrans (1240 → ≈ 1500 px au-delà de 1700 px de large). À mesurer avant de choisir.
+- [x] Page sans défilement à 1080p (fenêtre ≈ 950 px) : en-tête, bandeau du spectre et marge du bas resserrés ; écran 668×534 (2026-11-27). Sur 1366×768 (≈ 650 px visibles), la page fait 720 px et défile un peu ; le mode projection reste conseillé.
 
 ### Réserves du comparatif ancienne / nouvelle interface (2026-11-26)
 
@@ -42,7 +48,7 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [ ] À décider : étendre la saisie directe à la base de temps, la sensibilité et la vitesse (calibre le plus proche) ?
 - [x] Bug : sons superposés dans les activités (démarrages concurrents) (2026-11-26).
 - [ ] Améliorer « Limites du matériel » (volume, référence indépendante, temps de réaction, seuils) : voir `docs/ideas/limits-activity-improvements.md`.
-- [ ] **Bug (déjà présent dans la version d'origine)** : entre 600 et 860 px de large (tablette en portrait), la colonne de l'oscilloscope s'écrase à environ 66 px, car la règle `.bench.dbt` (bandeau du haut) l'emporte sur le repli en une colonne. À corriger dans `src/styles/overrides.css`.
+- [x] Bug de la colonne écrasée sous 860 px (tablette et téléphone, aussi en projection) corrigé (2026-11-27).
 - [ ] Idée (rendu du spot plus réaliste) : décroissance exponentielle de la rémanence, léger halo / flou du fond de l'écran, intensité du spot qui pâlit quand le balayage est rapide. Non prioritaire : le rendu actuel suffit pour l'usage pédagogique.
 - [ ] Nouvelles activités à ajouter (liste à définir avec Vivien) ; l'accordéon tient jusqu'à environ 10 volets, au-delà prévoir des cartes filtrables (voir la maquette).
 

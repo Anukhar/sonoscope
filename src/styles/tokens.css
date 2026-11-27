@@ -21,6 +21,7 @@
 	--acc: #f07448;
 	--acc-ink: #fff;
 	--screen: #0e231f;
+	--bezel: #1a1d1f;
 	--grid: rgba(190, 235, 215, 0.13);
 	--axis: rgba(190, 235, 215, 0.32);
 	--trace: #c9f5a2;
@@ -39,6 +40,7 @@
 	--panel: #ffffff;
 	--card: #f2f4f1;
 	--line: #cfd5d1;
+	--bezel: #3b4145;
 	--sel: #dde3df;
 	--ink: #1c2023;
 	--muted: #566064;

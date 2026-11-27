@@ -242,3 +242,13 @@ test('changer de signal ne change pas la hauteur du panneau (ni de l’écran)',
 		expect(await h(), w).toBe(ref);
 	}
 });
+
+test('crédits : ? ouvre la fenêtre des licences, Échap la ferme', async ({ page }) => {
+	await page.locator('#crBtn').click();
+	await expect(page.locator('#credits')).toBeVisible();
+	await expect(page.locator('#credits')).toContainText('licence MIT');
+	await expect(page.locator('#credits')).toContainText('CC BY-NC 4.0');
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#credits')).toBeHidden();
+	await expect(page.locator('body')).not.toHaveClass(/proj/);
+});

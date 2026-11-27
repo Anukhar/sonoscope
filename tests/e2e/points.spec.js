@@ -78,7 +78,8 @@ test('l’éditeur modifie le temps ; un clic droit dans le vide le ferme', asyn
 	await page.locator('#ppT').fill('0.25');
 	await page.locator('#ppOk').click();
 	expect(await times(page)).toEqual([0.25]);
-	await page.mouse.click(box.x + box.width * 0.05, box.y + box.height / 2, { button: 'right' });
+	// loin du point posé à 0,25 ms (sur un petit écran, le bord gauche en est trop proche)
+	await page.mouse.click(box.x + box.width * 0.95, box.y + box.height / 2, { button: 'right' });
 	await expect(page.locator('#ptPop')).toBeHidden();
 });
 

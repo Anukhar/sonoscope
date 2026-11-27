@@ -6,6 +6,28 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
+## [0.16.0] – 2026-11-27
+
+### Modifié
+
+- **Écran au format d'un vrai oscilloscope** : grille 10 × 8 à carreaux carrés (format 5:4) dans tous les modes et à toutes les tailles. L'écran prend la plus grande taille 10:8 qui tient dans la place libre ; il est entouré d'une **façade** sombre d'épaisseur régulière (14 px, couleur `--bezel`) et la place restante garde la couleur du panneau, au lieu d'une grille étirée. En projection, la hauteur fixe (`52vh`, `40vh` sur mobile) est supprimée : sur 1920×1080, l'écran passe de 1480×562 (carreaux 2,1 fois plus larges que hauts) à 793×635.
+
+- **En-tête** en grille : « Conçu par Vivien CAPO · vivien-capo.fr » aligné à droite sous les boutons, sur la même ligne que le sous-titre (dessous, à gauche, sous 860 px). Sous-titre complété : « PSE · Sciences · Lycée professionnel · CAP et Bac Pro ».
+- **Bouton ?** à côté des boutons de l'en-tête : fenêtre « Crédits et licences » (auteur, code sous licence MIT, contenus pédagogiques sous CC BY-NC 4.0), fermée par ✕, un clic à côté ou Échap.
+- **Page tenue dans la fenêtre** sur ordinateur (au moins 720 px de haut, sinon elle défile) : l'écran prend la hauteur restante, **indépendamment du panneau**. Il ne change plus de taille en passant à l'onglet Activités (la « fréquence cachée » agrandissait le panneau, donc l'écran) ni dans « Bruit et santé ». Le panneau défile à l'intérieur s'il est trop haut. Les fréquences de référence gardent leur place en fréquence cachée.
+- **Bandeau du spectre compacté** (152 → 106 px) : les 4 cases des sources passent dans un menu « Sources sonores ▾ », la valeur du marqueur s'affiche sur la ligne du titre. L'échelle des niveaux (« Bruit et santé ») a la même hauteur ; le texte du Code du travail (80, 85, 87 dB(A)) est dans une bulle ⓘ. Les menus se ferment par un clic à côté ou Échap.
+- Espace entre Fréquence et Niveau sonore resserré (la réserve de hauteur pour la description d'un bruit est supprimée).
+
+### Corrigé
+
+- Sous 860 px de large, la colonne de l'écran s'écrasait (282 px sur tablette en portrait, **0 px sur téléphone**, aussi en projection) : le bandeau du haut (`.bench.dbt`) passe désormais lui aussi en une colonne.
+
+### Décisions
+
+- Référence retenue : l'oscilloscope analogique de lycée (10 × 8 divisions de 1 cm, 5 sous-graduations sur les axes). Pas de taille physique de 1 cm par division (impossible à garantir sur écran ou au projecteur). La lecture se fait en divisions.
+- Cible « sans défilement » : écran 1080p (fenêtre ≈ 950 px de haut). Sur 1366×768, petit défilement accepté ; projection conseillée.
+- Test e2e `tests/e2e/screen-size.spec.js` : carreaux carrés à ±2 % et largeur minimale (250 px, 150 px en projection), à 3 tailles de fenêtre, en mode normal et en projection ; taille identique sur Instrument, Activités et « Bruit et santé ». Tests adaptés : cases des sources ouvertes par le menu, clic droit « dans le vide » loin du point posé (écran plus petit en 1280×720).
+
 ## [0.15.0] – 2026-11-26
 
 ### Ajouté

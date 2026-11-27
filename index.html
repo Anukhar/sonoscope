@@ -22,47 +22,29 @@
 		<div class="band">
 			<div class="wrap">
 				<header class="head">
-					<div>
-						<h1>
-							<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-								<rect
-									x="1"
-									y="1"
-									width="46"
-									height="46"
-									rx="11"
-									fill="#0e231f"
-									stroke="rgba(190,235,215,.32)"
-									stroke-width="1.5"
-								/>
-								<path d="M8 24H40M24 9V39" stroke="rgba(190,235,215,.22)" stroke-width="1.2" />
-								<path
-									d="M7 24C10.5 11 13.5 11 15.5 24S20.5 37 24 24 28.5 11 32 24 37 37 41 24"
-									fill="none"
-									stroke="#c9f5a2"
-									stroke-width="3.2"
-									stroke-linecap="round"
-								/></svg
-							>Sonoscope
-							<span class="tagl">«&nbsp;Enfin un générateur de son qui fera du bruit&nbsp;»</span>
-						</h1>
-						<p class="sub">PSE · Sciences · Lycée professionnel</p>
-						<p class="credit">
-							Conçu par <b class="auth">Vivien CAPO</b> ·
-							<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a> ·
-							<span class="cr">Code</span> sous
-							<a href="https://opensource.org/license/mit" target="_blank" rel="noopener"
-								>licence MIT</a
-							>
-							· <span class="cr">Contenus pédagogiques</span>
-							<a
-								href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr"
-								target="_blank"
-								rel="noopener"
-								>CC BY-NC 4.0</a
-							>
-						</p>
-					</div>
+					<h1>
+						<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+							<rect
+								x="1"
+								y="1"
+								width="46"
+								height="46"
+								rx="11"
+								fill="#0e231f"
+								stroke="rgba(190,235,215,.32)"
+								stroke-width="1.5"
+							/>
+							<path d="M8 24H40M24 9V39" stroke="rgba(190,235,215,.22)" stroke-width="1.2" />
+							<path
+								d="M7 24C10.5 11 13.5 11 15.5 24S20.5 37 24 24 28.5 11 32 24 37 37 41 24"
+								fill="none"
+								stroke="#c9f5a2"
+								stroke-width="3.2"
+								stroke-linecap="round"
+							/></svg
+						>Sonoscope
+						<span class="tagl">«&nbsp;Enfin un générateur de son qui fera du bruit&nbsp;»</span>
+					</h1>
 					<div class="hright">
 						<div class="hbtns" id="hbtns">
 							<button
@@ -113,11 +95,26 @@
 									</button>
 								</div>
 							</div>
+							<button
+								type="button"
+								id="crBtn"
+								class="info th"
+								aria-haspopup="dialog"
+								title="Crédits et licences"
+								aria-label="Crédits et licences"
+							>
+								?
+							</button>
 							<button type="button" id="projBtn" class="ghost" aria-pressed="false">
 								⛶ Projection
 							</button>
 						</div>
 					</div>
+					<p class="sub">PSE · Sciences · Lycée professionnel · CAP et Bac Pro</p>
+					<p class="credit">
+						Conçu par <b class="auth">Vivien CAPO</b> ·
+						<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a>
+					</p>
 				</header>
 
 				<div class="bench" id="bench">
@@ -150,13 +147,15 @@
 								<div class="big" id="rL">–</div>
 							</div>
 						</div>
-						<div class="fig" id="fig">
-							<canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
-							<ul class="reflg" id="refLg" aria-label="Légende des tracés" hidden></ul>
-							<div class="audg" id="audg" aria-label="Audiogramme"></div>
-							<div class="limg" id="limg" aria-label="Résultat : limites du matériel"></div>
-							<div class="blind" aria-live="polite">
-								<div><span>🎧</span>Écoute bien…<br />l'écran est masqué</div>
+						<div class="bezel" id="bezel">
+							<div class="fig" id="fig">
+								<canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
+								<ul class="reflg" id="refLg" aria-label="Légende des tracés" hidden></ul>
+								<div class="audg" id="audg" aria-label="Audiogramme"></div>
+								<div class="limg" id="limg" aria-label="Résultat : limites du matériel"></div>
+								<div class="blind" aria-live="polite">
+									<div><span>🎧</span>Écoute bien…<br />l'écran est masqué</div>
+								</div>
 							</div>
 						</div>
 						<div
@@ -166,20 +165,24 @@
 						>
 							<div class="dbh spech">
 								<span>Spectre auditif</span>
-								<div class="ftog">
-									<span class="fgrp">Sources sonores :</span>
-									<label class="auto"
-										><input type="checkbox" id="cNat" /> Évènements naturels</label
-									>
-									<label class="auto"
-										><input type="checkbox" id="cTec" /> Objets technologiques</label
-									>
-									<label class="auto"><input type="checkbox" id="cFau" /> Animaux / Insectes</label>
-									<i class="fsep" aria-hidden="true"></i>
-									<label class="auto"
-										><input type="checkbox" id="cAni" /> Audition des animaux</label
-									>
-								</div>
+								<details class="srcmenu" id="srcMenu">
+									<summary>Sources sonores</summary>
+									<div class="pop ftog">
+										<label class="auto"
+											><input type="checkbox" id="cNat" /> Évènements naturels</label
+										>
+										<label class="auto"
+											><input type="checkbox" id="cTec" /> Objets technologiques</label
+										>
+										<label class="auto"
+											><input type="checkbox" id="cFau" /> Animaux / Insectes</label
+										>
+										<i class="fsep" aria-hidden="true"></i>
+										<label class="auto"
+											><input type="checkbox" id="cAni" /> Audition des animaux</label
+										>
+									</div>
+								</details>
 								<button
 									type="button"
 									id="friseX"
@@ -215,6 +218,20 @@
 								>Niveau sonore et durée d'exposition
 								<em class="estn" id="estNote">≈ niveau estimé, non calibré au sonomètre</em></span
 							><b id="expTxt">–</b>
+							<details class="srcmenu tip">
+								<summary
+									aria-label="Seuils réglementaires (Code du travail)"
+									title="Seuils réglementaires"
+								>
+									ⓘ
+								</summary>
+								<p class="pop dbnote">
+									80 dB(A) sur 8 h : seuil de nocivité, protections auditives mises à disposition ·
+									85 dB(A) : port des protections contrôlé, zone signalée · 87 dB(A) : valeur limite
+									à ne jamais dépasser, protections comprises (Code du travail). Chaque fois qu'on
+									ajoute 3 dB, la durée d'exposition sans danger est divisée par 2.
+								</p>
+							</details>
 						</div>
 						<div class="dbwrap">
 							<div class="dbbar" id="dbbar"></div>
@@ -222,12 +239,6 @@
 							<div class="dbc" id="dbc"><b id="dbcTxt"></b></div>
 							<div class="dbq" id="dbq" hidden><b id="dbqTxt"></b></div>
 						</div>
-						<p class="dbnote">
-							80 dB(A) sur 8 h : seuil de nocivité, protections auditives mises à disposition · 85
-							dB(A) : port des protections contrôlé, zone signalée · 87 dB(A) : valeur limite à ne
-							jamais dépasser, protections comprises (Code du travail). Chaque fois qu'on ajoute 3
-							dB, la durée d'exposition sans danger est divisée par 2.
-						</p>
 					</div>
 
 					<div class="panel">
@@ -916,6 +927,37 @@
 						><span>dB(A)</span>
 						<button type="button" id="calBtn">Calibrer</button>
 					</div>
+				</div>
+			</div>
+		</div>
+		<div class="modal" id="credits" role="dialog" aria-modal="true" aria-labelledby="crT" hidden>
+			<div class="mbox crbox">
+				<div class="mhead">
+					<h2 id="crT">Crédits et licences</h2>
+					<button type="button" id="crX" class="ghost" aria-label="Fermer">✕</button>
+				</div>
+				<div class="mbody">
+					<ul>
+						<li>
+							Conçu par <b class="auth">Vivien CAPO</b> ·
+							<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a>
+						</li>
+						<li>
+							<span class="cr">Code</span> sous
+							<a href="https://opensource.org/license/mit" target="_blank" rel="noopener"
+								>licence MIT</a
+							>
+						</li>
+						<li>
+							<span class="cr">Contenus pédagogiques</span> sous licence
+							<a
+								href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr"
+								target="_blank"
+								rel="noopener"
+								>CC BY-NC 4.0</a
+							>
+						</li>
+					</ul>
 				</div>
 			</div>
 		</div>

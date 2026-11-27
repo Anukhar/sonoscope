@@ -1,33 +1,81 @@
 /* Échelle des niveaux, frise des sources et des animaux. */
+/* Ligne de titre du spectre : titre à gauche, menu des sources et croix de repli à droite. */
 .spech {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	align-items: center;
-}
-.spech .friseX {
-	justify-self: end;
-}
-.ftog {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	gap: 0 18px;
-	flex-wrap: wrap;
+	gap: 8px;
+	min-height: 28px;
+}
+.spech .srcmenu {
+	margin-left: auto;
+}
+.srcmenu {
+	position: relative;
+}
+.srcmenu > summary {
+	list-style: none;
+	cursor: pointer;
+	height: 28px;
+	line-height: 26px;
+	padding: 0 10px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	font-size: 14px;
+	color: var(--ink);
+	white-space: nowrap;
+}
+.srcmenu > summary::-webkit-details-marker {
+	display: none;
+}
+.srcmenu > summary::after {
+	content: ' ▾';
+}
+.srcmenu[open] > summary::after {
+	content: ' ▴';
+}
+.srcmenu > summary:focus-visible {
+	outline: 2px solid var(--meas);
+	outline-offset: 2px;
+}
+/* contenu du menu : s'ouvre par-dessus, sous le bouton */
+.srcmenu > .pop {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 6px);
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 12px;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+}
+.srcmenu.tip > summary {
+	padding: 0 8px;
+	border-color: transparent;
+	color: var(--meas);
+	font-size: 17px;
+}
+.srcmenu.tip > summary::after {
+	content: none;
+}
+.srcmenu > .dbnote {
+	width: min(520px, 80vw);
+	margin: 0;
+	line-height: 1.45;
 }
 .ftog .auto {
-	min-height: 38px;
-}
-.ftog .fgrp {
-	color: var(--muted);
-	font-weight: 600;
+	min-height: 32px;
+	white-space: nowrap;
 }
 .ftog .fsep {
-	align-self: stretch;
-	border-left: 1px solid var(--line);
-	margin: 6px 0;
+	border-top: 1px solid var(--line);
+	margin: 4px 0;
 }
 .friseX {
-	height: 34px;
+	height: 28px;
 	min-height: 0;
 	min-width: 38px;
 	padding: 0 10px;
@@ -126,10 +174,8 @@
 	}
 }
 .dbnote {
-	margin: 6px 0 0;
-	color: var(--muted);
+	color: var(--ink);
 	font-size: 15px;
-	max-width: none;
 }
 /* accordion under the spectrum band: it covers the oscilloscope instead of pushing it down */
 .frise {

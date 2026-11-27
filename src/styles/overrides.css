@@ -12,6 +12,14 @@
 	grid-template-areas: 'top top' 'scope panel';
 	grid-template-rows: auto auto;
 }
+/* une seule colonne : le bandeau du haut aussi (sinon la colonne de l'écran s'écrase) */
+@media (max-width: 860px) {
+	.bench.dbt,
+	.proj .bench.dbt {
+		grid-template-areas: 'top' 'scope' 'panel';
+		grid-template-rows: none;
+	}
+}
 @media (max-width: 860px) {
 	.proj .bench {
 		overflow: auto;
@@ -53,6 +61,11 @@
 }
 .exam .noex {
 	display: none;
+}
+/* les fréquences de référence gardent leur place : l'écran ne change pas de taille en fréquence cachée */
+.exam .presbar.noex {
+	display: flex;
+	visibility: hidden;
 }
 .res b {
 	font-family: 'Barlow Semi Condensed', sans-serif;

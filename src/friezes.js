@@ -131,6 +131,19 @@ export function initFriezes({ st, redraw }) {
 		for (const k of Object.keys(TOGGLES)) $(k).checked = false;
 		applyToggles();
 	});
+	// Menus déroulants des frises (sources sonores, seuils ⓘ) : fermés par un clic ailleurs ou par Échap.
+	const openMenus = () => document.querySelectorAll('details.srcmenu[open]');
+	document.addEventListener('click', (e) => {
+		for (const d of openMenus()) if (!d.contains(e.target)) d.open = false;
+	});
+	document.addEventListener('keydown', (e) => {
+		if (e.key !== 'Escape') return;
+		for (const d of openMenus()) {
+			d.open = false;
+			d.querySelector('summary').focus();
+			e.kbHandled = true;
+		}
+	});
 	$('frise').addEventListener('transitionend', refit);
 	// Survoler une source ou un animal trace ses bornes en pointillé, du spectre humain jusqu'au milieu de la barre ;
 	// chaque valeur est écrite à côté de la barre, au niveau de son milieu. Le nom d'une barre qui le porte

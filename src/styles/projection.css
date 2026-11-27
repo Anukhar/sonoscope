@@ -14,9 +14,7 @@
 	display: flex;
 	flex-direction: column;
 }
-.proj .bench > .scope .fig {
-	flex: 1 1 0;
-	height: auto;
+.proj .bench > .scope .bezel {
 	min-height: 200px;
 }
 .proj .specm b {
@@ -102,11 +100,7 @@ body.proj {
 .proj .bench > .scope {
 	height: auto;
 }
-.proj .bench > .scope .fig {
-	flex: none;
-	height: 52vh;
-	min-height: 280px;
-}
+
 .proj .dbh,
 .proj .dbticks span,
 .proj .ticks span,
@@ -155,10 +149,6 @@ body.proj {
 	.proj .bench > .panel,
 	.proj .panel {
 		height: auto;
-	}
-	.proj .bench > .scope .fig {
-		height: 40vh;
-		min-height: 160px;
 	}
 }
 

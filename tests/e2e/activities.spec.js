@@ -129,12 +129,15 @@ test('sources sonores : volet par-dessus l’oscilloscope, cases mémorisées, c
 }) => {
 	await expect(page.locator('#frise')).not.toHaveClass(/open/);
 	const scopeTop = (await page.locator('#scope').boundingBox()).y;
+	await page.locator('#srcMenu summary').click();
 	await page.locator('#cNat').check();
 	await expect(page.locator('#frise')).toHaveClass(/open/);
 	await expect(page.locator('#frise')).toHaveClass(/hide-tec/);
 	await expect(page.locator('#friseX')).toBeVisible();
 	await page.waitForTimeout(400);
 	expect((await page.locator('#scope').boundingBox()).y).toBe(scopeTop);
+	await page.mouse.click(5, 5);
+	await expect(page.locator('#srcMenu')).not.toHaveAttribute('open');
 	await page.reload();
 	await expect(page.locator('#cNat')).toBeChecked();
 	await expect(page.locator('#frise')).toHaveClass(/open/);
@@ -148,7 +151,9 @@ test('sources sonores : volet par-dessus l’oscilloscope, cases mémorisées, c
 test('survol d’une source : ses bornes apparaissent en pointillé sur le spectre', async ({
 	page
 }) => {
+	await page.locator('#srcMenu summary').click();
 	await page.locator('#cNat').check();
+	await page.mouse.click(5, 5);
 	await expect(page.locator('#specB1')).toBeHidden();
 	await page.waitForTimeout(400);
 	await page.locator('#br0').hover();

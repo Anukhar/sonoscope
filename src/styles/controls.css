@@ -307,11 +307,6 @@ input:disabled {
 	font-size: 12px;
 	line-height: 1.2; /* 3 lignes au plus tiennent dans la hauteur réservée, même en police de secours */
 }
-/* Même hauteur pour un son et un bruit (la description remplace le curseur) : le panneau, donc
-   l'écran qui s'étire à sa hauteur, ne bouge pas quand on change de signal. */
-.panel .grp.noex {
-	min-height: 5.5rem;
-}
 /* Mémoriser masqué (bruit) : sa place reste réservée pour la même raison. */
 #mem[hidden] {
 	display: block;
