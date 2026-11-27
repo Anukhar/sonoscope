@@ -194,13 +194,14 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 		g.textBaseline = 'alphabetic';
 	});
 
-	// noms des axes
-	g.font = '600 14px Barlow, sans-serif';
+	// noms des axes, à la taille de l'écran (lisibles en projection)
+	const axisPx = Math.round(Math.min(22, Math.max(14, W / 50)));
+	g.font = `600 ${axisPx}px Barlow, sans-serif`;
 	g.fillStyle = 'rgba(215,235,225,.75)';
 	g.textAlign = 'right';
-	g.fillText('t (ms)', W - 8, y0 + 20);
+	g.fillText('t (ms)', W - 8, y0 + axisPx + 6);
 	g.textAlign = 'left';
-	g.fillText('u (u.a.)', W / 2 + 8, 18);
+	g.fillText('u (u.a.)', W / 2 + 8, axisPx + 4);
 }
 
 // Adapte le canvas à la taille de l'écran (netteté sur écrans HiDPI) puis dessine.

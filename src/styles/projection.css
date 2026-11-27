@@ -36,12 +36,15 @@
 	top: -8px;
 	height: 36px;
 }
+/* Même dessin que hors projection : cartes arrondies posées sur le fond noir, séparées par --projg. */
 body.proj {
 	overflow: hidden;
 	--projw: min(400px, 32vw);
+	--projg: 12px;
 }
 .proj .band {
-	padding: 0;
+	padding: var(--projg);
+	box-sizing: border-box;
 	height: 100vh;
 	display: flex;
 	flex-direction: column;
@@ -51,18 +54,15 @@ body.proj {
 	margin: 0;
 	width: 100%;
 	box-sizing: border-box;
-	padding-right: var(--projw);
 	flex: 1;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
 }
-/* the app header stays visible in projection */
+/* l'en-tête reste visible en projection */
 .proj .head {
 	flex: none;
-	padding: 8px 20px;
-	border-bottom: 1px solid var(--line);
-	background: var(--card);
+	padding: 0 4px;
 }
 .proj .bench {
 	grid-template-areas: 'scope';
@@ -70,32 +70,20 @@ body.proj {
 	flex: 1;
 	min-height: 0;
 	align-items: stretch;
-	margin: 0;
-	gap: 0;
-	background: var(--panel);
+	margin: var(--projg) 0 0;
+	gap: var(--projg);
 	grid-template-columns: minmax(0, 1fr);
-}
-.proj .scope {
-	border-radius: 0;
-	box-shadow: none;
-	padding: 14px 20px 8px;
 }
 .proj .readouts .card.lvl span {
 	white-space: nowrap;
 }
-/* in projection the panel takes the full height of the page; the buttons stay on top, the rest is centred */
-.proj .panel {
-	position: fixed;
-	top: 0;
-	right: 0;
-	height: 100vh;
-	width: var(--projw);
-	z-index: 60;
+/* En projection, comme hors projection : frise sur toute la largeur, panneau à côté de l'écran et à la hauteur de son
+   cadre (il défile s'il est trop haut). Les boutons restent en haut à droite de l'en-tête. */
+.proj .bench > .panel {
+	grid-area: panel;
 	box-sizing: border-box;
 	overflow: auto;
 	min-height: 0;
-	border-radius: 0;
-	border-width: 0 0 0 1px;
 }
 .proj .bench > .scope {
 	height: auto;
@@ -117,7 +105,7 @@ body.proj {
 	font-size: 16px;
 }
 .proj .readouts .card .big {
-	font-size: clamp(26px, 2.5vw, 44px);
+	font-size: clamp(22px, 1.9vw, 44px);
 }
 .proj .readouts .card span {
 	font-size: 15px;
@@ -127,43 +115,84 @@ body.proj {
 }
 .proj #dbTop {
 	--dbp: 20px;
-	min-height: 142px;
-	border-radius: 0;
-	border-width: 0 0 1px;
-	padding: 12px var(--dbp) 14px;
-	background: var(--card);
+	/* Même hauteur pour le spectre et l'échelle des niveaux (contenus de 89 et 88 px), même marge basse
+	   qu'hors projection. */
+	min-height: 110px;
+	padding: 12px var(--dbp) 8px;
 }
-/* in projection the panel keeps the full height of the screen: the scale goes above the oscilloscope only */
+/* Frise sur toute la largeur ; dessous, l'écran et le panneau côte à côte, centrés ensemble (les colonnes
+   extérieures prennent la place libre). */
 .proj .bench.dbt {
-	grid-template-areas: 'top' 'scope';
+	grid-template-areas: 'top top top top' '. scope panel .';
+	grid-template-columns: minmax(0, 1fr) auto var(--projw) minmax(0, 1fr);
 	grid-template-rows: auto minmax(0, 1fr);
+}
+/* Fenêtre moyenne : l'écran prend toute la place libre à côté du panneau. */
+@media (min-width: 861px) and (max-width: 1180px) {
+	.proj .bench.dbt {
+		grid-template-areas: 'top top' 'scope panel';
+		grid-template-columns: minmax(0, 1fr) var(--projw);
+	}
 }
 @media (max-width: 860px) {
 	body.proj {
 		--projw: 0px;
 	}
-	.proj .panel {
-		position: static;
-		width: auto;
+	.proj .wrap {
+		padding-right: 0;
 	}
-	.proj .bench > .panel,
-	.proj .panel {
-		height: auto;
+	body.proj .bench.dbt {
+		grid-template-areas: 'top' 'scope' 'panel';
+		grid-template-columns: minmax(0, 1fr);
+		/* chaque bloc à sa hauteur naturelle (sinon la grille les écrase dans la fenêtre) ; la page défile */
+		grid-template-rows: repeat(3, max-content);
+	}
+	/* Une colonne : la page défile, l'écran prend toute la largeur (sa hauteur suit le format 10:8). */
+	.proj .bench > .scope .bezel {
+		flex: none;
+		container-type: normal;
+	}
+	.proj .bench > .scope .bezel .fig {
+		width: 100%;
 	}
 }
 
-.proj .panel > .etat {
-	flex: none;
-}
-.proj .panel > .etat + * {
-	margin-top: auto;
-}
-.proj .panel > :last-child {
-	margin-bottom: auto;
-}
 .proj #dlBtn {
 	display: none;
 }
 .proj .bench > .panel {
 	align-self: stretch;
+}
+/* Cadre de l'écran à la largeur de son contenu (écran 10:8 limité par la hauteur, façade, boutons, marges), centré
+   sur le fond noir : pas de bande vide entre les boutons et le bord. 322 px + 1,1 × taille des valeurs (même
+   clamp que .readouts .card .big) : hauteur prise par l'en-tête, le spectre, les valeurs, la façade et les
+   marges ; 228 px : façade, boutons et marges du cadre. */
+@media (min-width: 1181px) {
+	.proj .bench > .scope {
+		/* largeur libre à côté du panneau : fenêtre moins ses marges, l'écart et le panneau */
+		width: min(
+			100vw - 3 * var(--projg) - var(--projw),
+			(100vh - 322px - 1.1 * clamp(22px, 1.9vw, 44px)) * 1.25 + 228px
+		);
+		/* jamais plus étroit que la ligne des valeurs (sinon elle passe sur deux lignes et l'écran rapetisse) */
+		min-width: min-content;
+		box-sizing: border-box;
+	}
+	.proj .readouts {
+		flex-wrap: nowrap;
+	}
+}
+/* En-tête compact : logo et titre seulement (slogan, sous-titre et crédits restent dans « ? »). */
+.proj .tagl,
+.proj .head .sub,
+.proj .head .credit {
+	display: none;
+}
+/* Libellés lisibles au fond de la salle. */
+.proj .scri #presets::before,
+.proj .scri #lvlPresets::before {
+	font-size: 13px;
+}
+.proj .lvltip {
+	font-size: 20px;
 }

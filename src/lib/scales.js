@@ -11,6 +11,15 @@ export const VSS = [0.1, 0.2, 0.5, 1, 2, 5]; // u.a./div
 export const s2f = (s) => FMIN * 10 ** ((s / 1000) * LR);
 export const f2s = (f) => (1000 * Math.log10(f / FMIN)) / LR;
 
+// Fréquence du curseur arrondie à un nombre entier de hertz d'au plus 3 chiffres significatifs (443 Hz, 1 250 Hz,
+// 12 500 Hz) : la valeur jouée est celle affichée, et f = 1 / T tombe juste.
+export function roundSliderFrequency(f) {
+	if (!Number.isFinite(f) || f <= 0)
+		throw new RangeError(`roundSliderFrequency : fréquence positive attendue (reçu ${f})`);
+	const step = f < 1000 ? 1 : f < 10000 ? 10 : 100;
+	return Math.min(FMAX, Math.max(FMIN, Math.round(f / step) * step));
+}
+
 // Frise des fréquences : 0,1 Hz à 300 kHz, position en %.
 export const XLO = 0.1;
 export const XHI = 300000;

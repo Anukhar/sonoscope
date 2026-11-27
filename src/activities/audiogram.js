@@ -16,6 +16,7 @@ export function initAudiogram({ fig, eyeSync, redrawScope }) {
 	function draw(p) {
 		shown = p;
 		const { W, H } = audiogramSize(fig.clientWidth, fig.clientHeight);
+		// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 		$('audg').innerHTML = audiogramSvg(p, W, H);
 	}
 

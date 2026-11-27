@@ -59,9 +59,6 @@ export function initProjection({ redraw }) {
 	}
 	const isProj = () => document.body.classList.contains('proj');
 	async function setProj(on) {
-		const hb = document.querySelector('.hbtns');
-		if (on) document.querySelector('.etat').append(hb);
-		else document.querySelector('.hright').prepend(hb);
 		document.body.classList.toggle('proj', on);
 		$('projBtn').textContent = on ? '✕ Quitter' : '⛶ Projection';
 		$('projBtn').setAttribute('aria-pressed', on);

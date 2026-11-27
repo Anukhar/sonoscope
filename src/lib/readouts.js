@@ -17,13 +17,12 @@ export function pitchOf(f) {
 	return f < 200 ? 'Grave' : f <= 2000 ? 'Médium' : 'Aigu';
 }
 
-// Les quatre mesures du haut : période, fréquence, domaine, hauteur. Un bruit n'a ni période ni fréquence.
+// Les mesures du haut : période, fréquence, hauteur (le domaine se lit sur le spectre). Un bruit n'a ni
+// période ni fréquence.
 export function readoutTexts(f, wave) {
 	if (!(f > 0)) throw new RangeError(`readoutTexts : fréquence positive attendue (reçu ${f})`);
-	if (isNoise(wave)) {
-		return { T: '—', F: '—', D: 'Bruit ' + VLAB[wave].toLowerCase(), H: 'Aucune' };
-	}
-	return { T: fmtT(1000 / f), F: fmtF(f), D: domainOf(f), H: pitchOf(f) };
+	if (isNoise(wave)) return { T: '—', F: '—', H: 'Aucune' };
+	return { T: fmtT(1000 / f), F: fmtF(f), H: pitchOf(f) };
 }
 
 // Niveau affiché : « ≈ » tant que le son n'est pas calibré au sonomètre.

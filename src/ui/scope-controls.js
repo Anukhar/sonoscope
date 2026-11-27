@@ -30,7 +30,7 @@ export function initScopeControls({ st, update, draw }) {
 		$('mem').hidden = isNoise(st.wave) && !full;
 		$('mem').textContent = full
 			? 'Effacer les tracés'
-			: `Mémoriser le tracé (${st.refs.length} / ${MAX_TRACES})`;
+			: `Mémoriser Tracé (${st.refs.length} / ${MAX_TRACES})`;
 		$('refLg').hidden = st.refs.length === 0;
 		const item = (cls, label, extra = '') => {
 			const li = document.createElement('li');
@@ -39,6 +39,7 @@ export function initScopeControls({ st, update, draw }) {
 			const txt = document.createElement('span');
 			txt.textContent = label;
 			li.append(sw, txt);
+			// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 			if (extra) li.insertAdjacentHTML('beforeend', extra);
 			return li;
 		};

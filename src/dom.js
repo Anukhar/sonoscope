@@ -7,6 +7,7 @@ export function $(id) {
 
 // Remplit l'élément #id avec un fragment HTML par entrée de `items`.
 export function renderList(id, items, toHtml) {
+	// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 	$(id).innerHTML = items.map(toHtml).join('');
 }
 

@@ -15,6 +15,7 @@ import {
 	litBars
 } from './lib/friezes.js';
 import { readJSON, writeJSON } from './storage.js';
+import { parseToggles } from './lib/stored.js';
 import { $, renderList } from './dom.js';
 
 const tick = ([f, c]) =>
@@ -48,6 +49,7 @@ function buildSpectrum() {
 		DOMAINS,
 		([a, b, t, c]) => `<div style="flex:${px(b) - px(a)};background:${c}">${t}</div>`
 	);
+	// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 	$('specT').innerHTML = [[20, 'lim'], [100], [1000], [10000, 'l'], [20000, 'lim r']]
 		.map(tick)
 		.join('');
@@ -62,6 +64,7 @@ function buildFrieze() {
 			.join('');
 		return `<div class="g${g.id}"><div class="cap">${g.title}</div>${rows}</div>`;
 	}).join('');
+	// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 	$('frise').innerHTML =
 		`<div class="fin"><div class="rows">${groups}<div class="gaud"><div class="cap">Ce qu'entendent les animaux</div>` +
 		RANGES.map((r, i) => `<div class="rw">${bar(r, nSrc + i, '')}</div>`).join('') +
@@ -73,10 +76,12 @@ function buildFrieze() {
 }
 
 function buildDbScale() {
+	// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 	$('dbbar').innerHTML = DB_ZONES.map(
 		([a, b, t, c]) =>
 			`<div style="flex:${b - a};background:${c}" title="${a} – ${b} dB(A)">${t}</div>`
 	).join('');
+	// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 	$('dbticks').innerHTML = [
 		[0, '0'],
 		[30, '30', 'mh'],
@@ -111,8 +116,13 @@ export function initFriezes({ st, redraw }) {
 		cAni: 'hide-aud'
 	};
 	const saved = readJSON('gs-frise');
-	if (saved) {
-		for (const k of Object.keys(TOGGLES)) if (k in saved) $(k).checked = saved[k];
+	if (saved !== null) {
+		try {
+			for (const [k, v] of Object.entries(parseToggles(saved, Object.keys(TOGGLES))))
+				$(k).checked = v;
+		} catch (err) {
+			console.warn('État des frises enregistré invalide, ignoré :', err);
+		}
 	}
 	function applyToggles() {
 		const state = {};
@@ -185,11 +195,11 @@ export function initFriezes({ st, redraw }) {
 			const f = st.f,
 				nz = isNoise(st.wave);
 			const x = px(f);
-			litBars(BARS, f, { noise: nz, hidden: st.exam }).forEach((on, i) =>
+			litBars(BARS, f, { noise: nz, hidden: st.exam || st.hideTF }).forEach((on, i) =>
 				$('br' + i).classList.toggle('on', on)
 			);
 			// repère du bandeau du spectre
-			$('specM').hidden = nz || st.exam;
+			$('specM').hidden = nz || st.exam || st.hideTF;
 			$('specM').style.left = x + '%';
 			$('specV').textContent = fmtF(f);
 			$('specM').classList.toggle('flipL', x > 88);

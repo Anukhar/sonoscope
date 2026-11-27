@@ -15,14 +15,18 @@
 	gap: 16px;
 	margin-top: 14px;
 }
+/* Bloc de l'écran : même boîtier en relief que le Générateur et l'Oscilloscope du panneau. */
 .scope {
 	grid-area: scope;
-	background: var(--panel);
+	background: linear-gradient(180deg, var(--dev-top), var(--dev-bot));
+	border: 1px solid var(--line);
 	border-radius: 14px;
 	padding: 14px;
 	box-shadow:
-		0 10px 24px rgba(0, 0, 0, 0.18),
-		inset 0 1px 0 rgba(255, 255, 255, 0.08);
+		inset 0 1px 0 var(--dev-hi),
+		inset 0 -1px 0 var(--dev-lo),
+		0 1px 0 var(--dev-lo),
+		0 8px 20px var(--dev-sh);
 }
 .bench > .panel {
 	align-self: start;
@@ -52,7 +56,9 @@
 	body:not(.proj) .bench.dbt {
 		grid-template-rows: auto minmax(0, 1fr);
 	}
+	/* Panneau à la hauteur du cadre de l'écran ; il défile à l'intérieur si son contenu est plus haut. */
 	body:not(.proj) .bench > .panel {
+		align-self: stretch;
 		max-height: 100%;
 		overflow: auto;
 	}
@@ -71,11 +77,25 @@
 	justify-content: center;
 	padding: var(--bezel-w);
 }
+/* Écran en retrait dans sa façade : ombre portée par le haut de la façade, liseré clair sous la façade (chanfrein),
+   reflet de vitre discret. */
 .bezel .fig {
+	border-radius: 10px;
 	box-shadow:
+		inset 0 3px 10px rgba(0, 0, 0, 0.6),
+		inset 0 0 0 1px rgba(0, 0, 0, 0.5),
 		0 0 0 var(--bezel-w) var(--bezel),
-		0 0 0 calc(var(--bezel-w) + 1px) var(--line),
-		inset 0 2px 8px rgba(0, 0, 0, 0.5);
+		0 0 0 calc(var(--bezel-w) + 1px) var(--dev-lo),
+		0 1px 0 calc(var(--bezel-w) + 1px) var(--dev-hi);
+}
+.bezel .fig::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+	pointer-events: none;
+	background: linear-gradient(155deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 38%);
 }
 .bench > .scope .bezel {
 	flex: 1 1 0;
@@ -93,8 +113,8 @@
 	border-radius: 14px;
 	display: flex;
 	flex-direction: column;
-	padding: 14px;
-	gap: 10px;
+	padding: 8px 10px;
+	gap: 6px;
 }
 /* All tabs and sub-tabs share one cell: the panel takes the height of the tallest one and never changes or scrolls */
 .stack {
@@ -110,7 +130,7 @@
 	position: relative;
 }
 .stack:has(> #p-act) {
-	min-height: 31.5rem;
+	min-height: 27rem;
 }
 #p-act {
 	position: absolute;
@@ -159,17 +179,6 @@
 	font-weight: 600;
 	flex: none;
 	white-space: nowrap;
-}
-.etat {
-	display: flex;
-	align-items: center;
-	font-family: 'Barlow Semi Condensed', sans-serif;
-	font-weight: 600;
-	line-height: 1.1;
-	position: relative;
-	justify-content: flex-end;
-	gap: 8px;
-	font-size: 24px;
 }
 /* En-tête en grille : titre | boutons, puis sous-titre | crédits (alignés à droite, même ligne que le sous-titre). */
 .head {
@@ -234,21 +243,6 @@
 		0 0 0 6px rgba(150, 160, 165, 0.25),
 		0 0 18px rgba(200, 205, 210, 0.5);
 }
-.etat .hbtns {
-	margin-left: auto;
-}
-.etat .kbwrap {
-	position: static;
-}
-.etat .kbpop {
-	left: 0;
-	right: 0;
-	width: auto;
-	top: 56px;
-	font-family: Barlow, system-ui, sans-serif;
-	font-size: 16px;
-	font-weight: 400;
-}
 .info {
 	width: 44px;
 	height: 44px;
@@ -287,17 +281,20 @@
 	display: grid;
 	gap: 8px;
 }
+/* Bouton du son : le voyant porte l'état (rouge arrêté, vert en cours), le texte dit l'action. L'état écrit
+   (« Son arrêté », « Son en cours ») reste lu par les lecteurs d'écran. */
 .pst {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.pact {
 	font-family: 'Barlow Semi Condensed', sans-serif;
 	font-size: 24px;
 	font-weight: 600;
-}
-.pact {
-	margin-left: auto;
-	font-size: 18px;
-	background: rgba(0, 0, 0, 0.18);
-	border-radius: 6px;
-	padding: 4px 10px;
 	white-space: nowrap;
 }
 .regp {
@@ -307,7 +304,47 @@
 }
 .panel .pane,
 .panel .regp {
-	gap: 10px;
+	gap: 4px;
+}
+/* Générateur et Oscilloscope : chacun dans un boîtier arrondi en relief, comme deux appareils posés sur la
+   paillasse (liseré clair en haut, ombre portée, titre gravé dans la façade). */
+.device {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px 8px 8px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: linear-gradient(180deg, var(--dev-top), var(--dev-bot));
+	box-shadow:
+		inset 0 1px 0 var(--dev-hi),
+		inset 0 -1px 0 var(--dev-lo),
+		0 1px 0 var(--dev-lo),
+		0 3px 8px var(--dev-sh);
+}
+.device + .device {
+	margin-top: 6px;
+}
+/* Titres « Générateur (GBF) » et « Oscilloscope » centrés, gravés. */
+.panel #p-gen .device > .accg {
+	margin: 0 0 4px;
+	text-align: center;
+	text-shadow: 0 1px 0 var(--dev-hi);
+}
+/* Même écart titre → premier libellé dans les deux sections : « Type de signal » est centré sur la hauteur de sa
+   liste déroulante (36 px), « Base de temps » non ; on compense ces 3 px sous « Oscilloscope ». */
+.panel #p-gen .grp:has(> #scopeCtl) {
+	padding-top: 3px;
+}
+/* Onglet Instrument resserré : c'est lui qui fixe la hauteur du panneau (sans défilement dès 1366 × 768). */
+.panel #p-gen input[type='range'] {
+	height: 22px;
+}
+.panel #p-gen .knob .auto {
+	min-height: 24px;
+}
+.panel #p-gen .grp {
+	gap: 2px;
 }
 .panel .info {
 	width: 38px;
@@ -347,6 +384,55 @@
 .mbox.crbox {
 	width: min(480px, 100%);
 }
+/* Fenêtre ⚙ Réglages : sections empilées, curseurs pleine largeur. */
+.mbox.setbox {
+	width: min(440px, 100%);
+}
+.setbox .mbody {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.setbox h3 {
+	margin: 10px 0 0;
+	font-size: 13px;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.setbox h3:first-child {
+	margin-top: 0;
+}
+.setbox .srow {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.setbox fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 6px 10px 8px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+.setbox fieldset:disabled {
+	opacity: 0.5;
+}
+.setbox .snote {
+	margin: 0;
+	font-size: 13px;
+	color: var(--muted);
+}
+.setbox #sTheme {
+	align-self: flex-start;
+}
+.setbox .sfoot {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 6px;
+}
 .mhead {
 	display: flex;
 	align-items: center;
@@ -369,20 +455,12 @@
 	display: block;
 }
 @media (max-width: 1180px) {
-	.pst {
-		font-size: 20px;
-		white-space: nowrap;
-	}
 	.pact {
-		font-size: 16px;
-		padding: 4px 8px;
+		font-size: 20px;
 	}
 	.bench {
 		grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr);
 		gap: 12px;
-	}
-	.etat {
-		font-size: 22px;
 	}
 }
 @media (max-width: 860px) {
@@ -459,21 +537,25 @@
 .panel .knob input[type='range'] {
 	height: 26px;
 }
-/* Fréquences de référence sous l'écran : une rangée de boutons de même taille. */
+/* Fréquences et niveaux de référence. Petit écran : une rangée de boutons de même taille pour chacun, sous
+   l'écran (après le spectre). Au-delà de 1180 px : fréquences à gauche de l'écran, intensités à droite, en
+   échelles verticales (grave et silence en haut). */
+.scr,
+.scri {
+	display: contents;
+}
+.scri > .presbar {
+	order: 1;
+}
 .presbar {
 	display: flex;
 	align-items: center;
-	gap: 12px;
 	margin-top: 10px;
 	padding-top: 10px;
 	border-top: 1px solid var(--line);
 }
-.presl {
-	font-size: 14px;
-	color: var(--muted);
-	flex: none;
-	max-width: 6.5em;
-	line-height: 1.2;
+.presbar[hidden] {
+	visibility: hidden;
 }
 .presbar .chips {
 	flex: 1;
@@ -481,37 +563,297 @@
 	grid-template-columns: repeat(8, minmax(0, 1fr));
 	gap: 6px;
 }
+.lvlbar .chips {
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.lvlbar {
+	margin-top: 6px;
+	padding-top: 0;
+	border-top: 0;
+}
+/* Liseré de la couleur du danger : vert sans risque, puis seuils du Code du travail. */
+#lvlPresets button[data-l='0'],
+#lvlPresets button[data-l='30'],
+#lvlPresets button[data-l='60'] {
+	box-shadow: inset 4px 0 0 #4caf50;
+}
+#lvlPresets button[data-l='80'] {
+	box-shadow: inset 4px 0 0 #e0b000;
+}
+#lvlPresets button[data-l='85'] {
+	box-shadow: inset 4px 0 0 #f07448;
+}
+#lvlPresets button[data-l='87'] {
+	box-shadow: inset 4px 0 0 #d63c3c;
+}
+/* Hors de portée du haut-parleur : 🔒, couleur gardée (repère lisible) ; l'appui ouvre la bulle « Calibrer ». */
+#lvlPresets button.lock {
+	color: var(--muted);
+	cursor: help;
+}
+/* Bulle d'un niveau, en haut de l'écran : s'estompe (classe .fade) puis disparaît. */
+.lvltip {
+	position: absolute;
+	top: 12px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 4;
+	width: max-content;
+	max-width: min(80%, 34em);
+	box-sizing: border-box;
+	padding: 10px 38px 10px 14px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: rgba(9, 24, 21, 0.94);
+	color: #eceeea;
+	font-size: 16px;
+	line-height: 1.35;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+	transition: opacity 0.6s ease;
+}
+.lvltip[hidden] {
+	display: none;
+}
+.lvltip.fade {
+	opacity: 0;
+}
+.lvltip p {
+	margin: 0;
+	white-space: pre-line;
+}
+#lvlTipCal {
+	margin-top: 8px;
+}
+#lvlTipX {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	min-height: 0;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	color: #eceeea;
+}
+/* Bouton œil du mode élève, au bout de la ligne des mesures ; enfoncé (œil barré) = T et f masquées. */
+.measbtn {
+	align-self: center;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 34px;
+	padding: 2px 10px;
+	font-size: 14px;
+	white-space: nowrap;
+}
+.measbtn svg {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+.measbtn .eye-off,
+.measbtn[aria-pressed='true'] .eye-on {
+	display: none;
+}
+.measbtn[aria-pressed='true'] .eye-off {
+	display: block;
+}
+.measbtn[aria-pressed='true'] {
+	background: var(--set);
+	color: var(--set-ink);
+	border-color: var(--set);
+}
+#lvlPresets button[aria-pressed='true'] {
+	background: var(--set);
+	color: var(--set-ink);
+	border-color: var(--set);
+}
 .presbar .chips button {
 	min-height: 36px;
 	padding: 0 4px;
 	white-space: nowrap;
 }
-@media (max-width: 600px) {
+/* Une colonne (tablette en portrait, téléphone) : fréquences sur 2 rangées de 4, plus lisibles qu'une rangée de
+   8. Pas entre 861 et 1180 px : l'écran y est limité par la hauteur et perdrait une rangée. */
+@media (max-width: 860px) {
 	.presbar .chips {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
+	.lvlbar .chips {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
 }
-/* Calibration : le bouton ouvre une fenêtre ; à sa droite, la valeur lue au sonomètre en bleu
-   (c'est une mesure), « – dB(A) » tant qu'il n'y en a pas. */
+@media (max-width: 600px) {
+	.lvlbar .chips {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@media (min-width: 1181px) {
+	.bench > .scope .scr {
+		flex: 1 1 0;
+		min-height: 200px;
+		display: block;
+		container-type: size;
+	}
+	/* Colonne centrale à la largeur exacte de l'écran 10:8 et de sa façade : les boutons s'y collent. La place
+	   en trop va aux bords. */
+	.scri {
+		--pw: calc(4.6em + 10px);
+		--bw: 14px;
+		height: 100%;
+		display: grid;
+		grid-template-columns:
+			minmax(0, 1fr) var(--pw)
+			min(100cqw - 2 * var(--pw), (100cqh - 2 * var(--bw)) * 1.25 + 2 * var(--bw))
+			var(--pw) minmax(0, 1fr);
+		/* 6 fréquences et 6 niveaux, chacun sous sa légende, alignés rangée par rangée à partir du premier bouton,
+		   centrés sur la hauteur de l'écran */
+		grid-template-rows: minmax(auto, 1fr) auto repeat(6, auto) minmax(0, 1fr);
+		row-gap: 6px;
+	}
+	.bench > .scope .scri > .bezel {
+		grid-area: 1 / 3 / -1 / 4;
+		min-height: 0;
+	}
+	/* les boutons sont placés directement dans la grille ; masqués (bruit), ils gardent leur place */
+	.scri > .presbar,
+	.scri > .presbar[hidden],
+	.exam .scri > .presbar.noex,
+	.scri > .presbar .chips {
+		display: contents;
+	}
+	/* légende au-dessus de chaque colonne */
+	.scri #presets::before,
+	.scri #lvlPresets::before {
+		font-size: 11px;
+		color: var(--muted);
+		line-height: 1.15;
+		text-align: center;
+		white-space: pre-line;
+		align-self: end;
+	}
+	.scri #presets::before {
+		content: 'Fréquence\A(Hz)';
+		grid-area: 2 / 2;
+		margin-right: 10px;
+	}
+	.scri #lvlPresets::before {
+		content: 'Intensité /\ANiveau sonore\A(dB(A))';
+		grid-area: 2 / 4;
+		margin-left: 10px;
+	}
+	/* Réglettes en creux derrière chaque colonne (légende comprise), comme une rangée de touches encastrée.
+	   Le ::before de la barre (display: contents) précède les boutons : il est peint dessous. */
+	.scri > .presbar::before {
+		content: '';
+		grid-row: 2 / 9;
+		margin: -7px;
+		border-radius: 10px;
+		background: var(--rail);
+		box-shadow:
+			inset 0 2px 4px var(--dev-sh),
+			inset 0 0 0 1px var(--dev-lo),
+			0 1px 0 var(--dev-hi);
+	}
+	.scri > #presGrp::before {
+		grid-column: 2;
+		margin-right: 3px;
+	}
+	.scri > #lvlGrp::before {
+		grid-column: 4;
+		margin-left: 3px;
+	}
+	.scri #presets button {
+		grid-column: 2;
+		margin-right: 10px;
+	}
+	.scri #lvlPresets button {
+		grid-column: 4;
+		margin-left: 10px;
+	}
+	/* grave et Silence en haut : 1er bouton de chaque colonne en rangée 3, 6e en rangée 8 */
+	.scri #presets button:nth-child(1),
+	.scri #lvlPresets button:nth-child(1) {
+		grid-row: 3;
+	}
+	.scri #presets button:nth-child(2),
+	.scri #lvlPresets button:nth-child(2) {
+		grid-row: 4;
+	}
+	.scri #presets button:nth-child(3),
+	.scri #lvlPresets button:nth-child(3) {
+		grid-row: 5;
+	}
+	.scri #presets button:nth-child(4),
+	.scri #lvlPresets button:nth-child(4) {
+		grid-row: 6;
+	}
+	.scri #presets button:nth-child(5),
+	.scri #lvlPresets button:nth-child(5) {
+		grid-row: 7;
+	}
+	.scri #presets button:nth-child(6),
+	.scri #lvlPresets button:nth-child(6) {
+		grid-row: 8;
+	}
+}
+/* Zone de l'écran basse (petite fenêtre, projection sur 768 px) : boutons resserrés pour que les 6 fréquences
+   et la légende tiennent dans la hauteur de l'écran. */
+@container (max-height: 440px) {
+	.scri {
+		row-gap: 4px;
+	}
+	.scri .chips button {
+		min-height: 30px;
+		font-size: 13px;
+	}
+}
+/* Ordinateur : la largeur de la page suit la hauteur de la fenêtre, pour que la colonne de l'écran ait juste la
+   largeur de l'écran 10:8 (limité par la hauteur) et de ses boutons, sans bande vide sur les bords.
+   359 px : hauteur prise par l'en-tête, les mesures, le spectre, la façade et les marges ; 662 px : façade,
+   boutons, marges de la colonne et panneau (422 px). Plancher à 1240 px : plus étroit, l'en-tête passe sur
+   deux lignes et l'écran rapetisse. */
+@media (min-width: 1181px) {
+	body:not(.proj) .wrap {
+		max-width: max(1240px, (max(100vh, 720px) - 359px) * 1.25 + 662px);
+	}
+	.bench {
+		grid-template-columns: minmax(0, 1fr) clamp(300px, 34.5%, 422px);
+	}
+}
+/* Calibration : le bouton ouvre une fenêtre ; à sa droite, la croix (si calibré) et la valeur lue au sonomètre
+   en bleu (c'est une mesure), « – dB(A) » tant qu'il n'y en a pas. */
 .calrow {
 	display: flex;
-	justify-content: space-between;
+	flex-wrap: wrap;
+	justify-content: flex-start;
 	align-items: center;
-	gap: 10px;
+	gap: 6px 10px;
+}
+/* Valeur mesurée alignée à droite, sous celle du niveau sonore ; la croix reste contre le bouton. */
+#calVal {
+	margin-left: auto;
+}
+/* Mémoriser Tracé en bas de la section Oscilloscope, sous la vitesse du balayage. */
+.memrow {
+	display: flex;
+}
+/* Calibré : bouton allumé en orange, la croix à côté efface la calibration. */
+#calOpen.on {
+	background: var(--acc);
+	border-color: var(--acc);
+	color: var(--acc-ink);
+}
+#calDel {
+	min-height: 0;
+	padding: 2px 8px;
 }
 .calrow b {
 	color: var(--curtxt);
 	font-size: 18px;
 	font-variant-numeric: tabular-nums;
-}
-.calv {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-.calv button {
-	min-height: 0;
-	padding: 2px 8px;
 }
 .calbox {
 	width: min(460px, 100%);

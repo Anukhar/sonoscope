@@ -3,6 +3,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: flex-start;
+	/* centrées sur l'écran de l'oscilloscope, lui-même centré dans sa colonne */
+	justify-content: center;
 	gap: 4px 22px;
 	margin: 0 2px 10px;
 	color: var(--ink);
@@ -31,9 +33,6 @@
 }
 #rF {
 	min-width: 4.6em;
-}
-#rD {
-	min-width: 5.35em;
 }
 #rH {
 	min-width: 4.5em;

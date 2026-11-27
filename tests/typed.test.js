@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { A_MIN, amplitudeForLevel, parseTyped } from '../src/lib/typed.js';
+import { A_MIN, amplitudeForLevel, levelReachable, parseTyped } from '../src/lib/typed.js';
 
 describe('parseTyped', () => {
 	it('nombre avec virgule ou point, unité facultative', () => {
@@ -34,5 +34,18 @@ describe('amplitudeForLevel', () => {
 	});
 	it('erreur explicite si un niveau manque', () => {
 		expect(() => amplitudeForLevel(60, undefined)).toThrow(/niveaux numériques/);
+	});
+});
+
+describe('levelReachable', () => {
+	it('de L100 − 60 à L100 (à 0,5 dB près)', () => {
+		expect(levelReachable(70, 70)).toBe(true);
+		expect(levelReachable(10, 70)).toBe(true);
+		expect(levelReachable(80, 70)).toBe(false);
+		expect(levelReachable(9, 70)).toBe(false);
+		expect(levelReachable(85, 95)).toBe(true);
+	});
+	it('erreur pour un niveau non numérique', () => {
+		expect(() => levelReachable(80, undefined)).toThrow(RangeError);
 	});
 });

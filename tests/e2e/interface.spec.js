@@ -39,7 +39,7 @@ test('un bruit n’a pas de fréquence : ← → sans effet, description affich�
 	await page.keyboard.press('ArrowRight');
 	await expect(page.locator('#rF')).toHaveText('—');
 	await page.locator('#wave').selectOption('pink');
-	await expect(page.locator('#rD')).toHaveText('Bruit rose');
+	await expect(page.locator('#nzDesc')).toContainText('Bruit rose');
 	await page.locator('#wave').selectOption('sine');
 	await expect(page.locator('#rF')).toHaveText('440 Hz');
 });
@@ -75,14 +75,15 @@ test('aide : s’ouvre avec ⓘ, se ferme avec Échap', async ({ page }) => {
 	await expect(page.locator('#help')).toBeHidden();
 });
 
-test('thème clair mémorisé après rechargement', async ({ page }) => {
-	await page.locator('#thBtn').click();
-	await expect(page.locator('html')).toHaveClass(/light/);
-	await page.reload();
+test('thème clair par défaut, thème sombre mémorisé après rechargement', async ({ page }) => {
 	await expect(page.locator('html')).toHaveClass(/light/);
 	await page.locator('#thBtn').click();
+	await expect(page.locator('html')).not.toHaveClass(/light/);
 	await page.reload();
 	await expect(page.locator('html')).not.toHaveClass(/light/);
+	await page.locator('#thBtn').click();
+	await page.reload();
+	await expect(page.locator('html')).toHaveClass(/light/);
 });
 
 test('projection : P entre, Échap sort', async ({ page }) => {
@@ -145,7 +146,7 @@ test('tracés mémorisés : 2 au plus avec légende, ✕ en efface un, croix ou 
 		lg = page.locator('#refLg');
 	const setF = (f) => typeValue(page, '#fTxt', f);
 	await expect(lg).toBeHidden();
-	await expect(mem).toHaveText('Mémoriser le tracé (0 / 2)');
+	await expect(mem).toHaveText('Mémoriser Tracé (0 / 2)');
 	await setF('200');
 	await mem.click();
 	await setF('400');
@@ -156,7 +157,7 @@ test('tracés mémorisés : 2 au plus avec légende, ✕ en efface un, croix ou 
 	await expect(mem).toHaveText('Effacer les tracés');
 	await lg.locator('button[data-s="0"]').click();
 	await expect(lg.locator('li')).toHaveCount(3);
-	await expect(mem).toHaveText('Mémoriser le tracé (1 / 2)');
+	await expect(mem).toHaveText('Mémoriser Tracé (1 / 2)');
 	await mem.click(); // reprend la place libérée
 	await expect(lg.locator('li.s0')).toContainText('1 kHz');
 	await mem.click(); // plein : efface tout
@@ -164,7 +165,7 @@ test('tracés mémorisés : 2 au plus avec légende, ✕ en efface un, croix ou 
 	await mem.click();
 	await lg.locator('button[data-all]').click(); // la croix de l'en-tête efface tout
 	await expect(lg).toBeHidden();
-	await expect(mem).toHaveText('Mémoriser le tracé (0 / 2)');
+	await expect(mem).toHaveText('Mémoriser Tracé (0 / 2)');
 });
 
 test('bruit : pas de bouton Mémoriser ; entrer dans Activités vide l’écran', async ({ page }) => {
@@ -176,7 +177,7 @@ test('bruit : pas de bouton Mémoriser ; entrer dans Activités vide l’écran'
 	await expect(page.locator('#mem')).toBeVisible();
 	await page.locator('#t-act').click();
 	await expect(page.locator('#refLg')).toBeHidden();
-	await expect(page.locator('#mem')).toHaveText('Mémoriser le tracé (0 / 2)');
+	await expect(page.locator('#mem')).toHaveText('Mémoriser Tracé (0 / 2)');
 });
 
 test('affichage : tracé, spot ou les deux (spot sur le tracé estompé)', async ({ page }) => {

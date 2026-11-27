@@ -14,6 +14,7 @@ export function initAge(env) {
 	// Dernière limite trouvée dans chaque sens (Hz).
 	const res = { up: null, down: null };
 	const showRes = (msg) => {
+		// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 		$('swRes').innerHTML = sweepSummary(res, msg);
 	};
 	const sweep = createSweep(

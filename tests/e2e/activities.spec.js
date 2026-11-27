@@ -91,6 +91,8 @@ test('Audiogramme : le graphique remplace l’écran, une réponse donne la corr
 test('calibration : fenêtre, valeur gardée dans le champ, croix pour effacer', async ({ page }) => {
 	await expect(page.locator('#calVal')).toHaveText('– dB(A)');
 	await expect(page.locator('#calDel')).toBeHidden();
+	await expect(page.locator('#calOpen')).toHaveText('Calibration');
+	await expect(page.locator('#calOpen')).not.toHaveClass(/\bon\b/);
 	await expect(page.locator('#rL')).toContainText('≈');
 	await page.locator('#calOpen').click();
 	await expect(page.locator('#calDlg')).toBeVisible();
@@ -100,6 +102,8 @@ test('calibration : fenêtre, valeur gardée dans le champ, croix pour effacer',
 	await expect(page.locator('#calDlg')).toBeHidden();
 	await expect(page.locator('#calVal')).toHaveText('72 dB(A)');
 	await expect(page.locator('#calDel')).toBeVisible();
+	await expect(page.locator('#calOpen')).toHaveText('Calibré');
+	await expect(page.locator('#calOpen')).toHaveClass(/\bon\b/);
 	await expect(page.locator('#rL')).not.toContainText('≈');
 	const level = await page.locator('#rL').textContent();
 
@@ -174,14 +178,28 @@ test('bouton télécharger : enregistre sonoscope.html', async ({ page }) => {
 	expect(download.suggestedFilename()).toBe('sonoscope.html');
 });
 
-test('projection : l’en-tête reste visible', async ({ page }) => {
+test('projection : boutons en haut à droite, frise pleine largeur, panneau à côté de l’écran', async ({
+	page
+}) => {
 	await page.locator('#projBtn').click();
 	await expect(page.locator('.head h1')).toBeVisible();
-	const vh = await page.evaluate(() => innerHeight);
-	const box = await page.locator('.panel').boundingBox();
-	expect(box.y).toBe(0);
-	expect(Math.round(box.height)).toBe(vh);
-	expect((await page.locator('#thBtn').boundingBox()).y).toBeLessThan(80);
+	const vw = await page.evaluate(() => innerWidth);
+	// boutons de l'en-tête en haut à droite, comme hors projection
+	const th = await page.locator('.hright #thBtn').boundingBox(),
+		quit = await page.locator('#projBtn').boundingBox();
+	expect(th.y).toBeLessThan(80);
+	expect(vw - (quit.x + quit.width)).toBeLessThan(40);
+	// frise au-dessus de l'écran et du panneau, sur toute leur largeur
+	const band = await page.locator('.dbtop').boundingBox(),
+		scope = await page.locator('.bench > .scope').boundingBox(),
+		panel = await page.locator('.bench > .panel').boundingBox();
+	expect(band.y + band.height).toBeLessThanOrEqual(scope.y);
+	expect(band.x).toBeLessThanOrEqual(scope.x + 1);
+	expect(band.x + band.width).toBeGreaterThanOrEqual(panel.x + panel.width - 1);
+	// panneau à côté de l'écran : même haut et même hauteur que son cadre
+	expect(panel.x).toBeGreaterThan(scope.x + scope.width - 1);
+	expect(Math.abs(panel.y - scope.y)).toBeLessThanOrEqual(1);
+	expect(Math.abs(panel.height - scope.height)).toBeLessThanOrEqual(1);
 });
 
 test('Bruit et santé : l’échelle des niveaux remplace le spectre', async ({ page }) => {

@@ -21,6 +21,7 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 		$('curTxt').hidden = rows > 0; // le mode d'emploi s'efface dès le premier point
 		const grew = rows > list.children.length;
 		if (list.children.length !== rows) {
+			// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 			list.innerHTML = Array.from(
 				{ length: rows },
 				(_, i) => `<div class="prow">
@@ -49,6 +50,7 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 			const i = Number(inp.dataset.i),
 				t = st.cur[i];
 			if (document.activeElement !== inp) inp.value = t === undefined ? '' : msVal(t);
+			// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 			$('pa' + i).innerHTML =
 				t === undefined
 					? ''

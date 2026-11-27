@@ -8,9 +8,10 @@ const LONG_PRESS_MS = 550;
 const LONG_PRESS_TOLERANCE = 8; // px de déplacement qui annulent l'appui long
 const NAME_MAX = 3;
 
-// env = { fig, st, tbNow, update, sigAt, onFull }
-//   sigAt(t) : amplitude du signal à t ms ; onFull(true) : message « 4 points au plus ».
-export function initPoints({ fig, st, tbNow, update, sigAt, onFull }) {
+// env = { fig, st, tbNow, update, sigAt, onFull, canPlace }
+//   sigAt(t) : amplitude du signal à t ms ; onFull(true) : message « 4 points au plus » ;
+//   canPlace() : vrai seulement dans l'activité « Calcul de fréquence » (pas de point dans l'onglet Instrument).
+export function initPoints({ fig, st, tbNow, update, sigAt, onFull, canPlace }) {
 	const span = () => 10 * tbNow();
 	const tAt = (e) => {
 		const r = fig.getBoundingClientRect();
@@ -32,7 +33,7 @@ export function initPoints({ fig, st, tbNow, update, sigAt, onFull }) {
 
 	// Bouton gauche : déplacer un point, ou en créer un sur l'écran vide puis le déplacer.
 	fig.addEventListener('pointerdown', (e) => {
-		if (e.button !== 0) return;
+		if (e.button !== 0 || !canPlace()) return;
 		dragI = nearest(e, e.pointerType === 'touch' ? 22 : 10);
 		// Pas de clic droit sur tablette : un appui long ouvre la fenêtre de modification.
 		if (e.pointerType !== 'mouse' && dragI >= 0) {
@@ -64,6 +65,10 @@ export function initPoints({ fig, st, tbNow, update, sigAt, onFull }) {
 			cancelLong();
 		}
 		if (longT) return;
+		if (!canPlace()) {
+			fig.style.cursor = '';
+			return;
+		}
 		if (dragI >= 0) {
 			st.cur[dragI] = tAt(e);
 			update();
@@ -78,6 +83,7 @@ export function initPoints({ fig, st, tbNow, update, sigAt, onFull }) {
 	fig.addEventListener('pointerup', endDrag);
 	fig.addEventListener('pointercancel', endDrag);
 	fig.addEventListener('contextmenu', (e) => {
+		if (!canPlace()) return;
 		e.preventDefault();
 		if (!$('ptPop').hidden) return;
 		const i = nearest(e, 16);
@@ -141,6 +147,7 @@ export function initPoints({ fig, st, tbNow, update, sigAt, onFull }) {
 		if (!$('ptPop').hidden && !e.target.closest('#ptPop')) closePop();
 	});
 	if (matchMedia('(pointer: coarse)').matches) {
+		// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 		$('curTxt').innerHTML =
 			"<span>Toucher l'écran : placer, déplacer un point</span><span>Appui long sur un point : modifier, supprimer</span>";
 	}

@@ -13,17 +13,22 @@ import {
 	currentTimebase,
 	f2s,
 	rel,
-	s2f
+	s2f,
+	roundSliderFrequency
 } from './lib/scales.js';
 import { SWEEPS, currentSweep } from './lib/spot.js';
 import { KINDS, VLAB, kindOf } from './lib/waves.js';
 import { NZA } from './noise-tables.js';
 import { cal, clearCal, saveCal } from './state.js';
 import { $, renderList } from './dom.js';
-import { amplitudeForLevel, parseTyped } from './lib/typed.js';
+import { amplitudeForLevel, levelReachable, parseTyped } from './lib/typed.js';
 import { makeEditable } from './ui/inline-edit.js';
+import { createLevelTip } from './ui/level-tip.js';
+import { LEVELS, levelInfo } from './lib/levels.js';
 
-const PRESETS = [10, 20, 320, 440, 2000, 15000, 20000, 22000];
+// Fréquences de référence, une par repère du cours : infrason, limite basse, grave, la du diapason,
+// référence du dB(A), aigu (âge de l'oreille), limite haute, ultrason.
+const PRESETS = [20, 320, 440, 4000, 15000, 20000];
 
 // Cran d'un curseur : indice du calibre dans sa liste (erreur si la valeur n'en fait pas partie).
 function stepOf(list, v, name) {
@@ -43,31 +48,73 @@ export function initGenerator({ st, update, endSweep }) {
 	$('vs').max = VSS.length - 1;
 	$('sw').max = SWEEPS.length; // dernier cran : vitesse réelle
 	renderList('presets', PRESETS, (p) => `<button type="button" data-f="${p}">${fmtF(p)}</button>`);
+	renderList(
+		'lvlPresets',
+		LEVELS,
+		(l) => `<button type="button" data-l="${l}">${l ? l + ' dB' : 'Silence'}</button>`
+	);
 
 	// --- fréquence et intensité
-	// from : origine du changement ('slider', 'sweep') pour ne pas réécrire le curseur déplacé.
+	// from : origine du changement ('slider', 'sweep') pour ne pas réécrire le curseur déplacé ; 'preset' : clic
+	// sur un bouton de référence, seul cas où ce bouton s'affiche enfoncé.
 	function setF(f, from) {
 		const n = Number(f);
 		if (!Number.isFinite(n))
 			throw new RangeError(`setF : fréquence numérique attendue (reçu ${f})`);
 		if (from !== 'sweep' && st.sweep) endSweep();
 		st.f = Math.min(FMAX, Math.max(FMIN, n));
+		st.preset = from === 'preset' ? st.f : null;
 		if (from !== 'slider') $('fs').value = f2s(st.f);
 		if (from !== 'sweep') audio.applyFrequency();
 		update();
 	}
-	function setA(a) {
+	// preset : niveau (dB) du bouton de référence cliqué, seul cas où ce bouton s'affiche enfoncé.
+	function setA(a, preset = null) {
 		const n = Number(a);
 		if (!Number.isFinite(n))
 			throw new RangeError(`setA : intensité numérique attendue (reçu ${a})`);
 		st.a = n;
+		st.lvlPreset = preset;
 		audio.applyLevel();
 		update();
 	}
-	$('fs').addEventListener('input', (e) => setF(s2f(Number(e.target.value)), 'slider'));
+	$('fs').addEventListener('input', (e) =>
+		setF(roundSliderFrequency(s2f(Number(e.target.value))), 'slider')
+	);
+	const tip = createLevelTip({ onCalibrate: () => $('calOpen').click() });
 	$('presets').addEventListener('click', (e) => {
 		const b = e.target.closest('button');
-		if (b) setF(b.dataset.f);
+		if (!b) return;
+		tip.hide();
+		setF(b.dataset.f, 'preset');
+	});
+	// Niveau de référence : intensité qui donne ce niveau en dB(A), et bulle explicative sur l'écran.
+	// Hors de portée du haut-parleur (🔒), le niveau ne change pas et la bulle propose de calibrer.
+	const levelAt100 = () => levelDBA({ ...st, a: 100 }, cal, NZA);
+	const rangeText = (L100) =>
+		typeof L100 === 'number'
+			? `Hors de portée : ${Math.round(L100 - 60)} à ${Math.round(L100)} dB(A) avec la calibration actuelle.`
+			: 'Pas de niveau en dB(A) au-delà de 20 kHz.';
+	$('lvlPresets').addEventListener('click', (e) => {
+		const b = e.target.closest('button');
+		if (!b) return;
+		const l = Number(b.dataset.l);
+		if (l === 0) {
+			tip.show(levelInfo(0));
+			return setA(0, 0);
+		}
+		const L100 = levelAt100();
+		if (typeof L100 !== 'number' || !levelReachable(l, L100)) {
+			tip.show(`${levelInfo(l)}\n${rangeText(L100)}`, { calibrate: typeof L100 === 'number' });
+			return;
+		}
+		tip.show(levelInfo(l));
+		setA(amplitudeForLevel(l, L100), l);
+	});
+	// Mode élève : période et fréquence masquées, à mesurer sur l'écran.
+	$('measBtn').addEventListener('click', () => {
+		st.hideTF = !st.hideTF;
+		update();
 	});
 	$('as').addEventListener('input', (e) => setA(100 * 10 ** (Number(e.target.value) / 20)));
 
@@ -95,6 +142,7 @@ export function initGenerator({ st, update, endSweep }) {
 
 	// --- forme d'onde : liste déroulante groupée par famille (son pur, son complexe, bruit)
 	const FAMILY = { pur: 'Son pur', complexe: 'Son complexe', bruit: 'Bruit' };
+	// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 	$('wave').innerHTML = Object.entries(KINDS)
 		.map(
 			([k, waves]) =>
@@ -232,6 +280,7 @@ export function initGenerator({ st, update, endSweep }) {
 			console.error('Son indisponible :', err);
 			st.playing = false;
 			$('ledTxt').textContent = 'Son indisponible';
+			$('playAct').textContent = '⚠ Son indisponible';
 			return;
 		}
 		update();
@@ -243,6 +292,30 @@ export function initGenerator({ st, update, endSweep }) {
 		update();
 	}
 	$('play').addEventListener('click', () => (st.playing ? stop() : start()));
+
+	// Boutons des niveaux de référence : enfoncé = bouton cliqué dont le niveau est toujours joué ; 🔒 = hors de
+	// la course du curseur.
+	function syncLevelPresets() {
+		const L100 = levelAt100(),
+			L = levelDBA(st, cal, NZA);
+		document.querySelectorAll('#lvlPresets button').forEach((b) => {
+			const l = Number(b.dataset.l);
+			if (l === 0) {
+				b.setAttribute('aria-pressed', String(st.lvlPreset === 0 && L === null));
+				b.title = levelInfo(0);
+				return;
+			}
+			const ok = typeof L100 === 'number' && levelReachable(l, L100);
+			// sans calibration au sonomètre, le niveau n'est qu'une estimation (≈)
+			b.textContent = ok ? `${isCalibrated() ? '' : '≈ '}${l} dB` : `🔒 ${l} dB`;
+			b.classList.toggle('lock', !ok);
+			b.setAttribute(
+				'aria-pressed',
+				String(st.lvlPreset === l && typeof L === 'number' && Math.round(L) === l)
+			);
+			b.title = ok ? levelInfo(l) : `${levelInfo(l)}\n${rangeText(L100)}`;
+		});
+	}
 
 	return {
 		audio,
@@ -263,7 +336,8 @@ export function initGenerator({ st, update, endSweep }) {
 			$('wave').value = st.wave;
 			fEdit.sync();
 			aEdit.sync();
-			$('fTxt').textContent = nz ? '—' : fmtF(f);
+			$('fTxt').textContent = nz ? '—' : st.hideTF ? '?' : fmtF(f);
+			$('measBtn').setAttribute('aria-pressed', String(Boolean(st.hideTF)));
 			$('nzNote').hidden = !nz;
 			if (nz) $('nzDesc').textContent = noiseDescription(st.wave);
 			$('fctl').hidden = nz;
@@ -271,14 +345,23 @@ export function initGenerator({ st, update, endSweep }) {
 			document
 				.querySelectorAll('#presets button')
 				.forEach((b) =>
-					b.setAttribute('aria-pressed', !nz && Math.abs(Number(b.dataset.f) - f) < 0.5)
+					b.setAttribute(
+						'aria-pressed',
+						!nz &&
+							!st.hideTF &&
+							st.preset !== null &&
+							Math.abs(Number(b.dataset.f) - st.preset) < 0.5
+					)
 				);
 			$('as').value = rel(st.a);
+			syncLevelPresets();
 			$('calSt').textContent = calibrationNote(isCalibrated(), nz);
 			// Valeur mesurée (en bleu) pour le type de signal joué, ou « – dB(A) » sans mesure.
 			const measured = isCalibrated() ? cal[calKey()].m : null;
 			$('calVal').textContent = measured === null ? '– dB(A)' : `${nf(measured, 1)} dB(A)`;
 			$('calDel').hidden = measured === null;
+			$('calOpen').textContent = measured === null ? 'Calibration' : 'Calibré';
+			$('calOpen').classList.toggle('on', measured !== null);
 			const tb = tbNow(),
 				vs = vsNow();
 			$('tbTxt').textContent = fmtT(tb) + ' / div';
@@ -299,7 +382,7 @@ export function initGenerator({ st, update, endSweep }) {
 			$('swVal').textContent = real ? 'Réelle' : `${nf(currentSweep(st), 1)} s / écran`;
 			$('sw').disabled = st.swAuto || !st.spot;
 			$('swAuto').disabled = !st.spot;
-			$('playAct').textContent = st.playing ? '■ Arrêter' : '▶ Démarrer';
+			$('playAct').textContent = st.playing ? '■ Arrêter le son' : '▶ Démarrer le son';
 			$('led').classList.toggle('on', st.playing);
 			$('nyq').hidden = f <= 22000;
 			$('ledTxt').textContent = st.playing ? 'Son en cours' : 'Son arrêté';

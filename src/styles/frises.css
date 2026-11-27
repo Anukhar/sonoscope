@@ -87,8 +87,10 @@
 	color: var(--ink);
 	cursor: pointer;
 }
+/* masqué, il garde sa place : le menu « Sources sonores » ne bouge pas quand on coche ou décoche une source */
 .friseX[hidden] {
-	display: none;
+	display: block;
+	visibility: hidden;
 }
 .hide-nat .gnat,
 .hide-tec .gtec,

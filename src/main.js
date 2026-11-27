@@ -16,6 +16,8 @@ import { initHelp } from './ui/help.js';
 import { initPanelTabs, initProjection, stackPanels } from './ui/layout.js';
 import { initScopeControls } from './ui/scope-controls.js';
 import { initShortcuts } from './ui/shortcuts.js';
+import { initClicks } from './ui/clicks.js';
+import { initSettings } from './ui/settings.js';
 import { initTheme } from './ui/theme.js';
 
 const cv = document.getElementById('cv'),
@@ -29,7 +31,16 @@ const generator = initGenerator({ st, update, endSweep: () => activities.endSwee
 const { setF, setA, setWave, start, stop, tbNow, vsNow } = generator;
 const { setExam, renderTraces, resetScreen } = initScopeControls({ st, update, draw });
 const sigAt = (t) => signalAt(st, t, noise);
-initPoints({ fig, st, tbNow, update, sigAt, onFull: (on) => activities.measure.ptFull(on) });
+initPoints({
+	fig,
+	st,
+	tbNow,
+	update,
+	sigAt,
+	onFull: (on) => activities.measure.ptFull(on),
+	// points de mesure seulement dans l'activité « Calcul de fréquence »
+	canPlace: () => !document.getElementById('p-act').hidden && activities.tabs.current() === 'freq'
+});
 
 const friezes = initFriezes({ st, redraw: draw });
 const activities = initActivities({
@@ -58,6 +69,7 @@ initTheme({ redraw: redrawAll });
 initHelp();
 initDownload();
 initShortcuts({ st, setF, setA });
+initSettings({ clicks: initClicks({ st }) });
 initPanelTabs({ st, setExam, resetScreen, syncDbTop: activities.tabs.syncDbTop });
 initProjection({
 	redraw: () => {

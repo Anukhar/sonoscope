@@ -24,3 +24,11 @@ export function amplitudeForLevel(target, L100) {
 		);
 	return Math.min(100, Math.max(A_MIN, 100 * 10 ** ((target - L100) / 20)));
 }
+
+// Niveau de référence (dB(A)) atteignable avec le curseur, sachant le niveau à 100 % (L100) :
+// de L100 − 60 à L100, à 0,5 dB près (arrondi de l'affichage).
+export function levelReachable(target, L100) {
+	if (!Number.isFinite(target) || !Number.isFinite(L100))
+		throw new RangeError(`levelReachable : niveaux numériques attendus (reçu ${target}, ${L100})`);
+	return target <= L100 + 0.5 && target >= L100 - 60 - 0.5;
+}

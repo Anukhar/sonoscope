@@ -17,5 +17,6 @@ export function initTheme({ redraw }) {
 	$('thBtn').addEventListener('click', () =>
 		setTheme(!document.documentElement.classList.contains('light'))
 	);
-	if (readText('gs-theme') === 'light') setTheme(true);
+	// Thème clair par défaut ; le sombre seulement s'il a été choisi.
+	setTheme(readText('gs-theme') !== 'dark');
 }

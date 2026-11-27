@@ -9,6 +9,7 @@ import {
 	f2s,
 	px,
 	rel,
+	roundSliderFrequency,
 	s2f
 } from '../src/lib/scales.js';
 
@@ -47,5 +48,24 @@ describe('scales', () => {
 		expect(rel(50)).toBe(-6);
 		expect(rel(0)).toBe(-60);
 		expect(rel(0.01)).toBe(-60);
+	});
+});
+
+describe('roundSliderFrequency', () => {
+	it('entier de hertz, 3 chiffres significatifs au plus', () => {
+		expect(roundSliderFrequency(443.38)).toBe(443);
+		expect(roundSliderFrequency(44.6)).toBe(45);
+		expect(roundSliderFrequency(1253.7)).toBe(1250);
+		expect(roundSliderFrequency(3468)).toBe(3470);
+		expect(roundSliderFrequency(12548)).toBe(12500);
+	});
+	it('reste dans la plage du générateur', () => {
+		expect(roundSliderFrequency(9.7)).toBe(FMIN);
+		expect(roundSliderFrequency(21980)).toBe(FMAX);
+		expect(roundSliderFrequency(s2f(1000))).toBe(FMAX);
+	});
+	it('fréquence invalide : erreur explicite', () => {
+		expect(() => roundSliderFrequency(0)).toThrow(RangeError);
+		expect(() => roundSliderFrequency(NaN)).toThrow(RangeError);
 	});
 });

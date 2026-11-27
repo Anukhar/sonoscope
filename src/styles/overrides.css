@@ -97,9 +97,6 @@
 	gap: 6px;
 	align-items: baseline;
 }
-.etat:empty {
-	display: none;
-}
 .info.on,
 .info[aria-expanded='true'] {
 	background: #3f82f0;
@@ -247,12 +244,6 @@
 .lm-q {
 	font-weight: 600;
 	margin-top: 6px;
-}
-@media (max-width: 1180px) {
-	.proj .bench {
-		grid-template-columns: minmax(0, 1fr) min(330px, 34vw);
-		gap: 0;
-	}
 }
 @media (max-width: 860px) {
 	.bench > .panel,

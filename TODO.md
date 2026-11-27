@@ -12,6 +12,10 @@
 - [x] CSS regroupé par thème, redéfinitions fusionnées, sélecteurs morts supprimés ; vérifié par comparaison du style calculé (2026-11-25).
 - [x] Tests e2e : activités, calibration, frises, vérification de réponse (2026-11-25).
 - [x] Tests e2e : menus déroulants au clavier, aide, raccourcis clavier, mode projection (2026-11-25).
+- [x] Sécurité : parseurs stricts du stockage, CSP, règle ESLint contre l'injection de HTML (2026-11-27).
+- [ ] Sécurité : `npm audit` avant chaque mise en ligne ; héberger Barlow en local pour retirer Google Fonts de la CSP (et rendre le fichier téléchargé vraiment hors ligne).
+- [ ] e2e en échec dans le travail en cours : `screen-size.spec.js` « ⚙ Réglages » (bouton attendu désactivé). Le test « 1024×768 » repasse depuis le déplacement du bouton œil (2026-11-27).
+- [ ] Réglettes des boutons de référence sous 1181 px (rangées sous l'écran) : à décider après validation de l'aperçu `docs/previews/computer/instrument-casing.html`.
 
 ## Interface
 
@@ -51,6 +55,10 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [x] Bug de la colonne écrasée sous 860 px (tablette et téléphone, aussi en projection) corrigé (2026-11-27).
 - [ ] Idée (rendu du spot plus réaliste) : décroissance exponentielle de la rémanence, léger halo / flou du fond de l'écran, intensité du spot qui pâlit quand le balayage est rapide. Non prioritaire : le rendu actuel suffit pour l'usage pédagogique.
 - [ ] Nouvelles activités à ajouter (liste à définir avec Vivien) ; l'accordéon tient jusqu'à environ 10 volets, au-delà prévoir des cartes filtrables (voir la maquette).
+  - [ ] Activité « Troubles de l'audition » (surdités, effets du bruit, acouphènes, hyperacousie, protecteurs) : voir `docs/ideas/hearing-disorders-activity.md`.
+- [x] Panneau de droite sans défilement dès 1366 × 768 (2026-11-27).
+- [ ] Panneau étroit (fenêtre 861 à 1180 px) : les libellés « Base de temps (horizontal) », « Sensibilité verticale », « Vitesse du balayage » chevauchent leur calibre (colonne fixe de 12,5 em).
+- [ ] Tests e2e en échec, sans lien avec le panneau : écran 10 × 8 en 1024 × 768 (236 px < 250), « ⚙ Réglages » (`#sSndKinds` non désactivé).
 
 ## Plus tard : oscilloscope réaliste (voir `docs/ideas/realistic-oscilloscope.md`)
 

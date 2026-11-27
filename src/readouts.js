@@ -25,18 +25,17 @@ export function initReadouts({ st, isCalibrated }) {
 		loudOn = hi;
 	}
 
-	// Une mesure cachée (mode exercice) s'affiche « ? ».
-	const show = (id, text) => {
-		$(id).textContent = st.exam ? '?' : text;
-		$(id).classList.toggle('hidden-val', st.exam);
+	// Une mesure cachée (mode exercice, ou T et f en mode élève) s'affiche « ? ».
+	const show = (id, text, hidden = st.exam) => {
+		$(id).textContent = hidden ? '?' : text;
+		$(id).classList.toggle('hidden-val', hidden);
 	};
 
 	return {
 		render(L) {
 			const t = readoutTexts(st.f, st.wave);
-			show('rT', t.T);
-			show('rF', t.F);
-			show('rD', t.D);
+			show('rT', t.T, st.exam || st.hideTF);
+			show('rF', t.F, st.exam || st.hideTF);
 			show('rH', t.H);
 			const calibrated = isCalibrated();
 			$('rL').textContent = levelText(L, calibrated).replace('-', '−');

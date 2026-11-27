@@ -323,9 +323,6 @@ input:disabled {
 	border-color: var(--set);
 	border-style: solid;
 }
-#presGrp[hidden] {
-	display: none;
-}
 .keys {
 	margin: 0;
 	padding: 0;
@@ -362,9 +359,6 @@ kbd {
 .hbtns #projBtn {
 	margin-left: 0;
 	min-height: 44px;
-}
-.etat .hbtns + #projBtn {
-	margin-left: 0;
 }
 #play .led {
 	border: 2px solid rgba(255, 255, 255, 0.85);

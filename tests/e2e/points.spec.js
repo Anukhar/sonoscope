@@ -159,3 +159,10 @@ test("mode d'emploi des points : dans l'activité, effacé dès le premier point
 	await page.locator('#ptsClr').click();
 	await expect(page.locator('#curTxt')).toBeVisible();
 });
+
+test('onglet Instrument : un clic sur l’écran ne place pas de point', async ({ page }) => {
+	await page.locator('#t-gen').click();
+	await clickAt(page, 0.3);
+	await page.locator('#t-act').click();
+	await expect(page.locator('#plist .prow')).toHaveCount(0);
+});

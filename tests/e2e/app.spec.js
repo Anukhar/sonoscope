@@ -23,19 +23,32 @@ test('démarre sans erreur avec 440 Hz', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.locator('#rF')).toHaveText('440 Hz');
 	await expect(page.locator('#rT')).toContainText('2,27 ms');
-	await expect(page.locator('#rD')).toHaveText('Audible');
 	await expect(page.locator('#rH')).toHaveText('Médium');
 	expect(errors).toEqual([]);
 });
 
-test('un préréglage change la fréquence et le domaine', async ({ page }) => {
+test('un préréglage change la fréquence ; il n’est enfoncé qu’après un clic', async ({ page }) => {
 	await page.goto('/');
-	await page.locator('#presets button[data-f="15000"]').click();
+	const btn = (f) => page.locator(`#presets button[data-f="${f}"]`);
+	await expect(page.locator('#presets button')).toHaveText([
+		'20 Hz',
+		'320 Hz',
+		'440 Hz',
+		'4 kHz',
+		'15 kHz',
+		'20 kHz'
+	]);
+	// 440 Hz au départ, sans clic : bouton non enfoncé
+	await expect(btn(440)).toHaveAttribute('aria-pressed', 'false');
+	await btn(15000).click();
 	await expect(page.locator('#rF')).toHaveText('15 kHz');
-	await page.locator('#presets button[data-f="22000"]').click();
-	await expect(page.locator('#rD')).toHaveText('Ultrason');
-	await page.locator('#presets button[data-f="10"]').click();
-	await expect(page.locator('#rD')).toHaveText('Infrason');
+	await expect(btn(15000)).toHaveAttribute('aria-pressed', 'true');
+	await btn(320).click();
+	await expect(btn(320)).toHaveAttribute('aria-pressed', 'true');
+	await expect(btn(15000)).toHaveAttribute('aria-pressed', 'false');
+	// fréquence changée au curseur : plus aucun bouton enfoncé
+	await page.locator('#fs').press('ArrowRight');
+	await expect(page.locator('#presets button[aria-pressed="true"]')).toHaveCount(0);
 });
 
 test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page }) => {
@@ -53,8 +66,9 @@ test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page 
 
 test('le thème et la projection se basculent', async ({ page }) => {
 	await page.goto('/');
-	await page.locator('#thBtn').click();
 	await expect(page.locator('html')).toHaveClass(/light/);
+	await page.locator('#thBtn').click();
+	await expect(page.locator('html')).not.toHaveClass(/light/);
 	await page.keyboard.press('p');
 	await expect(page.locator('body')).toHaveClass(/proj/);
 });

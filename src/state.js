@@ -1,8 +1,11 @@
 // État partagé de l'application : réglages du générateur et de l'oscilloscope, étalonnage.
 import { readJSON, writeJSON } from './storage.js';
+import { parseCal } from './lib/stored.js';
 
 export const st = {
 	f: 440,
+	preset: null, // fréquence du bouton de référence cliqué (enfoncé tant que la fréquence n'a pas changé)
+	lvlPreset: null, // niveau (dB) du bouton de référence cliqué (enfoncé tant que le niveau n'a pas changé)
 	a: 50,
 	wave: 'sine',
 	tb: 1, // ms/div : 440 Hz tient en 2,3 périodes
@@ -16,6 +19,7 @@ export const st = {
 	swAuto: true,
 	swReal: false, // balayage à la vitesse réelle (10 × base de temps) : la trace paraît continue
 	exam: false,
+	hideTF: false, // mode élève : période et fréquence masquées (bouton « Masquer T et f »)
 	refs: [], // tracés mémorisés (2 au plus) : { f, a, wave, color, slot }
 	cur: [], // points de mesure (temps en ms)
 	nm: [], // noms des points, dans le même ordre
@@ -32,7 +36,13 @@ const defaultCal = () => ({ sine: { L: 70, ok: false } });
 
 function loadCal() {
 	const saved = readJSON(CAL_KEY);
-	return saved && saved.sine ? saved : defaultCal();
+	if (saved === null) return defaultCal();
+	try {
+		return parseCal(saved);
+	} catch (err) {
+		console.warn('Étalonnage enregistré invalide, valeur par défaut rétablie :', err);
+		return defaultCal();
+	}
 }
 
 // L'objet reste le même pendant toute la session : on le modifie sur place.

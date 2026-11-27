@@ -34,10 +34,10 @@ describe('domaine et hauteur', () => {
 describe('readoutTexts', () => {
 	it('son : période, fréquence, domaine, hauteur', () => {
 		const t = readoutTexts(440, 'sine');
-		expect(t).toEqual({ T: '2,27 ms', F: '440 Hz', D: 'Audible', H: 'Médium' });
+		expect(t).toEqual({ T: '2,27 ms', F: '440 Hz', H: 'Médium' });
 	});
 	it('bruit : ni période ni fréquence', () => {
-		expect(readoutTexts(440, 'pink')).toEqual({ T: '—', F: '—', D: 'Bruit rose', H: 'Aucune' });
+		expect(readoutTexts(440, 'pink')).toEqual({ T: '—', F: '—', H: 'Aucune' });
 	});
 	it('erreur explicite pour une fréquence invalide', () => {
 		expect(() => readoutTexts(0, 'sine')).toThrow(RangeError);

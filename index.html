@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- CSP : rien d'externe hormis Google Fonts ; 'unsafe-inline' car le build tient en un seul fichier. -->
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+		/>
 		<title>Sonoscope</title>
 		<link
 			rel="icon"
@@ -97,6 +102,16 @@
 							</div>
 							<button
 								type="button"
+								id="setBtn"
+								class="info th"
+								aria-haspopup="dialog"
+								title="Réglages (effets sonores, bulle des niveaux, thème)"
+								aria-label="Réglages"
+							>
+								⚙
+							</button>
+							<button
+								type="button"
 								id="crBtn"
 								class="info th"
 								aria-haspopup="dialog"
@@ -110,7 +125,7 @@
 							</button>
 						</div>
 					</div>
-					<p class="sub">PSE · Sciences · Lycée professionnel · CAP et Bac Pro</p>
+					<p class="sub">PSE · Sciences · Lycée professionnel · CAP · Bac Pro</p>
 					<p class="credit">
 						Conçu par <b class="auth">Vivien CAPO</b> ·
 						<a href="https://vivien-capo.fr" target="_blank" rel="noopener">vivien-capo.fr</a>
@@ -135,10 +150,6 @@
 								<div class="big" id="rF">–</div>
 							</div>
 							<div class="card">
-								<span>Domaine (spectre)</span>
-								<div class="big" id="rD">–</div>
-							</div>
-							<div class="card">
 								<span>Hauteur (grave / aigu)</span>
 								<div class="big" id="rH">–</div>
 							</div>
@@ -146,15 +157,64 @@
 								<span id="rLlab">Niveau sonore (intensité)</span>
 								<div class="big" id="rL">–</div>
 							</div>
+							<button
+								type="button"
+								id="measBtn"
+								class="measbtn"
+								aria-pressed="false"
+								aria-label="Masquer T et f (mode élève)"
+								title="Mode élève : masque la période et la fréquence pour qu'elles soient mesurées sur l'écran"
+							>
+								<svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+									<circle cx="12" cy="12" r="3" />
+								</svg>
+								<svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+									<path d="M4 4l16 16" />
+								</svg>
+								<span>T, f</span>
+							</button>
 						</div>
-						<div class="bezel" id="bezel">
-							<div class="fig" id="fig">
-								<canvas id="cv" aria-label="Écran de l'oscilloscope"></canvas>
-								<ul class="reflg" id="refLg" aria-label="Légende des tracés" hidden></ul>
-								<div class="audg" id="audg" aria-label="Audiogramme"></div>
-								<div class="limg" id="limg" aria-label="Résultat : limites du matériel"></div>
-								<div class="blind" aria-live="polite">
-									<div><span>🎧</span>Écoute bien…<br />l'écran est masqué</div>
+						<div class="scr">
+							<div class="scri">
+								<div class="bezel" id="bezel">
+									<div class="fig" id="fig">
+										<canvas
+											id="cv"
+											aria-label="Écran de l'oscilloscope"
+											title="u : signal en unités arbitraires (u.a.). Au labo, l'oscilloscope mesure une tension en volts (sensibilité en V/div)."
+										></canvas>
+										<div class="lvltip" id="lvlTip" role="status" hidden>
+											<p id="lvlTipTxt"></p>
+											<button type="button" id="lvlTipCal" hidden>Calibrer au sonomètre</button>
+											<button type="button" id="lvlTipX" class="ghost" aria-label="Fermer la bulle">
+												✕
+											</button>
+										</div>
+										<ul class="reflg" id="refLg" aria-label="Légende des tracés" hidden></ul>
+										<div class="audg" id="audg" aria-label="Audiogramme"></div>
+										<div class="limg" id="limg" aria-label="Résultat : limites du matériel"></div>
+										<div class="blind" aria-live="polite">
+											<div><span>🎧</span>Écoute bien…<br />l'écran est masqué</div>
+										</div>
+									</div>
+								</div>
+								<div
+									class="presbar noex"
+									id="presGrp"
+									role="group"
+									aria-label="Fréquences de référence"
+								>
+									<div class="chips" id="presets"></div>
+								</div>
+								<div
+									class="presbar lvlbar"
+									id="lvlGrp"
+									role="group"
+									aria-label="Niveaux sonores de référence"
+								>
+									<div class="chips" id="lvlPresets"></div>
 								</div>
 							</div>
 						</div>
@@ -206,10 +266,6 @@
 							></i>
 							<div class="frise" id="frise" aria-label="Sources de sons et animaux"></div>
 						</div>
-						<div class="presbar noex" id="presGrp">
-							<span class="presl">Fréquences de référence</span>
-							<div class="chips" id="presets"></div>
-						</div>
 					</div>
 
 					<div class="dbscale" hidden>
@@ -242,7 +298,6 @@
 					</div>
 
 					<div class="panel">
-						<div class="etat"></div>
 						<button id="play" type="button">
 							<i class="led" id="led"></i><span class="pst" id="ledTxt">Son arrêté</span
 							><span class="pact" id="playAct">▶ Démarrer</span>
@@ -270,101 +325,59 @@
 						</div>
 
 						<div class="pane" role="tabpanel" id="p-gen" aria-labelledby="t-gen">
-							<div class="grp">
-								<div class="lab wavel">
-									<label for="wave">Type de signal</label
-									><select id="wave"></select>
-								</div>
-							</div>
-							<div class="grp noex">
-								<div class="lab">
-									<label for="fs">Fréquence</label><span class="val" id="fTxt">440 Hz</span>
-								</div>
-								<div class="fctl" id="fctl">
-									<input type="range" id="fs" min="0" max="1000" step="1" />
-								</div>
-								<div id="nzNote" hidden>
-									<p class="warn" style="margin: 0"><b id="nzDesc"></b></p>
-								</div>
-								<p class="warn" id="nyq" style="margin: 0" hidden>
-									Au-delà d'environ 22 kHz, l'ordinateur ne peut pas émettre de son : l'onde est
-									affichée, mais rien ne sort des haut-parleurs.
-								</p>
-							</div>
-							<div class="grp ex">
-								<div class="lab">Fréquence <span class="tag">cachée</span></div>
-								<p class="warn" style="margin: 0">
-									La fréquence est cachée : mesure la période sur l'écran, puis calcule f = 1 / T.
-								</p>
-								<div class="frow secrow">
-									<input
-										type="password"
-										id="fSec"
-										inputmode="decimal"
-										autocomplete="off"
-										placeholder="Fréquence secrète (enseignant)"
-										aria-label="Fréquence secrète en hertz, invisible pour la classe"
-									/><span>Hz</span><button type="button" id="fSecOk">OK</button>
-								</div>
-							</div>
-							<div class="grp">
-								<div class="lab">
-									<label for="as">Niveau sonore <span class="lab2">(intensité)</span></label
-									><span class="val" id="aTxt">–</span>
-								</div>
-								<input type="range" id="as" min="-60" max="0" step="1" value="-6" />
-							</div>
-							<div class="grp">
-								<div class="lab">Oscilloscope</div>
-								<div
-									class="sctl"
-									id="scopeCtl"
-									role="group"
-									aria-label="Réglages de l'oscilloscope"
-								>
-									<div class="knob">
-										<div class="lab kh">
-											<label for="tb">Base de temps (horizontal)</label
-											><b class="kval" id="tbTxt">–</b
-											><label class="auto"><input type="checkbox" id="tbAuto" /> Auto</label>
-										</div>
-										<input type="range" id="tb" min="0" step="1" />
-									</div>
-									<div class="knob">
-										<div class="lab kh">
-											<label for="vs">Sensibilité verticale</label><b class="kval" id="vsTxt">–</b
-											><label class="auto"><input type="checkbox" id="vsAuto" /> Auto</label>
-										</div>
-										<input type="range" id="vs" min="0" step="1" />
-									</div>
-									<div class="knob">
-										<div class="lab disp" role="radiogroup" aria-label="Affichage de la courbe">
-											<label class="auto"
-												><input type="radio" name="disp" value="trace" checked /> Tracé</label
-											><label class="auto"
-												><input type="radio" name="disp" value="spot" /> Spot (balayage
-												animé)</label
-											><label class="auto"
-												><input type="radio" name="disp" value="both" /> Les deux</label
-											>
-										</div>
-										<div class="swbox">
-											<div class="lab kh">
-												<label for="sw">Vitesse du balayage</label><b class="kval" id="swVal">–</b
-												><label class="auto"
-													><input type="checkbox" id="swAuto" checked /> Auto</label
-												>
-											</div>
-											<input type="range" id="sw" min="0" step="1" />
-										</div>
+							<div class="device" role="group" aria-labelledby="devGen">
+								<h3 class="accg" id="devGen">Générateur (GBF)</h3>
+								<div class="grp">
+									<div class="lab wavel">
+										<label for="wave">Type de signal</label
+										><select id="wave"></select>
 									</div>
 								</div>
-							</div>
-							<div class="calrow">
-								<button type="button" id="calOpen" aria-haspopup="dialog" aria-describedby="calVal">
-									Calibration au sonomètre</button
-								><span class="calv"
-									><b id="calVal">– dB(A)</b
+								<div class="grp noex">
+									<div class="lab">
+										<label for="fs">Fréquence</label><span class="val" id="fTxt">440 Hz</span>
+									</div>
+									<div class="fctl" id="fctl">
+										<input type="range" id="fs" min="0" max="1000" step="1" />
+									</div>
+									<div id="nzNote" hidden>
+										<p class="warn" style="margin: 0"><b id="nzDesc"></b></p>
+									</div>
+									<p class="warn" id="nyq" style="margin: 0" hidden>
+										Au-delà d'environ 22 kHz, l'ordinateur ne peut pas émettre de son : l'onde est
+										affichée, mais rien ne sort des haut-parleurs.
+									</p>
+								</div>
+								<div class="grp ex">
+									<p class="warn" style="margin: 0">
+										<b>Fréquence cachée</b> : mesure T, puis calcule f = 1 / T.
+									</p>
+									<div class="frow secrow">
+										<input
+											type="password"
+											id="fSec"
+											inputmode="decimal"
+											autocomplete="off"
+											placeholder="Fréquence secrète (enseignant)"
+											aria-label="Fréquence secrète en hertz, invisible pour la classe"
+										/><span>Hz</span><button type="button" id="fSecOk">OK</button>
+									</div>
+								</div>
+								<div class="grp">
+									<div class="lab">
+										<label for="as">Niveau sonore <span class="lab2">(intensité)</span></label
+										><span class="val" id="aTxt">–</span>
+									</div>
+									<input type="range" id="as" min="-60" max="0" step="1" value="-6" />
+								</div>
+								<div class="calrow">
+									<button
+										type="button"
+										id="calOpen"
+										aria-haspopup="dialog"
+										aria-describedby="calVal"
+									>
+										Calibration</button
 									><button
 										type="button"
 										id="calDel"
@@ -373,18 +386,65 @@
 										title="Effacer la calibration"
 										hidden
 									>
-										✕
-									</button></span
-								>
+										✕</button
+									><b id="calVal" class="calv">– dB(A)</b>
+								</div>
 							</div>
-							<div class="knob trace">
-								<button
-									type="button"
-									id="mem"
-									title="Garde la courbe en pointillés pour la comparer au son suivant (2 tracés au plus)."
-								>
-									Mémoriser le tracé
-								</button>
+							<div class="device" role="group" aria-labelledby="devOsc">
+								<h3 class="accg" id="devOsc">Oscilloscope</h3>
+								<div class="grp">
+									<div
+										class="sctl"
+										id="scopeCtl"
+										role="group"
+										aria-label="Réglages de l'oscilloscope"
+									>
+										<div class="knob">
+											<div class="lab kh">
+												<label for="tb">Base de temps (horizontal)</label
+												><b class="kval" id="tbTxt">–</b
+												><label class="auto"><input type="checkbox" id="tbAuto" /> Auto</label>
+											</div>
+											<input type="range" id="tb" min="0" step="1" />
+										</div>
+										<div class="knob">
+											<div class="lab kh">
+												<label for="vs">Sensibilité verticale</label><b class="kval" id="vsTxt">–</b
+												><label class="auto"><input type="checkbox" id="vsAuto" /> Auto</label>
+											</div>
+											<input type="range" id="vs" min="0" step="1" />
+										</div>
+										<div class="knob">
+											<div class="lab disp" role="radiogroup" aria-label="Affichage de la courbe">
+												<label class="auto"
+													><input type="radio" name="disp" value="trace" checked /> Tracé</label
+												><label class="auto"
+													><input type="radio" name="disp" value="spot" /> Spot</label
+												><label class="auto"
+													><input type="radio" name="disp" value="both" /> Spot / Tracé</label
+												>
+											</div>
+											<div class="swbox">
+												<div class="lab kh">
+													<label for="sw">Vitesse du balayage</label><b class="kval" id="swVal">–</b
+													><label class="auto"
+														><input type="checkbox" id="swAuto" checked /> Auto</label
+													>
+												</div>
+												<input type="range" id="sw" min="0" step="1" />
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="memrow">
+									<button
+										type="button"
+										id="mem"
+										title="Garde la courbe en pointillés pour la comparer au son suivant (2 tracés au plus)."
+									>
+										Mémoriser Tracé (0 / 2)
+									</button>
+								</div>
 							</div>
 						</div>
 
@@ -930,6 +990,45 @@
 				</div>
 			</div>
 		</div>
+		<div class="modal" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT" hidden>
+			<div class="mbox setbox">
+				<div class="mhead">
+					<h2 id="setT">Réglages</h2>
+					<button type="button" id="setX" class="ghost" aria-label="Fermer">✕</button>
+				</div>
+				<div class="mbody">
+					<h3>Effets sonores</h3>
+					<label class="auto"><input type="checkbox" id="sSnd" /> Bruits des commandes</label>
+					<div class="srow">
+						<label for="sVol">Volume</label><span class="kval" id="sVolTxt">40 %</span>
+					</div>
+					<input type="range" id="sVol" min="0" max="100" step="5" />
+					<fieldset id="sSndKinds">
+						<legend>Sons joués</legend>
+						<label class="auto"><input type="checkbox" id="sPush" /> Boutons de référence</label>
+						<label class="auto"><input type="checkbox" id="sDetent" /> Crans des sélecteurs</label>
+						<label class="auto"
+							><input type="checkbox" id="sRadio" /> Boutons radio, cases et listes</label
+						>
+					</fieldset>
+					<p class="snote">Coupés automatiquement pendant les tests d'écoute des activités.</p>
+					<h3>Bulle des niveaux</h3>
+					<div class="srow">
+						<label for="sTip">Durée d'affichage</label><span class="kval" id="sTipTxt">10 s</span>
+					</div>
+					<input type="range" id="sTip" min="3" max="15" step="1" />
+					<h3>Affichage</h3>
+					<button type="button" id="sTheme">Thème clair / sombre</button>
+					<p class="snote">
+						Calibration au sonomètre : bouton sous le niveau sonore (onglet Instrument) (elle dépend
+						du type de signal).
+					</p>
+					<div class="sfoot">
+						<button type="button" id="sReset" class="ghost">Réglages par défaut</button>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div class="modal" id="credits" role="dialog" aria-modal="true" aria-labelledby="crT" hidden>
 			<div class="mbox crbox">
 				<div class="mhead">
@@ -972,8 +1071,8 @@
 						<h3>Démarrer</h3>
 						<ul>
 							<li>
-								Baissez le volume de l'ordinateur, puis cliquez sur <b>▶ Démarrer</b> en haut du
-								panneau. Le témoin passe au vert : <b>Son en cours</b>.
+								Baissez le volume de l'ordinateur, puis cliquez sur <b>▶ Démarrer le son</b> en haut
+								du panneau. Le voyant passe au vert et le bouton devient <b>■ Arrêter le son</b>.
 							</li>
 							<li>
 								<b>Projection</b> (en haut à droite) affiche l'application en plein écran pour la
@@ -990,7 +1089,7 @@
 						<h3>Expérience de base : comparer deux sons</h3>
 						<ul>
 							<li>
-								Jouez un premier son, puis <b>Mémoriser le tracé</b> (onglet Instrument) : la courbe
+								Jouez un premier son, puis <b>Mémoriser Tracé</b> (onglet Instrument) : la courbe
 								reste affichée en pointillés, avec sa fréquence en légende.
 							</li>
 							<li>
@@ -1045,18 +1144,43 @@
 								salle.
 							</li>
 							<li>
-								<b>Fréquences de référence</b>, sous l'écran : de 10 Hz à 22 kHz en un clic. Le
-								bouton de la fréquence jouée est surligné.
+								<b>Fréquences de référence</b>, à gauche de l'écran (sous l'écran sur un petit
+								écran), de 20 Hz en haut à 20 kHz en bas : un bouton par repère du cours (limites de
+								l'audition, grave, <i>la</i> du diapason, 4 kHz où l'oreille est la plus sensible et
+								la plus vite abîmée par le bruit, aigu). Le bouton cliqué reste surligné tant que la
+								fréquence ne change pas.
 							</li>
 							<li>
-								<b>Calibration au sonomètre</b>, bouton en bas de l'onglet : sans calibration, les
-								dB(A) sont <b>estimés</b> (signe ≈) et la valeur à droite du bouton affiche « –
-								dB(A) ». Pour des valeurs réelles : lancez un son, ouvrez la fenêtre, mesurez au
-								sonomètre (ou avec une application) à la place des élèves, saisissez la valeur lue
-								et cliquez sur <b>Calibrer</b>. La valeur mesurée s'affiche en bleu à droite du
-								bouton ; la croix ✕ à côté l'efface (pour ce type de signal). La fenêtre garde la
-								dernière valeur saisie : une nouvelle mesure la remplace. À refaire si vous changez
-								le volume de l'ordinateur.
+								<b>Intensités de référence</b>, à droite de l'écran, de Silence en haut à 87 dB(A)
+								en bas : Silence, 30 et 60 dB(A) (liseré vert), puis les seuils du Code du travail
+								80, 85 et 87 dB(A) (jaune, orange, rouge). Sans calibration, « ≈ » rappelle que le
+								niveau est estimé. Chaque appui affiche sur l'écran une bulle avec un exemple
+								concret (et la règle du Code du travail) ; elle s'estompe après 10 s (réglable dans
+								⚙), ou se ferme par ✕ ou par un autre bouton. Un niveau hors de portée du
+								haut-parleur porte un 🔒 : sa bulle donne la plage atteignable et propose de
+								calibrer.
+							</li>
+							<li>
+								<b>Œil « T, f »</b>, au bout de la ligne des mesures (mode élève) : la période et la
+								fréquence s'affichent « ? » et le marqueur du spectre disparaît, pour que les élèves
+								les mesurent sur l'écran.
+							</li>
+							<li>
+								<b>Bruits des commandes</b> : un clic à chaque bouton de référence, cran de
+								sélecteur ou bouton radio, comme sur un vrai appareil. Coupés pendant les écoutes
+								des activités. Bouton ⚙ de l'en-tête : les couper, régler leur volume, choisir les
+								sons joués et la durée de la bulle des niveaux (choix mémorisés).
+							</li>
+							<li>
+								<b>Calibration</b> (calibration au sonomètre), bouton sous le niveau sonore : sans
+								calibration, les dB(A) sont <b>estimés</b> (signe ≈) et la valeur à droite du bouton
+								affiche « – dB(A) ». Une fois calibré, le bouton affiche <b>Calibré</b> en orange.
+								Pour des valeurs réelles : lancez un son, ouvrez la fenêtre, mesurez au sonomètre
+								(ou avec une application) à la place des élèves, saisissez la valeur lue et cliquez
+								sur <b>Calibrer</b>. La valeur mesurée s'affiche en bleu à droite du bouton ; la
+								croix ✕ à côté l'efface (pour ce type de signal). La fenêtre garde la dernière
+								valeur saisie : une nouvelle mesure la remplace. À refaire si vous changez le volume
+								de l'ordinateur.
 							</li>
 							<li>
 								<b>Sources et animaux</b> : cases à cocher dans le bandeau du spectre, au-dessus de
@@ -1073,17 +1197,17 @@
 								oscilloscope ; <b>Auto</b> les règle d'après le son.
 							</li>
 							<li>
-								<b>Affichage</b> : <b>Tracé</b> (par défaut), <b>Spot (balayage animé)</b> ou
-								<b>Les deux</b> (le spot avance sur le tracé estompé). La
+								<b>Affichage</b> : <b>Tracé</b> (par défaut), <b>Spot</b> (balayage animé) ou
+								<b>Spot / Tracé</b> (le spot avance sur le tracé estompé). La
 								<b>vitesse du balayage</b> du spot se règle au curseur, le dernier cran est la
 								vitesse réelle.
 							</li>
 							<li>
-								<b>Mémoriser le tracé</b> garde la courbe en pointillés de couleur pour la comparer
-								au son suivant, 2 tracés au plus (couleur tirée au hasard parmi orange, rose et
-								blanc ; tirets pour le premier, points pour le second). La légende en haut à gauche
-								de l'écran donne la fréquence de chacun ; ✕ en efface un, celui de l'en-tête «
-								Tracés » les efface tous. Une fois les 2 tracés pris, le bouton devient
+								<b>Mémoriser Tracé</b> garde la courbe en pointillés de couleur pour la comparer au
+								son suivant, 2 tracés au plus (couleur tirée au hasard parmi orange, rose et blanc ;
+								tirets pour le premier, points pour le second). La légende en haut à gauche de
+								l'écran donne la fréquence de chacun ; ✕ en efface un, celui de l'en-tête « Tracés »
+								les efface tous. Une fois les 2 tracés pris, le bouton devient
 								<b>Effacer les tracés</b>. Un bruit ne se mémorise pas : sa courbe est aléatoire.
 								L'écran est vidé (tracés, points) en entrant dans les Activités.
 							</li>
@@ -1173,11 +1297,9 @@
 							</li>
 							<li>
 								<span class="sw" style="background: var(--meas)"></span><b>Bleu</b> : ce que
-								l'oscilloscope mesure (période, fréquence, domaine, hauteur, niveau sonore, points).
-								« Hauteur (grave / aigu) » : en physique, la hauteur d'un son est la sensation grave
-								ou aiguë, liée à la fréquence ; ce n'est pas la hauteur de la courbe. « Domaine
-								(spectre) » : la PSE parle de « spectre audible », la physique-chimie de « domaine
-								de fréquences ».
+								l'oscilloscope mesure (période, fréquence, hauteur, niveau sonore, points). «
+								Hauteur (grave / aigu) » : en physique, la hauteur d'un son est la sensation grave
+								ou aiguë, liée à la fréquence ; ce n'est pas la hauteur de la courbe.
 							</li>
 							<li>
 								<span class="sw" style="background: var(--muted)"></span><b>Gris</b> : les noms des

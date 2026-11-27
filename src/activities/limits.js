@@ -40,6 +40,7 @@ export function initLimits(env) {
 	// Le résultat remplace l'écran de l'oscilloscope : matériel, mesures, problématique, essais.
 	function renderScreen() {
 		const last = runs.at(-1);
+		// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 		$('limg').innerHTML =
 			`<div class="lm-mat">${LIMIT_MATERIALS[last.mat]}</div>` +
 			`<div class="lm-band">Entendu de <b>${val(last.lo)}</b> à <b>${val(last.hi)}</b></div>` +

@@ -76,6 +76,7 @@ export function initSoundOrNoise({ st, fig, setExam, setF, setWave, start, eyeSy
 		fig.classList.remove('listen');
 		setExam(false);
 		document.querySelectorAll(ANSWERS).forEach((b) => (b.disabled = true));
+		// eslint-disable-next-line no-restricted-properties -- gabarit constant (aucune saisie)
 		$('sobQ').innerHTML = 'Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.';
 	}
 
