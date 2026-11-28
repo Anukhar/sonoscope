@@ -27,6 +27,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ### Corrigé
 
+- **CI** : carte son virtuelle (PulseAudio, sortie muette) dans le workflow ; sans elle, Firefox ne termine jamais `AudioContext.resume()` sur la machine GitHub et 8 tests e2e où le son démarre échouaient.
 - **LICENSE** : le périmètre du code sous MIT couvre `index.html`, `src/`, `tests/` et les fichiers de configuration (il ne citait que `index.html`).
 - Test e2e de la projection aligné sur le nouvel en-tête : ☰ Menu en haut à gauche, Projection en haut à droite.
 
