@@ -76,6 +76,7 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [ ] Créer le dépôt public `anukhar/sonoscope`, pousser `main`, puis Settings → Pages → Source : « GitHub Actions ».
 - [x] Polices Barlow embarquées, plus d'appel à Google Fonts (2026-11-28).
 - [ ] Tester en classe (1 ou 2 séances), corriger, puis publier la 1.0.0.
+- [ ] Firefox sans sortie audio (casque débranché, poste sans carte son) : `ctx.resume()` ne se termine jamais, le bouton reste sur « Son arrêté » sans message. Afficher « ⚠ Son indisponible » après un délai (2 s ?).
 
 ## Refactoring (audit du code, 2026-11-25)
 
