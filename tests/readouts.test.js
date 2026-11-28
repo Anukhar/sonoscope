@@ -96,7 +96,7 @@ describe('réglages en vigueur', () => {
 		expect(currentTimebase(s)).toBe(5);
 		expect(currentSensitivity(s)).toBe(2);
 	});
-	it('automatiques : calculés d’après la fréquence et l’intensité', () => {
+	it('automatiques : calculés d’après la fréquence et l’amplitude', () => {
 		expect(currentTimebase({ ...s, tbAuto: true })).toBe(1);
 		expect(currentSensitivity({ ...s, vsAuto: true })).toBe(0.5);
 	});

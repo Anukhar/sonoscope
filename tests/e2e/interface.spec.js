@@ -68,8 +68,9 @@ test('curseur de la base de temps : réglage manuel par défaut, un cran par fl�
 	await expect(page.locator('#tbTxt')).toHaveText('1 ms / div');
 });
 
-test('aide : s’ouvre avec ⓘ, se ferme avec Échap', async ({ page }) => {
-	await page.locator('#kbBtn').click();
+test('aide : s’ouvre depuis le menu, se ferme avec Échap', async ({ page }) => {
+	await page.locator('#menuBtn').click();
+	await page.locator('#helpBtn').click();
 	await expect(page.locator('#help')).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(page.locator('#help')).toBeHidden();
@@ -77,10 +78,12 @@ test('aide : s’ouvre avec ⓘ, se ferme avec Échap', async ({ page }) => {
 
 test('thème clair par défaut, thème sombre mémorisé après rechargement', async ({ page }) => {
 	await expect(page.locator('html')).toHaveClass(/light/);
+	await page.locator('#menuBtn').click();
 	await page.locator('#thBtn').click();
 	await expect(page.locator('html')).not.toHaveClass(/light/);
 	await page.reload();
 	await expect(page.locator('html')).not.toHaveClass(/light/);
+	await page.locator('#menuBtn').click();
 	await page.locator('#thBtn').click();
 	await page.reload();
 	await expect(page.locator('html')).toHaveClass(/light/);
@@ -245,6 +248,7 @@ test('changer de signal ne change pas la hauteur du panneau (ni de l’écran)',
 });
 
 test('crédits : ? ouvre la fenêtre des licences, Échap la ferme', async ({ page }) => {
+	await page.locator('#menuBtn').click();
 	await page.locator('#crBtn').click();
 	await expect(page.locator('#credits')).toBeVisible();
 	await expect(page.locator('#credits')).toContainText('licence MIT');
@@ -252,4 +256,106 @@ test('crédits : ? ouvre la fenêtre des licences, Échap la ferme', async ({ pa
 	await page.keyboard.press('Escape');
 	await expect(page.locator('#credits')).toBeHidden();
 	await expect(page.locator('body')).not.toHaveClass(/proj/);
+});
+
+test('menu : Échap ouvre puis ferme, ☰ ouvre, Reprendre ferme', async ({ page }) => {
+	await expect(page.locator('#menuDlg')).toBeHidden();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#menuDlg')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#menuDlg')).toBeHidden();
+	await page.locator('#menuBtn').click();
+	await expect(page.locator('#menuDlg')).toBeVisible();
+	await page.locator('#menuResume').click();
+	await expect(page.locator('#menuDlg')).toBeHidden();
+});
+
+test('menu : coupe le son à l’ouverture et le reprend à la fermeture', async ({ page }) => {
+	await page.keyboard.press(' ');
+	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#ledTxt')).toHaveText('Son arrêté');
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
+});
+
+test('menu : un son déjà arrêté le reste à la fermeture', async ({ page }) => {
+	await page.keyboard.press('Escape');
+	await page.locator('#menuResume').click();
+	await expect(page.locator('#ledTxt')).toHaveText('Son arrêté');
+});
+
+test('menu : Échap ferme d’abord la fenêtre ouverte (retour au menu), puis le menu ; la projection avant lui', async ({
+	page
+}) => {
+	await page.keyboard.press('p');
+	await expect(page.locator('body')).toHaveClass(/proj/);
+	await page.keyboard.press('Escape');
+	await expect(page.locator('body')).not.toHaveClass(/proj/);
+	await expect(page.locator('#menuDlg')).toBeHidden();
+	await page.locator('#menuBtn').click();
+	await page.locator('#setBtn').click();
+	await expect(page.locator('#setDlg')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#setDlg')).toBeHidden();
+	await expect(page.locator('#menuDlg')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#menuDlg')).toBeHidden();
+});
+
+test('menu : les flèches ne changent pas la fréquence derrière la fenêtre', async ({ page }) => {
+	const before = await page.locator('#rF').textContent();
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('ArrowRight');
+	await expect(page.locator('#rF')).toHaveText(before);
+});
+
+test('menu : ↑ ↓ passent d’une entrée à l’autre en boucle', async ({ page }) => {
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#menuResume')).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(page.locator('#setBtn')).toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await page.keyboard.press('ArrowUp');
+	await expect(page.locator('#dlBtn')).toBeFocused();
+	await page.keyboard.press('Home');
+	await expect(page.locator('#menuResume')).toBeFocused();
+});
+
+test('menu : la croix est en haut à droite de la fenêtre', async ({ page }) => {
+	await page.keyboard.press('Escape');
+	const x = await page.locator('#menuX').boundingBox(),
+		vw = await page.evaluate(() => innerWidth);
+	expect(x.y).toBeLessThan(40);
+	expect(vw - (x.x + x.width)).toBeLessThan(40);
+});
+
+test('menu : le son reste coupé dans Réglages et reprend à la fermeture du menu', async ({
+	page
+}) => {
+	await page.keyboard.press(' ');
+	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
+	await page.keyboard.press('Escape');
+	await page.locator('#setBtn').click();
+	await expect(page.locator('#ledTxt')).toHaveText('Son arrêté');
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#setBtn')).toBeFocused();
+	await expect(page.locator('#ledTxt')).toHaveText('Son arrêté');
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
+});
+
+test('menu : un clic à côté de la colonne ne le ferme pas, la croix le ferme', async ({ page }) => {
+	await page.keyboard.press('Escape');
+	await page.mouse.click(1100, 400);
+	await expect(page.locator('#menuDlg')).toBeVisible();
+	await page.locator('#menuX').click();
+	await expect(page.locator('#menuDlg')).toBeHidden();
+});
+
+test('menu : le bouton est en haut à gauche de la page, loin de Projection', async ({ page }) => {
+	const m = await page.locator('#menuBtn').boundingBox(),
+		p = await page.locator('#projBtn').boundingBox();
+	expect(m.x).toBeLessThan(60);
+	expect(p.x - (m.x + m.width)).toBeGreaterThan(300);
 });

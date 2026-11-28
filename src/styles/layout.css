@@ -1,5 +1,6 @@
-/* Grille de l'appareil, panneaux, onglets, en-tête et boutons d'information. */
+/* Grille de l'appareil, panneaux, onglets et en-tête. */
 .band {
+	position: relative;
 	padding: clamp(14px, 1.8vw, 24px) max(4vw, 16px) clamp(20px, 3vw, 40px);
 }
 .wrap {
@@ -183,17 +184,48 @@
 /* En-tête en grille : titre | boutons, puis sous-titre | crédits (alignés à droite, même ligne que le sous-titre). */
 .head {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: baseline;
 	column-gap: 16px;
 }
+.head > #menuBtn,
 .head > h1,
 .head > .hright {
 	align-self: start;
 }
+.head > #menuBtn {
+	grid-area: 1 / 1;
+}
+.head > h1 {
+	grid-area: 1 / 2;
+}
+.head > .hright {
+	grid-area: 1 / 3;
+}
 /* les crédits couvrent les deux colonnes (sans élargir celle des boutons) et se calent à droite */
 .head > .sub {
-	grid-area: 2 / 1;
+	grid-area: 2 / 2;
+}
+/* Écran large : le bouton Menu se range au bord gauche de la fenêtre, hors de la colonne centrale (1240 px + 2 × 130 px).
+   Pas en projection, où le titre occupe déjà le bord gauche. */
+@media (min-width: 1500px) {
+	body:not(.proj) .head {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	body:not(.proj) .head > #menuBtn {
+		position: absolute;
+		top: clamp(14px, 1.8vw, 24px);
+		left: 24px;
+	}
+	body:not(.proj) .head > h1 {
+		grid-area: 1 / 1;
+	}
+	body:not(.proj) .head > .hright {
+		grid-area: 1 / 2;
+	}
+	body:not(.proj) .head > .sub {
+		grid-area: 2 / 1;
+	}
 }
 .head > .credit {
 	grid-area: 2 / 1 / 3 / -1;
@@ -222,64 +254,6 @@
 	align-items: flex-end;
 	gap: 6px;
 	flex: none;
-}
-.kbwrap {
-	position: relative;
-	flex: none;
-}
-.info.th {
-	background: var(--panel);
-	color: var(--ink);
-	border-color: var(--line);
-	font:
-		20px/1 system-ui,
-		sans-serif;
-	font-style: normal;
-}
-.info.th:hover,
-.info.th:focus-visible {
-	border-color: var(--line);
-	box-shadow:
-		0 0 0 6px rgba(150, 160, 165, 0.25),
-		0 0 18px rgba(200, 205, 210, 0.5);
-}
-.info {
-	width: 44px;
-	height: 44px;
-	min-height: 44px;
-	padding: 0;
-	border-radius: 50%;
-	font:
-		700 20px/1 Georgia,
-		serif;
-	font-style: italic;
-	background: #2f6fd6;
-	color: #fff;
-	border: 1px solid #2f6fd6;
-	transition:
-		box-shadow 0.2s,
-		background 0.2s;
-}
-.info:hover,
-.info:focus-visible {
-	border-color: #2f6fd6;
-	box-shadow:
-		0 0 0 6px rgba(47, 111, 214, 0.3),
-		0 0 18px rgba(77, 144, 255, 0.7);
-}
-.kbpop {
-	position: absolute;
-	right: 0;
-	top: 52px;
-	z-index: 60;
-	width: min(360px, 86vw);
-	background: var(--panel);
-	border: 1px solid var(--line);
-	border-radius: 12px;
-	padding: 14px 16px;
-	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-	display: grid;
-	gap: 8px;
 }
 /* Bouton du son : le voyant porte l'état (rouge arrêté, vert en cours), le texte dit l'action. L'état écrit
    (« Son arrêté », « Son en cours ») reste lu par les lecteurs d'écran. */
@@ -346,20 +320,8 @@
 .panel #p-gen .grp {
 	gap: 2px;
 }
-.panel .info {
-	width: 38px;
-	height: 38px;
-	min-height: 38px;
-	font-size: 18px;
-}
 .panel .qbig {
 	font-size: 34px;
-}
-.helpbtn {
-	margin-top: 4px;
-	background: var(--bg);
-	border-color: var(--line);
-	color: var(--ink);
 }
 .modal {
 	position: fixed;
@@ -369,6 +331,9 @@
 	display: grid;
 	place-items: center;
 	padding: 20px;
+}
+.modal:not(.menumodal) {
+	z-index: 101; /* par-dessus le menu, qui reste ouvert dessous */
 }
 .mbox {
 	background: var(--panel);
@@ -383,6 +348,101 @@
 }
 .mbox.crbox {
 	width: min(480px, 100%);
+}
+/* Menu (☰ ou Échap) : plein écran, voile qui s'éclaircit vers la droite, commandes alignées à gauche en texte
+   seul, comme un menu de jeu. Le voile est sombre dans les deux thèmes : le texte y reste blanc. */
+.modal.menumodal {
+	padding: 0;
+	place-items: stretch start;
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.25));
+	backdrop-filter: blur(3px);
+}
+.mbox.menubox {
+	width: min(460px, 100%);
+	max-height: none;
+	height: 100%;
+	background: transparent;
+	color: #fff;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	overflow-y: auto;
+}
+.menubox .mhead {
+	border-bottom: 0;
+	padding: 24px 28px 8px;
+}
+/* La croix se range en haut à droite de la fenêtre, pas de la colonne du menu. */
+.menubox .mhead .ghost {
+	position: fixed;
+	top: 20px;
+	right: 24px;
+	color: #fff;
+	border-color: rgba(255, 255, 255, 0.45);
+	background: rgba(0, 0, 0, 0.35);
+}
+.menubox .mbody {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 8px 28px 28px;
+}
+.menubox .menuitem {
+	display: flex;
+	align-items: center;
+	align-self: flex-start;
+	min-height: 52px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.85);
+	font:
+		600 28px/1.2 'Barlow Semi Condensed',
+		sans-serif;
+	letter-spacing: 0.06em;
+	text-align: left;
+	text-transform: uppercase;
+	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+	transition: color 0.25s;
+}
+/* Entrée survolée : surlignement qui se déploie doucement à partir de la première lettre, sans décalage du texte. */
+.menubox .menuitem {
+	background: linear-gradient(var(--acc), var(--acc)) no-repeat left center / 0% 78%;
+	transition:
+		background-size 0.25s ease,
+		color 0.25s;
+}
+.menubox .menuitem:hover,
+.menubox .menuitem:focus-visible {
+	background-size: 100% 78%;
+	color: #fff;
+	outline: 0;
+}
+@media (pointer: coarse) {
+	.menubox .keyhelp {
+		display: none;
+	}
+}
+.menubox .snote,
+.menubox h3,
+.menubox .keys {
+	color: rgba(255, 255, 255, 0.75);
+}
+.menubox kbd {
+	background: rgba(255, 255, 255, 0.12);
+	border-color: rgba(255, 255, 255, 0.4);
+	color: #fff;
+}
+.menubox .snote {
+	margin: 0 0 12px;
+	font-size: 13px;
+}
+.menubox h3 {
+	margin: 28px 0 8px;
+	font-size: 13px;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
 }
 /* Fenêtre ⚙ Réglages : sections empilées, curseurs pleine largeur. */
 .mbox.setbox {
@@ -425,9 +485,6 @@
 	font-size: 13px;
 	color: var(--muted);
 }
-.setbox #sTheme {
-	align-self: flex-start;
-}
 .setbox .sfoot {
 	display: flex;
 	justify-content: flex-end;
@@ -439,6 +496,13 @@
 	justify-content: space-between;
 	padding: 14px 18px;
 	border-bottom: 1px solid var(--line);
+}
+.mhead .ghost {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	padding: 0;
+	line-height: 1;
 }
 .mhead h2 {
 	margin: 0;

@@ -173,21 +173,26 @@ test('survol d’une source : ses bornes apparaissent en pointillé sur le spect
 test('bouton télécharger : enregistre sonoscope.html', async ({ page }) => {
 	const [download] = await Promise.all([
 		page.waitForEvent('download'),
-		page.locator('#dlBtn').click()
+		page
+			.locator('#menuBtn')
+			.click()
+			.then(() => page.locator('#dlBtn').click())
 	]);
 	expect(download.suggestedFilename()).toBe('sonoscope.html');
 });
 
-test('projection : boutons en haut à droite, frise pleine largeur, panneau à côté de l’écran', async ({
+test('projection : Menu à gauche et Projection à droite en haut, frise pleine largeur, panneau à côté de l’écran', async ({
 	page
 }) => {
 	await page.locator('#projBtn').click();
 	await expect(page.locator('.head h1')).toBeVisible();
 	const vw = await page.evaluate(() => innerWidth);
-	// boutons de l'en-tête en haut à droite, comme hors projection
-	const th = await page.locator('.hright #thBtn').boundingBox(),
+	// Menu en haut à gauche, Projection en haut à droite
+	const menu = await page.locator('.head > #menuBtn').boundingBox(),
 		quit = await page.locator('#projBtn').boundingBox();
-	expect(th.y).toBeLessThan(80);
+	expect(menu.y).toBeLessThan(80);
+	expect(menu.x).toBeLessThan(40);
+	expect(quit.y).toBeLessThan(80);
 	expect(vw - (quit.x + quit.width)).toBeLessThan(40);
 	// frise au-dessus de l'écran et du panneau, sur toute leur largeur
 	const band = await page.locator('.dbtop').boundingBox(),

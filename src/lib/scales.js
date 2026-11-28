@@ -42,7 +42,7 @@ export function autoSensitivity(a) {
 	return VSS.find((v) => ua / v <= 3.5) || VSS[VSS.length - 1];
 }
 
-// Intensité relative en dB par rapport à 100 %, bornée à -60.
+// Amplitude relative en dB par rapport à 100 %, bornée à -60.
 export const rel = (a) => (a > 0 ? Math.max(-60, Math.round(20 * Math.log10(a / 100))) : -60);
 
 // Base de temps et sensibilité en vigueur : automatiques ou réglées à la main (s = { f, a, tb, tbAuto, vs, vsAuto }).

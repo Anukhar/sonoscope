@@ -6,10 +6,22 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
+## [0.16.1] – 2026-11-28
+
+### Corrigé
+
+- **LICENSE** : le périmètre du code sous MIT couvre `index.html`, `src/`, `tests/` et les fichiers de configuration (il ne citait que `index.html`).
+- Test e2e de la projection aligné sur le nouvel en-tête : ☰ Menu en haut à gauche, Projection en haut à droite.
+
 ## [0.16.0] – 2026-11-27
+
+### Ajouts
+
+- **Menu ☰ / Échap** : une fenêtre plein écran par-dessus l'application regroupe Paramètres, Mode d'emploi, Crédits et licences, thème, téléchargement et le rappel des raccourcis (masqué sur écran tactile). Texte seul, façon menu de jeu, colonne alignée à gauche sur un voile noir de 75 % à 25 % vers la droite avec un léger flou ; au survol, un surlignement se déploie doucement à partir de la première lettre (aucun décalage). ↑ ↓ Début Fin naviguent dans le menu. Seules la croix (en haut à droite de la fenêtre), Reprendre et Échap le ferment : un clic à côté ne le ferme pas. Le **son est coupé** à l'ouverture (bruits des commandes compris, démarrage en attente annulé) et repris à la fermeture s'il jouait ; un balayage « Âge de l'oreille » en cours est interrompu, pas relancé. Paramètres (ex-Réglages), Mode d'emploi et Crédits s'ouvrent **par-dessus le menu**, qui reste ouvert dessous : Échap ou ✕ ramène au menu, le son reste coupé ; le clic d'essai du volume reste audible. L'en-tête ne garde que **☰ Menu** (en haut à gauche ; au bord gauche de la fenêtre dès 1500 px de large, à gauche du titre en dessous) et **Projection** (en haut à droite) : les 5 boutons ronds et l'aide-mémoire ⓘ sont supprimés ; le thème n'est plus que dans le menu. `Échap` ouvre le menu en dernier recours, après les fenêtres, saisies, listes et la projection ; flèches et Espace inactifs derrière lui. L'aide est mise à jour.
 
 ### Modifié
 
+- **Vocabulaire GBF** : le réglage en % du générateur est une **amplitude** de tension (commentaires, tests, message d'erreur de `setA`) ; « intensité » ne désigne plus que le niveau sonore en dB(A). L'aide précise qu'un vrai GBF règle l'amplitude et que amplitude ÷ 2 = −6 dB. Aucun calcul modifié.
 - **Écran au format d'un vrai oscilloscope** : grille 10 × 8 à carreaux carrés (format 5:4) dans tous les modes et à toutes les tailles. L'écran prend la plus grande taille 10:8 qui tient dans la place libre ; il est entouré d'une **façade** sombre d'épaisseur régulière (14 px, couleur `--bezel`) et la place restante garde la couleur du panneau, au lieu d'une grille étirée. En projection, la hauteur fixe (`52vh`, `40vh` sur mobile) est supprimée : sur 1920×1080, l'écran passe de 1480×562 (carreaux 2,1 fois plus larges que hauts) à 793×635.
 
 - **En-tête** en grille : « Conçu par Vivien CAPO · vivien-capo.fr » aligné à droite sous les boutons, sur la même ligne que le sous-titre (dessous, à gauche, sous 860 px). Sous-titre complété : « PSE · Sciences · Lycée professionnel · CAP et Bac Pro ».

@@ -67,8 +67,10 @@ test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page 
 test('le thème et la projection se basculent', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.locator('html')).toHaveClass(/light/);
+	await page.locator('#menuBtn').click();
 	await page.locator('#thBtn').click();
 	await expect(page.locator('html')).not.toHaveClass(/light/);
+	await page.keyboard.press('Escape');
 	await page.keyboard.press('p');
 	await expect(page.locator('body')).toHaveClass(/proj/);
 });

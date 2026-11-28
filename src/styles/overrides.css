@@ -97,14 +97,6 @@
 	gap: 6px;
 	align-items: baseline;
 }
-.info.on,
-.info[aria-expanded='true'] {
-	background: #3f82f0;
-	box-shadow: 0 0 0 6px rgba(47, 111, 214, 0.3);
-}
-.kbpop[hidden] {
-	display: none;
-}
 .ptsh[hidden],
 .plist[hidden] {
 	display: none;

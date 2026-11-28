@@ -32,6 +32,7 @@
 - [x] Tous les curseurs pleine largeur, calibre sur la ligne du libellé ; hauteur du panneau fixe pour tous les signaux (2026-11-26).
 - [x] Écran au format 10 × 8 à carreaux carrés dans une façade, en mode normal et en projection (2026-11-27).
 - [ ] Projection sur petits écrans : l'écran 10:8 est limité par la hauteur (333×267 sur 1366×768, 225×180 sur 1024×768). Piste : mesures (période, fréquence…) en colonne à côté de l'écran quand la place en largeur est libre, en-tête de projection sur une ligne.
+- [x] Menu ☰ / Échap (son coupé à l'ouverture) qui remplace les boutons ⬇ ☀ ⓘ ⚙ ? de l'en-tête (2026-11-27).
 - [x] Crédits de l'en-tête allégés (« Conçu par Vivien CAPO · vivien-capo.fr ») et bouton **?** qui ouvre la fenêtre des crédits et licences (2026-11-27).
 - [x] Écran indépendant du panneau : même taille sur tous les onglets et activités ; page tenue dans la fenêtre (≥ 720 px de haut), panneau qui défile à l'intérieur s'il est trop haut (2026-11-27).
 - [x] Bandeau du spectre compacté (152 → 106 px) : cases des sources dans un menu « Sources sonores ▾ », valeur du marqueur sur la ligne du titre ; échelle des niveaux à la même hauteur, texte du Code du travail dans une bulle ⓘ (2026-11-27).

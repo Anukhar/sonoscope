@@ -1,4 +1,4 @@
-// Générateur : fréquence, intensité, forme d'onde, étalonnage au sonomètre, réglages de l'oscilloscope
+// Générateur : fréquence, amplitude, forme d'onde, étalonnage au sonomètre, réglages de l'oscilloscope
 // (base de temps, sensibilité) et démarrage du son.
 import { createAudio } from './audio.js';
 import { AW, isNoise, levelDBA } from './lib/acoustics.js';
@@ -54,7 +54,7 @@ export function initGenerator({ st, update, endSweep }) {
 		(l) => `<button type="button" data-l="${l}">${l ? l + ' dB' : 'Silence'}</button>`
 	);
 
-	// --- fréquence et intensité
+	// --- fréquence et amplitude
 	// from : origine du changement ('slider', 'sweep') pour ne pas réécrire le curseur déplacé ; 'preset' : clic
 	// sur un bouton de référence, seul cas où ce bouton s'affiche enfoncé.
 	function setF(f, from) {
@@ -72,7 +72,7 @@ export function initGenerator({ st, update, endSweep }) {
 	function setA(a, preset = null) {
 		const n = Number(a);
 		if (!Number.isFinite(n))
-			throw new RangeError(`setA : intensité numérique attendue (reçu ${a})`);
+			throw new RangeError(`setA : amplitude numérique attendue (reçu ${a})`);
 		st.a = n;
 		st.lvlPreset = preset;
 		audio.applyLevel();
@@ -88,7 +88,7 @@ export function initGenerator({ st, update, endSweep }) {
 		tip.hide();
 		setF(b.dataset.f, 'preset');
 	});
-	// Niveau de référence : intensité qui donne ce niveau en dB(A), et bulle explicative sur l'écran.
+	// Niveau de référence : amplitude qui donne ce niveau en dB(A), et bulle explicative sur l'écran.
 	// Hors de portée du haut-parleur (🔒), le niveau ne change pas et la bulle propose de calibrer.
 	const levelAt100 = () => levelDBA({ ...st, a: 100 }, cal, NZA);
 	const rangeText = (L100) =>

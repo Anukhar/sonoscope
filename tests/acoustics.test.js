@@ -79,13 +79,13 @@ describe('isNoise', () => {
 describe('levelDBA', () => {
 	const cal = { sine: { L: 70, ok: false } };
 	const noiseA = { white: 3, pink: -2 };
-	it('silence si l’intensité est nulle', () => {
+	it('silence si l’amplitude est nulle', () => {
 		expect(levelDBA({ wave: 'sine', a: 0, f: 1000 }, cal, noiseA)).toBeNull();
 	});
 	it('1 kHz à 100 % = niveau d’étalonnage', () => {
 		expect(levelDBA({ wave: 'sine', a: 100, f: 1000 }, cal, noiseA)).toBeCloseTo(70, 1);
 	});
-	it('-6 dB quand l’intensité est divisée par 2', () => {
+	it('-6 dB quand l’amplitude est divisée par 2', () => {
 		const L = levelDBA({ wave: 'sine', a: 50, f: 1000 }, cal, noiseA);
 		expect(L).toBeCloseTo(70 - 6.02, 1);
 	});

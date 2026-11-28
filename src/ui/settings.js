@@ -1,5 +1,4 @@
-// Fenêtre ⚙ Réglages : effets sonores (interrupteur, volume, types de sons), durée de la bulle des niveaux,
-// thème. Les choix sont mémorisés dans le navigateur ; `prefs` est lu en direct par les autres modules.
+// Fenêtre Paramètres : effets sonores (interrupteur, volume, types de sons), durée de la bulle des niveaux. Les choix sont mémorisés dans le navigateur ; `prefs` est lu en direct par les autres modules.
 import { SETTINGS_DEFAULTS, parseSettings } from '../lib/settings.js';
 import { readJSON, writeJSON } from '../storage.js';
 import { $ } from '../dom.js';
@@ -49,7 +48,6 @@ export function initSettings({ clicks }) {
 	$('sDetent').addEventListener('change', (e) => set('sndDetent', e.target.checked));
 	$('sRadio').addEventListener('change', (e) => set('sndRadio', e.target.checked));
 	$('sTip').addEventListener('input', (e) => set('tipSeconds', Number(e.target.value)));
-	$('sTheme').addEventListener('click', () => $('thBtn').click());
 	$('sReset').addEventListener('click', () => {
 		Object.assign(prefs, SETTINGS_DEFAULTS);
 		save();

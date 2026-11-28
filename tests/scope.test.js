@@ -56,7 +56,7 @@ const base = () => ({
 });
 
 describe('signalAt', () => {
-	it('sinus : 3 u.a. à 100 %, proportionnel à l’intensité', () => {
+	it('sinus : 3 u.a. à 100 %, proportionnel à l’amplitude', () => {
 		const s = { wave: 'sine', f: 250, a: 100 };
 		expect(signalAt(s, 1, noise)).toBeCloseTo(3); // quart de période de 4 ms
 		expect(signalAt({ ...s, a: 50 }, 1, noise)).toBeCloseTo(1.5);

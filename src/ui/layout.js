@@ -70,6 +70,8 @@ export function initProjection({ redraw }) {
 		if (!document.fullscreenElement && isProj()) setProj(false);
 	});
 	document.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape' && !e.kbHandled && isProj()) setProj(false);
+		if (e.key !== 'Escape' || e.kbHandled || !isProj()) return;
+		setProj(false);
+		e.kbHandled = true;
 	});
 }

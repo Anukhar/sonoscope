@@ -17,7 +17,7 @@ L'application distribuée tient en un seul fichier `index.html` : aucune install
 
 Avant de démarrer un son, **baisser le volume de l'ordinateur**.
 
-Le bouton **ⓘ** de l'application ouvre le mode d'emploi complet avec les raccourcis clavier.
+Le bouton **☰ Menu** (ou la touche `Échap`) ouvre le menu : Reprendre, Paramètres, Mode d'emploi, Crédits et licences, thème, téléchargement, et le rappel des raccourcis clavier. Le **son est coupé** tant que le menu est ouvert et reprend à sa fermeture s'il jouait.
 
 ---
 
@@ -63,8 +63,8 @@ Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire*
 ### Classe
 
 - **Mode projection** plein écran, mesures en gros caractères ; boutons en haut à droite comme hors projection, frise sur toute la largeur, panneau à côté de l'écran et à la hauteur de son cadre.
-- **Thème clair** par défaut, ou sombre.
-- **Raccourcis clavier** : `Espace` son, `←` `→` fréquence, `↑` `↓` intensité, `P` projection, `Échap` fermer ou quitter.
+- **Thème clair** par défaut, ou sombre (dans le menu).
+- **Raccourcis clavier** : `Espace` son, `←` `→` fréquence, `↑` `↓` intensité, `P` projection, `Échap` fermer une fenêtre, puis quitter la projection, puis ouvrir ou fermer le menu.
 
 ---
 
@@ -145,7 +145,7 @@ src/points-ui.js    points de mesure (clic, glisser, éditeur)
 src/friezes.js      spectre, frises, échelle des niveaux
 src/noise-tables.js bruits précalculés pour l'affichage
 src/activities/     une activité par fichier (+ sous-onglets, boutons communs)
-src/ui/             thème, aide, raccourcis, onglets, projection
+src/ui/             menu, thème, aide, raccourcis, onglets, projection
 src/lib/            logique pure testée (format, scales, acoustics, signal, waves, points,
                     friezes, readouts, shortcuts, measure, exercises, audiogram, random)
 tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwright)

@@ -6,11 +6,7 @@ import { $ } from '../dom.js';
 export function initTheme({ redraw }) {
 	function setTheme(light) {
 		document.documentElement.classList.toggle('light', light);
-		$('thBtn').textContent = light ? '☾' : '☀';
-		const t = light ? 'Passer en thème sombre' : 'Passer en thème clair';
-		$('thBtn').title = t;
-		$('thBtn').setAttribute('aria-label', t);
-		$('thBtn').setAttribute('aria-pressed', light);
+		$('thBtn').textContent = light ? 'Passer en thème sombre' : 'Passer en thème clair';
 		writeText('gs-theme', light ? 'light' : 'dark');
 		requestAnimationFrame(redraw);
 	}

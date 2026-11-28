@@ -42,7 +42,14 @@ export function initClicks({ st }) {
 		if (!(kind in SOUNDS))
 			throw new RangeError(`clic : ${Object.keys(SOUNDS)} attendu (reçu ${kind})`);
 		const [f, dur, gain, second, pref] = SOUNDS[kind];
-		if (!prefs.sounds || prefs.volume === 0 || listening() || (!force && !prefs[pref])) return;
+		if (
+			!prefs.sounds ||
+			prefs.volume === 0 ||
+			listening() ||
+			(!force && !$('menuDlg').hidden) ||
+			(!force && !prefs[pref])
+		)
+			return;
 		if (!ctx) {
 			ctx = new (window.AudioContext || window.webkitAudioContext)();
 			noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.02), ctx.sampleRate);
@@ -55,7 +62,7 @@ export function initClicks({ st }) {
 		if (second) burst(t + second, f * 1.3, dur, gain * k * 0.6);
 	}
 
-	// Les commandes de la fenêtre Réglages ont leur propre clic d'essai.
+	// Les commandes de la fenêtre Paramètres ont leur propre clic d'essai.
 	const inSettings = (el) => Boolean(el.closest('#setDlg'));
 
 	// Boutons de référence (fréquences, niveaux).

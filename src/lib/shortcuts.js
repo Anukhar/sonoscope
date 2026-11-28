@@ -1,4 +1,4 @@
-// Raccourcis clavier du générateur : ← → changent la fréquence, ↑ ↓ l'intensité.
+// Raccourcis clavier du générateur : ← → changent la fréquence, ↑ ↓ l'amplitude.
 // Sans Maj : un demi-ton (fréquence) ou 1 dB ; avec Maj : une octave ou 6 dB.
 
 const SEMITONE = 2 ** (1 / 12);
@@ -12,7 +12,7 @@ export function nextFrequency(f, key, shift) {
 	return f * (shift ? 2 : SEMITONE) ** (key === 'ArrowRight' ? 1 : -1);
 }
 
-// Nouvelle intensité (en %) après ↑ ou ↓, `relDb` étant l'intensité actuelle en dB (de -60 à 0).
+// Nouvelle amplitude (en %) après ↑ ou ↓, `relDb` étant l'amplitude actuelle en dB (de -60 à 0).
 export function nextLevel(relDb, key, shift) {
 	if (key !== 'ArrowUp' && key !== 'ArrowDown') {
 		throw new RangeError(`nextLevel : ArrowUp ou ArrowDown attendu (reçu « ${key} »)`);

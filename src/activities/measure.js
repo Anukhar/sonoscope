@@ -178,7 +178,7 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 	$('fSec2').addEventListener('focus', () => {
 		if (!st.exam) setExam(true);
 	});
-	// Signal mystère : fréquence et intensité tirées au hasard, valeurs cachées.
+	// Signal mystère : fréquence et amplitude tirées au hasard, valeurs cachées.
 	$('mys').addEventListener('click', () => {
 		setA(mysteryLevel());
 		clearPoints(st);

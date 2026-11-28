@@ -1,5 +1,5 @@
 // Bulle affichée sur l'écran de l'oscilloscope à l'appui d'un bouton de niveau : elle s'estompe après la durée
-// choisie dans ⚙ Réglages, ou se ferme par sa croix ou par l'appui d'un autre bouton de référence.
+// choisie dans Menu › Paramètres, ou se ferme par sa croix ou par l'appui d'un autre bouton de référence.
 import { prefs } from './settings.js';
 import { $ } from '../dom.js';
 

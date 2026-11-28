@@ -1,4 +1,4 @@
-// Raccourcis clavier : Espace (son), ← → (fréquence), ↑ ↓ (intensité), P (projection).
+// Raccourcis clavier : Espace (son), ← → (fréquence), ↑ ↓ (amplitude), P (projection).
 import { isNoise } from '../lib/acoustics.js';
 import { rel } from '../lib/scales.js';
 import { nextFrequency, nextLevel } from '../lib/shortcuts.js';
@@ -8,7 +8,8 @@ import { $ } from '../dom.js';
 export function initShortcuts({ st, setF, setA }) {
 	document.addEventListener('keydown', (e) => {
 		const t = e.target;
-		if (e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea')) return;
+		if (e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea') || !$('menuDlg').hidden)
+			return;
 		if (e.key.startsWith('Arrow') && t.closest('[role=tab]')) return;
 		let handled = true;
 		if (e.key === ' ' && t.tagName !== 'BUTTON') $('play').click();

@@ -15,7 +15,7 @@ export function parseTyped(text, { kilo = false } = {}) {
 
 export const A_MIN = 100 * 10 ** (-60 / 20); // bas du curseur de niveau (−60 dB)
 
-// Intensité (en %, de A_MIN à 100) qui donne le niveau visé, sachant le niveau à 100 % (L100).
+// Amplitude (en %, de A_MIN à 100) qui donne le niveau visé, sachant le niveau à 100 % (L100).
 // Le niveau suit 20 log10(a / 100) : on inverse, puis on borne à la course du curseur.
 export function amplitudeForLevel(target, L100) {
 	if (!Number.isFinite(target) || !Number.isFinite(L100))

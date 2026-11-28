@@ -138,17 +138,19 @@ test('⚙ Réglages : couper les bruits, volume, durée de la bulle, choix mémo
 	page
 }) => {
 	await page.goto('/');
+	await page.locator('#menuBtn').click();
 	await page.locator('#setBtn').click();
 	await expect(page.locator('#setDlg')).toBeVisible();
 	await expect(page.locator('#sSnd')).toBeChecked();
 	await page.locator('#sSnd').uncheck();
-	await expect(page.locator('#sSndKinds')).toBeDisabled();
+	await expect(page.locator('#sSndKinds')).toHaveAttribute('disabled', '');
 	await expect(page.locator('#sTipTxt')).toHaveText('10 s');
 	await page.locator('#sTip').fill('4');
 	await expect(page.locator('#sTipTxt')).toHaveText('4 s');
 	await page.keyboard.press('Escape');
 	await expect(page.locator('#setDlg')).toBeHidden();
 	await page.reload();
+	await page.locator('#menuBtn').click();
 	await page.locator('#setBtn').click();
 	await expect(page.locator('#sSnd')).not.toBeChecked();
 	await expect(page.locator('#sTipTxt')).toHaveText('4 s');

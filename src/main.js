@@ -13,6 +13,7 @@ import { drawScope } from './scope.js';
 import { st } from './state.js';
 import { initDownload } from './ui/download.js';
 import { initHelp } from './ui/help.js';
+import { initMenu } from './ui/menu.js';
 import { initPanelTabs, initProjection, stackPanels } from './ui/layout.js';
 import { initScopeControls } from './ui/scope-controls.js';
 import { initShortcuts } from './ui/shortcuts.js';
@@ -77,6 +78,9 @@ initProjection({
 		activities.measure.fitPlist();
 	}
 });
+
+// Après la projection : Échap quitte d'abord la projection, puis ouvre le menu.
+initMenu({ st, start, stop });
 
 // L'écran de l'oscilloscope : audiogramme éventuel, puis trace et points de mesure.
 function draw() {

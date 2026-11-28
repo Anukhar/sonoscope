@@ -27,6 +27,16 @@
 		<div class="band">
 			<div class="wrap">
 				<header class="head">
+					<button
+						type="button"
+						id="menuBtn"
+						class="ghost"
+						aria-haspopup="dialog"
+						aria-expanded="false"
+						title="Menu (Échap)"
+					>
+						☰ Menu
+					</button>
 					<h1>
 						<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
 							<rect
@@ -52,74 +62,6 @@
 					</h1>
 					<div class="hright">
 						<div class="hbtns" id="hbtns">
-							<button
-								type="button"
-								id="dlBtn"
-								class="info th"
-								title="Télécharger l'application (fichier HTML)"
-								aria-label="Télécharger l'application (fichier HTML)"
-							>
-								⬇
-							</button>
-							<button
-								type="button"
-								id="thBtn"
-								class="info th"
-								aria-pressed="false"
-								title="Passer en thème clair"
-								aria-label="Passer en thème clair"
-							>
-								☀
-							</button>
-							<div class="kbwrap" id="kbwrap">
-								<button
-									type="button"
-									id="kbBtn"
-									class="info"
-									aria-haspopup="dialog"
-									title="Mode d'emploi et raccourcis"
-									aria-label="Mode d'emploi et raccourcis clavier"
-								>
-									i
-								</button>
-								<div class="kbpop" id="kbPop" hidden>
-									<div class="lab">Raccourcis clavier</div>
-									<ul class="keys">
-										<li><kbd>Espace</kbd> démarrer ou arrêter le son</li>
-										<li>
-											<kbd>←</kbd> <kbd>→</kbd> fréquence d'un demi-ton (avec <kbd>Maj</kbd> : une
-											octave)
-										</li>
-										<li>
-											<kbd>↑</kbd> <kbd>↓</kbd> intensité de 1 dB (avec <kbd>Maj</kbd> : 6 dB)
-										</li>
-										<li><kbd>P</kbd> projection · <kbd>Échap</kbd> quitter</li>
-									</ul>
-									<button type="button" id="helpBtn" class="helpbtn">
-										📖 Mode d'emploi complet
-									</button>
-								</div>
-							</div>
-							<button
-								type="button"
-								id="setBtn"
-								class="info th"
-								aria-haspopup="dialog"
-								title="Réglages (effets sonores, bulle des niveaux, thème)"
-								aria-label="Réglages"
-							>
-								⚙
-							</button>
-							<button
-								type="button"
-								id="crBtn"
-								class="info th"
-								aria-haspopup="dialog"
-								title="Crédits et licences"
-								aria-label="Crédits et licences"
-							>
-								?
-							</button>
 							<button type="button" id="projBtn" class="ghost" aria-pressed="false">
 								⛶ Projection
 							</button>
@@ -990,10 +932,55 @@
 				</div>
 			</div>
 		</div>
+		<div
+			class="modal menumodal"
+			id="menuDlg"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="menuT"
+			hidden
+		>
+			<div class="mbox menubox">
+				<div class="mhead">
+					<h2 id="menuT">Menu</h2>
+					<button type="button" id="menuX" class="ghost" aria-label="Fermer">✕</button>
+				</div>
+				<div class="mbody">
+					<p class="snote">Le son est coupé pendant que le menu est ouvert.</p>
+					<button type="button" id="menuResume" class="menuitem">Reprendre</button>
+					<button type="button" id="setBtn" class="menuitem" aria-haspopup="dialog">
+						Paramètres
+					</button>
+					<button type="button" id="thBtn" class="menuitem">Passer en thème sombre</button>
+					<button type="button" id="helpBtn" class="menuitem" aria-haspopup="dialog">
+						Mode d'emploi
+					</button>
+					<button type="button" id="crBtn" class="menuitem" aria-haspopup="dialog">
+						Crédits et licences
+					</button>
+					<button type="button" id="dlBtn" class="menuitem">Télécharger l'application</button>
+					<div class="keyhelp">
+						<h3>Raccourcis clavier</h3>
+						<ul class="keys">
+							<li><kbd>Espace</kbd> démarrer ou arrêter le son</li>
+							<li>
+								<kbd>←</kbd> <kbd>→</kbd> fréquence d'un demi-ton (avec <kbd>Maj</kbd> : une octave)
+							</li>
+							<li>
+								<kbd>↑</kbd> <kbd>↓</kbd> amplitude : niveau sonore de 1 dB (avec <kbd>Maj</kbd> : 6
+								dB)
+							</li>
+							<li><kbd>P</kbd> projection</li>
+							<li><kbd>Échap</kbd> ouvrir ou fermer ce menu</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div class="modal" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT" hidden>
 			<div class="mbox setbox">
 				<div class="mhead">
-					<h2 id="setT">Réglages</h2>
+					<h2 id="setT">Paramètres</h2>
 					<button type="button" id="setX" class="ghost" aria-label="Fermer">✕</button>
 				</div>
 				<div class="mbody">
@@ -1017,14 +1004,12 @@
 						<label for="sTip">Durée d'affichage</label><span class="kval" id="sTipTxt">10 s</span>
 					</div>
 					<input type="range" id="sTip" min="3" max="15" step="1" />
-					<h3>Affichage</h3>
-					<button type="button" id="sTheme">Thème clair / sombre</button>
 					<p class="snote">
 						Calibration au sonomètre : bouton sous le niveau sonore (onglet Instrument) (elle dépend
 						du type de signal).
 					</p>
 					<div class="sfoot">
-						<button type="button" id="sReset" class="ghost">Réglages par défaut</button>
+						<button type="button" id="sReset" class="ghost">Paramètres par défaut</button>
 					</div>
 				</div>
 			</div>
@@ -1079,10 +1064,10 @@
 								classe, avec les mesures en gros caractères. <b>✕ Quitter</b> pour en sortir.
 							</li>
 							<li>
-								<b>☀ / ☾</b> passe en thème clair ou sombre. Le thème clair est plus lisible dans
-								une salle très éclairée.
+								<b>☰ Menu</b> (ou <kbd>Échap</kbd>) : paramètres, mode d'emploi, crédits, thème
+								clair ou sombre (le clair est plus lisible dans une salle très éclairée) et
+								raccourcis clavier. Le son est coupé tant que le menu est ouvert.
 							</li>
-							<li><b>ⓘ</b> ouvre les raccourcis et ce mode d'emploi.</li>
 						</ul>
 					</section>
 					<section>
@@ -1114,7 +1099,9 @@
 							<li><kbd>↑</kbd> <kbd>↓</kbd> intensité de 1 dB</li>
 							<li><kbd>Maj</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> intensité de 6 dB</li>
 							<li><kbd>P</kbd> entrer en projection ou en sortir</li>
-							<li><kbd>Échap</kbd> fermer une fenêtre, puis quitter la projection</li>
+							<li>
+								<kbd>Échap</kbd> fermer une fenêtre, puis quitter la projection, puis ouvrir le menu
+							</li>
 							<li><kbd>Entrée</kbd> valider une saisie (fréquence, point, calibration)</li>
 						</ul>
 						<p class="mnote">
@@ -1141,7 +1128,8 @@
 								sur la valeur orange (crayon ✎) permet de taper le niveau voulu. La PSE parle d'«
 								intensité », la physique-chimie de « niveau d'intensité sonore » : c'est la même
 								grandeur. Au-delà de 85 dB(A), une alerte rappelle de vérifier le volume de la
-								salle.
+								salle. Sur un vrai GBF, on règle l'<b>amplitude</b> de la tension (en volts) ; le
+								niveau sonore en dB(A) en découle (amplitude ÷ 2 = −6 dB).
 							</li>
 							<li>
 								<b>Fréquences de référence</b>, à gauche de l'écran (sous l'écran sur un petit
@@ -1156,9 +1144,9 @@
 								80, 85 et 87 dB(A) (jaune, orange, rouge). Sans calibration, « ≈ » rappelle que le
 								niveau est estimé. Chaque appui affiche sur l'écran une bulle avec un exemple
 								concret (et la règle du Code du travail) ; elle s'estompe après 10 s (réglable dans
-								⚙), ou se ferme par ✕ ou par un autre bouton. Un niveau hors de portée du
-								haut-parleur porte un 🔒 : sa bulle donne la plage atteignable et propose de
-								calibrer.
+								Menu › Paramètres), ou se ferme par ✕ ou par un autre bouton. Un niveau hors de
+								portée du haut-parleur porte un 🔒 : sa bulle donne la plage atteignable et propose
+								de calibrer.
 							</li>
 							<li>
 								<b>Œil « T, f »</b>, au bout de la ligne des mesures (mode élève) : la période et la
@@ -1168,8 +1156,8 @@
 							<li>
 								<b>Bruits des commandes</b> : un clic à chaque bouton de référence, cran de
 								sélecteur ou bouton radio, comme sur un vrai appareil. Coupés pendant les écoutes
-								des activités. Bouton ⚙ de l'en-tête : les couper, régler leur volume, choisir les
-								sons joués et la durée de la bulle des niveaux (choix mémorisés).
+								des activités. Menu › Paramètres : les couper, régler leur volume, choisir les sons
+								joués et la durée de la bulle des niveaux (choix mémorisés).
 							</li>
 							<li>
 								<b>Calibration</b> (calibration au sonomètre), bouton sous le niveau sonore : sans
