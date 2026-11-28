@@ -402,6 +402,7 @@
 		sans-serif;
 	letter-spacing: 0.06em;
 	text-align: left;
+	text-decoration: none;
 	text-transform: uppercase;
 	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 	transition: color 0.25s;

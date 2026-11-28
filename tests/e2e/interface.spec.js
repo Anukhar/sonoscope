@@ -365,3 +365,17 @@ test('menu : le bouton est en haut à gauche de la page, loin de Projection', as
 	expect(m.x).toBeLessThan(60);
 	expect(p.x - (m.x + m.width)).toBeGreaterThan(300);
 });
+
+test('menu : lien vers le code source sur GitHub, atteint au clavier avant Télécharger', async ({
+	page
+}) => {
+	await page.keyboard.press('Escape');
+	const link = page.locator('#menuDlg #srcLink');
+	await expect(link).toHaveAttribute('href', 'https://github.com/Anukhar/sonoscope');
+	await expect(link).toHaveAttribute('target', '_blank');
+	await page.locator('#crBtn').focus();
+	await page.keyboard.press('ArrowDown');
+	await expect(link).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(page.locator('#dlBtn')).toBeFocused();
+});
