@@ -6,6 +6,14 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
+## [0.18.0] – 2026-11-29
+
+### Corrections
+
+- **Firefox sans sortie audio** (casque débranché, poste sans carte son) : `ctx.resume()` ne se terminait jamais et le bouton restait sur « Son arrêté ». Le démarrage est abandonné après 2 s (`src/audio.js`) et le bouton affiche « ⚠ Son indisponible ». Le message reste affiché tant que l'utilisateur ne retente pas de démarrer (`update()` le réécrivait au moindre réglage). Test e2e avec un `resume()` qui ne répond jamais.
+
+---
+
 ## [0.17.0] – 2026-11-28
 
 ### Ajouts

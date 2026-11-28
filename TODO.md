@@ -77,10 +77,10 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [x] Polices Barlow embarquées, plus d'appel à Google Fonts (2026-11-28).
 - [x] Vitrine du dépôt (README, capture, badges, résumé anglais), releases sur tag, Dependabot (2026-11-28).
 - [x] Pousser le tag `v0.17.0` (première release GitHub) (2026-11-28).
-- [x] Image d’aperçu générée (`docs/images/social-preview.png`, source `social-preview.html`) (2026-11-28) ; reste à la déposer dans Settings → Social preview.
+- [x] Image d’aperçu générée (`docs/images/social-preview.png`, source `social-preview.html`) (2026-11-28), déposée dans Settings → Social preview.
 - [ ] Option : modèles de signalement (issues) en français pour les collègues, ou l'onglet Discussions.
 - [ ] Tester en classe (1 ou 2 séances), corriger, puis publier la 1.0.0.
-- [ ] Firefox sans sortie audio (casque débranché, poste sans carte son) : `ctx.resume()` ne se termine jamais, le bouton reste sur « Son arrêté » sans message. Afficher « ⚠ Son indisponible » après un délai (2 s ?).
+- [x] (2026-11-29) Firefox sans sortie audio (casque débranché, poste sans carte son) : `ctx.resume()` ne se termine jamais, le bouton reste sur « Son arrêté » sans message. Afficher « ⚠ Son indisponible » après un délai (2 s ?).
 
 ## Refactoring (audit du code, 2026-11-25)
 

@@ -399,3 +399,16 @@ test('version de package.json affichée à côté de l’accroche, en bas du men
 	await page.locator('#crBtn').click();
 	await expect(page.locator('#credits')).toContainText(`Version ${version}`);
 });
+
+test('sans sortie audio, le contexte ne reprend jamais : « ⚠ Son indisponible » après 2 s', async ({
+	page
+}) => {
+	await page.addInitScript(() => {
+		AudioContext.prototype.resume = () => new Promise(() => {});
+		Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' });
+	});
+	await page.goto('/');
+	await page.locator('#play').click();
+	await expect(page.locator('#playAct')).toHaveText('⚠ Son indisponible', { timeout: 5000 });
+	await expect(page.locator('#ledTxt')).toHaveText('Son indisponible');
+});

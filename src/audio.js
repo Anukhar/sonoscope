@@ -6,6 +6,27 @@ const NOISE_SAMPLES = 131072;
 const SMOOTH = 0.02; // constante de temps du gain (s), évite les clics
 const MAX_GAIN = 0.25; // marge de sécurité : 100 % ne sature pas les haut-parleurs
 
+const RESUME_TIMEOUT_MS = 2000;
+
+// Firefox sans sortie audio (casque débranché, poste sans carte son) : `resume()` ne se termine jamais.
+async function resumeWithin(ctx, ms) {
+	let timer;
+	const timeout = new Promise((_, reject) => {
+		timer = setTimeout(
+			() =>
+				reject(
+					new Error(`Le contexte audio ne démarre pas après ${ms} ms (aucune sortie audio ?)`)
+				),
+			ms
+		);
+	});
+	try {
+		await Promise.race([ctx.resume(), timeout]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 export function createAudio(st) {
 	let ctx = null,
 		osc = null,
@@ -38,7 +59,7 @@ export function createAudio(st) {
 		async start() {
 			const asked = stops;
 			if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-			if (ctx.state === 'suspended') await ctx.resume();
+			if (ctx.state === 'suspended') await resumeWithin(ctx, RESUME_TIMEOUT_MS);
 			if (stops !== asked) return false;
 			stopSource();
 			gain = ctx.createGain();

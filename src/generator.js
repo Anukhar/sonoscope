@@ -271,7 +271,9 @@ export function initGenerator({ st, update, endSweep }) {
 	});
 
 	// --- son
+	let audioFailed = false; // l'audio n'a pas démarré : le message reste affiché jusqu'au prochain essai
 	async function start() {
+		audioFailed = false;
 		try {
 			// Faux si un arrêt est arrivé pendant la reprise du contexte audio : le son reste coupé.
 			if (!(await audio.start())) return;
@@ -279,8 +281,8 @@ export function initGenerator({ st, update, endSweep }) {
 		} catch (err) {
 			console.error('Son indisponible :', err);
 			st.playing = false;
-			$('ledTxt').textContent = 'Son indisponible';
-			$('playAct').textContent = '⚠ Son indisponible';
+			audioFailed = true;
+			update();
 			return;
 		}
 		update();
@@ -382,10 +384,18 @@ export function initGenerator({ st, update, endSweep }) {
 			$('swVal').textContent = real ? 'Réelle' : `${nf(currentSweep(st), 1)} s / écran`;
 			$('sw').disabled = st.swAuto || !st.spot;
 			$('swAuto').disabled = !st.spot;
-			$('playAct').textContent = st.playing ? '■ Arrêter le son' : '▶ Démarrer le son';
+			$('playAct').textContent = st.playing
+				? '■ Arrêter le son'
+				: audioFailed
+					? '⚠ Son indisponible'
+					: '▶ Démarrer le son';
 			$('led').classList.toggle('on', st.playing);
 			$('nyq').hidden = f <= 22000;
-			$('ledTxt').textContent = st.playing ? 'Son en cours' : 'Son arrêté';
+			$('ledTxt').textContent = st.playing
+				? 'Son en cours'
+				: audioFailed
+					? 'Son indisponible'
+					: 'Son arrêté';
 		}
 	};
 }
