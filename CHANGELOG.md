@@ -28,6 +28,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Corrigé
 
 - **CI** : carte son virtuelle (PulseAudio, sortie muette) dans le workflow ; sans elle, Firefox ne termine jamais `AudioContext.resume()` sur la machine GitHub et 8 tests e2e où le son démarre échouaient.
+- **CI** : actions GitHub passées aux versions sous Node.js 24 (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5) ; Node.js 20 est abandonné sur les machines de GitHub.
 - **LICENSE** : le périmètre du code sous MIT couvre `index.html`, `src/`, `tests/` et les fichiers de configuration (il ne citait que `index.html`).
 - Test e2e de la projection aligné sur le nouvel en-tête : ☰ Menu en haut à gauche, Projection en haut à droite.
 
