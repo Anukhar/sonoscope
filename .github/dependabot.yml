@@ -1,0 +1,18 @@
+# Mises à jour proposées automatiquement (pull requests), une fois par mois, regroupées pour limiter le bruit.
+# Chaque pull request passe par le workflow : le check complet doit réussir avant de fusionner.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      outils:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

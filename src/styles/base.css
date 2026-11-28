@@ -36,6 +36,15 @@ h1 {
 	letter-spacing: 0.01em;
 	white-space: nowrap;
 }
+/* Version à côté de l'accroche : discrète, pour savoir de quelle version vient un fichier téléchargé. */
+.hver {
+	margin-left: 0.6em;
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.03em;
+	opacity: 0.6;
+	vertical-align: middle;
+}
 @media (max-width: 900px) {
 	.tagl {
 		display: block;

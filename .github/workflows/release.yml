@@ -1,0 +1,52 @@
+# Un tag vX.Y.Z poussé crée la release GitHub : notes tirées de la section du CHANGELOG, fichier autonome
+# sonoscope-X.Y.Z.html joint (le même que « Télécharger l'application »).
+# Créer une release : git tag v0.17.0 && git push origin v0.17.0
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Le tag correspond à package.json
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          pkg=$(node -p "require('./package.json').version")
+          if [ "$v" != "$pkg" ]; then
+            echo "Tag $GITHUB_REF_NAME, package.json $pkg : versions différentes" >&2
+            exit 1
+          fi
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+      - name: Notes tirées du CHANGELOG
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "Aucune section [$v] dans CHANGELOG.md" >&2
+            exit 1
+          fi
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          cp dist/index.html "sonoscope-$v.html"
+          gh release create "$GITHUB_REF_NAME" "sonoscope-$v.html" \
+            --title "Sonoscope $v" --notes-file notes.md

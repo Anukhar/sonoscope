@@ -2,6 +2,17 @@
 
 « Enfin un générateur de son qui fera du bruit »
 
+[![Déploiement](https://github.com/Anukhar/sonoscope/actions/workflows/deploy.yml/badge.svg)](https://github.com/Anukhar/sonoscope/actions/workflows/deploy.yml)
+[![Version](https://img.shields.io/github/package-json/v/Anukhar/sonoscope?label=version)](CHANGELOG.md)
+[![Code : MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![Contenus : CC BY-NC 4.0](https://img.shields.io/badge/contenus-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/deed.fr)
+
+**[▶ Ouvrir l'application](https://anukhar.github.io/sonoscope/)** · aucune installation, aucun compte
+
+![Sonoscope : spectre auditif, oscilloscope affichant une sinusoïde à 440 Hz, générateur et réglages de l'oscilloscope](docs/images/screenshot.png)
+
+> **In English** — Sonoscope is a free, browser-based sound generator and oscilloscope for teaching acoustics (frequency, period, pitch, sound level, hearing health) in French vocational high schools. It runs as a single offline-capable HTML file, sends no data, and includes classroom activities. The interface is in French. [Open the app](https://anukhar.github.io/sonoscope/).
+
 Application web pédagogique pour **voir et entendre** un son : un générateur de signaux couplé à un oscilloscope, des frises de fréquences et de niveaux sonores, et des activités pour la classe.
 
 Conçue pour la **PSE** en **Bac Pro** (1re, module B3) et en **CAP** (module B4), ainsi que pour la **physique-chimie** en **2nde Bac Pro** et en **CAP** (module « Acoustique »).
@@ -18,6 +29,8 @@ L'application distribuée tient en un seul fichier `index.html` : aucune install
 Avant de démarrer un son, **baisser le volume de l'ordinateur**.
 
 Le bouton **☰ Menu** (ou la touche `Échap`) ouvre le menu : Reprendre, Paramètres, Mode d'emploi, Crédits et licences, thème, téléchargement, et le rappel des raccourcis clavier. Le **son est coupé** tant que le menu est ouvert et reprend à sa fermeture s'il jouait.
+
+Le numéro de version est affiché à côté de l'accroche, en bas du menu et dans les crédits : il permet de vérifier qu'un fichier téléchargé est à jour.
 
 ---
 
@@ -161,6 +174,10 @@ tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwr
 Les tests de bout en bout demandent les navigateurs Playwright (`npx playwright install chromium firefox`).
 
 **Publication** : chaque push sur `main` lance `.github/workflows/deploy.yml`, qui exécute `npm run check` puis publie `dist/` sur GitHub Pages. Si le check échoue, rien n'est publié. Réglage à faire une fois dans le dépôt : Settings → Pages → Source : « GitHub Actions ».
+
+**Release** : mettre la version dans `package.json` et le CHANGELOG, commiter, puis `git tag vX.Y.Z && git push origin vX.Y.Z`. Le workflow `release.yml` crée la release GitHub avec les notes du CHANGELOG et le fichier `sonoscope-X.Y.Z.html`.
+
+**Mises à jour** : Dependabot propose chaque mois les mises à jour des outils et des actions, en pull request vérifiée par le check.
 
 ---
 

@@ -20,6 +20,7 @@ import { initShortcuts } from './ui/shortcuts.js';
 import { initClicks } from './ui/clicks.js';
 import { initSettings } from './ui/settings.js';
 import { initTheme } from './ui/theme.js';
+import { showVersion } from './ui/version.js';
 
 const cv = document.getElementById('cv'),
 	fig = document.getElementById('fig');
@@ -67,6 +68,7 @@ const redrawAll = () => {
 	draw();
 };
 initTheme({ redraw: redrawAll });
+showVersion();
 initHelp();
 initDownload();
 initShortcuts({ st, setF, setA });

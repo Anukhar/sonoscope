@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 // Interface : raccourcis clavier, menus déroulants, aide, thème, projection, réglages de l'oscilloscope.
 test.beforeEach(async ({ page }) => {
@@ -385,4 +386,16 @@ test('en-tête : auteur affiché sans lien, le lien du site reste dans les créd
 	await expect(page.locator('.head .credit')).toContainText('Conçu par Vivien CAPO');
 	await expect(page.locator('.head .credit a')).toHaveCount(0);
 	await expect(page.locator('#credits a[href="https://vivien-capo.fr"]')).toHaveCount(1);
+});
+
+test('version de package.json affichée à côté de l’accroche, en bas du menu et dans les crédits', async ({
+	page
+}) => {
+	const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+	expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+	await expect(page.locator('.tagl .hver')).toHaveText(`v${version}`);
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#menuDlg .menuver')).toHaveText(`Sonoscope ${version}`);
+	await page.locator('#crBtn').click();
+	await expect(page.locator('#credits')).toContainText(`Version ${version}`);
 });

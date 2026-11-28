@@ -2,6 +2,23 @@
 	"name": "sonoscope",
 	"version": "0.17.0",
 	"description": "Générateur de son et oscilloscope pédagogiques (PSE, physique-chimie)",
+	"keywords": [
+		"oscilloscope",
+		"générateur de signaux",
+		"acoustique",
+		"web audio",
+		"pédagogie",
+		"PSE",
+		"physique-chimie",
+		"lycée professionnel"
+	],
+	"homepage": "https://anukhar.github.io/sonoscope/",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Anukhar/sonoscope.git"
+	},
+	"bugs": "https://github.com/Anukhar/sonoscope/issues",
+	"author": "Vivien CAPO (https://vivien-capo.fr)",
 	"private": true,
 	"type": "module",
 	"scripts": {
