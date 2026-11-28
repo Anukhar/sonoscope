@@ -12,7 +12,7 @@ L'application distribuée tient en un seul fichier `index.html` : aucune install
 
 ## Utilisation
 
-- **En ligne** : ouvrir la page publiée sur GitHub Pages.
+- **En ligne** : [anukhar.github.io/sonoscope](https://anukhar.github.io/sonoscope/).
 - **Hors ligne** : télécharger le fichier `index.html` construit (`dist/index.html`) et l'ouvrir dans un navigateur récent (Chrome, Edge, Firefox).
 
 Avant de démarrer un son, **baisser le volume de l'ordinateur**.
@@ -159,6 +159,8 @@ tests/              tests unitaires (Vitest) ; tests/e2e/ : bout en bout (Playwr
 | `npm run check` | format + lint + tests + build + tests de bout en bout |
 
 Les tests de bout en bout demandent les navigateurs Playwright (`npx playwright install chromium firefox`).
+
+**Publication** : chaque push sur `main` lance `.github/workflows/deploy.yml`, qui exécute `npm run check` puis publie `dist/` sur GitHub Pages. Si le check échoue, rien n'est publié. Réglage à faire une fois dans le dépôt : Settings → Pages → Source : « GitHub Actions ».
 
 ---
 

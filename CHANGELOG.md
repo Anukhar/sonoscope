@@ -8,6 +8,15 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [0.16.1] – 2026-11-28
 
+### Ajouts
+
+- **Publication sur GitHub Pages** (`.github/workflows/deploy.yml`) : à chaque push sur `main`, `npm run check` complet (Chromium et Firefox) puis publication de `dist/` ; rien n'est publié si le check échoue. Adresse : https://anukhar.github.io/sonoscope/.
+
+### Décisions
+
+- Branche principale renommée `master` → `main`.
+- Dépôt public sous le compte GitHub `anukhar` (nom réel affiché dans le profil, pas de second compte).
+
 ### Corrigé
 
 - **LICENSE** : le périmètre du code sous MIT couvre `index.html`, `src/`, `tests/` et les fichiers de configuration (il ne citait que `index.html`).

@@ -72,7 +72,8 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 
 ## Avant la mise en ligne (projet pas encore publié ; version 1.0.0 à la mise en ligne)
 
-- [ ] Workflow GitHub Pages qui publie `dist/` (le fichier unique construit).
+- [x] Workflow GitHub Pages qui publie `dist/` après `npm run check` (2026-11-28).
+- [ ] Créer le dépôt public `anukhar/sonoscope`, pousser `main`, puis Settings → Pages → Source : « GitHub Actions ».
 - [ ] Polices Google (Barlow) chargées depuis le réseau : le README annonce « aucune donnée envoyée » et un usage hors ligne. Les embarquer dans le build (ou retirer la mention).
 
 ## Refactoring (audit du code, 2026-11-25)
