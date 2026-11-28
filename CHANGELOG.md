@@ -11,6 +11,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Ajouts
 
 - **Publication sur GitHub Pages** (`.github/workflows/deploy.yml`) : à chaque push sur `main`, `npm run check` complet (Chromium et Firefox) puis publication de `dist/` ; rien n'est publié si le check échoue. Adresse : https://anukhar.github.io/sonoscope/.
+- **Crédits et licences** : liens vers le site en ligne et le code source (github.com/Anukhar/sonoscope).
 
 ### Décisions
 
