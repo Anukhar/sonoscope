@@ -22,6 +22,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 ### Modifié
 
 - **En-tête** : « Conçu par Vivien CAPO » sans le lien vers vivien-capo.fr, qui reste dans Crédits et licences.
+- **Tests e2e en local limités à 2 navigateurs à la fois** (`playwright.config.js`) : 4 en parallèle (défaut sur 8 cœurs) saturaient 7 Go de RAM et figeaient l'ordinateur. La CI garde le réglage par défaut.
 
 ### Décisions
 

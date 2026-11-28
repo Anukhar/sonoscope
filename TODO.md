@@ -14,7 +14,7 @@
 - [x] Tests e2e : menus déroulants au clavier, aide, raccourcis clavier, mode projection (2026-11-25).
 - [x] Sécurité : parseurs stricts du stockage, CSP, règle ESLint contre l'injection de HTML (2026-11-27).
 - [ ] Sécurité : `npm audit` avant chaque mise en ligne ; héberger Barlow en local pour retirer Google Fonts de la CSP (et rendre le fichier téléchargé vraiment hors ligne).
-- [ ] e2e en échec dans le travail en cours : `screen-size.spec.js` « ⚙ Réglages » (bouton attendu désactivé). Le test « 1024×768 » repasse depuis le déplacement du bouton œil (2026-11-27).
+- [x] e2e en échec dans le travail en cours (repassent le 2026-11-28) : `screen-size.spec.js` « ⚙ Réglages » (bouton attendu désactivé). Le test « 1024×768 » repasse depuis le déplacement du bouton œil (2026-11-27).
 - [ ] Réglettes des boutons de référence sous 1181 px (rangées sous l'écran) : à décider après validation de l'aperçu `docs/previews/computer/instrument-casing.html`.
 
 ## Interface
@@ -59,7 +59,7 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
   - [ ] Activité « Troubles de l'audition » (surdités, effets du bruit, acouphènes, hyperacousie, protecteurs) : voir `docs/ideas/hearing-disorders-activity.md`.
 - [x] Panneau de droite sans défilement dès 1366 × 768 (2026-11-27).
 - [ ] Panneau étroit (fenêtre 861 à 1180 px) : les libellés « Base de temps (horizontal) », « Sensibilité verticale », « Vitesse du balayage » chevauchent leur calibre (colonne fixe de 12,5 em).
-- [ ] Tests e2e en échec, sans lien avec le panneau : écran 10 × 8 en 1024 × 768 (236 px < 250), « ⚙ Réglages » (`#sSndKinds` non désactivé).
+- [x] (2026-11-28, repassent) Tests e2e en échec, sans lien avec le panneau : écran 10 × 8 en 1024 × 768 (236 px < 250), « ⚙ Réglages » (`#sSndKinds` non désactivé).
 
 ## Plus tard : oscilloscope réaliste (voir `docs/ideas/realistic-oscilloscope.md`)
 
@@ -73,7 +73,7 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 ## Vers la 1.0.0 (site publié en 0.17.0 ; 1.0.0 après une ou deux séances en classe et les corrections qui en sortent)
 
 - [x] Workflow GitHub Pages qui publie `dist/` après `npm run check` (2026-11-28).
-- [ ] Créer le dépôt public `anukhar/sonoscope`, pousser `main`, puis Settings → Pages → Source : « GitHub Actions ».
+- [x] Créer le dépôt public `anukhar/sonoscope`, pousser `main`, puis Settings → Pages → Source : « GitHub Actions ».
 - [x] Polices Barlow embarquées, plus d'appel à Google Fonts (2026-11-28).
 - [x] Vitrine du dépôt (README, capture, badges, résumé anglais), releases sur tag, Dependabot (2026-11-28).
 - [ ] Pousser le tag `v0.17.0` (première release GitHub).
