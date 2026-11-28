@@ -1,4 +1,5 @@
 /* L'ordre des imports compte : des règles de même spécificité s'y redéfinissent (cascade). */
+@import './fonts.css';
 @import './tokens.css';
 @import './base.css';
 @import './layout.css';

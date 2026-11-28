@@ -6,13 +6,14 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ---
 
-## [0.16.1] – 2026-11-28
+## [0.17.0] – 2026-11-28
 
 ### Ajouts
 
 - **Publication sur GitHub Pages** (`.github/workflows/deploy.yml`) : à chaque push sur `main`, `npm run check` complet (Chromium et Firefox) puis publication de `dist/` ; rien n'est publié si le check échoue. Adresse : https://anukhar.github.io/sonoscope/.
 - **Crédits et licences** : liens vers le site en ligne et le code source (github.com/Anukhar/sonoscope).
 - **Menu** : entrée « Code source (GitHub) ↗ » entre Crédits et Télécharger (nouvel onglet). Pas d'icône dans l'en-tête, gardé à ☰ Menu et Projection.
+- **Polices Barlow embarquées** (`src/fonts/`, `src/styles/fonts.css`) : plus aucun appel à Google Fonts, donc aucune adresse IP d'élève transmise à un tiers (RGPD) et le même affichage hors ligne. 5 fichiers (Barlow 400, 500, 600 ; Semi Condensed 600, 700) réduits au latin et sans hinting avec `pyftsubset` : 113 ko au lieu de 300 ko, intégrés en `data:` au build (`dist/index.html` : 169 → 320 ko, 50 → 165 ko compressé). Licence SIL OFL 1.1 jointe (`src/fonts/OFL.txt`), citée dans Crédits, README et LICENSE. CSP resserrée : `font-src 'self' data:`, plus de domaine Google. Tests : aucune requête hors du site, les 5 polices se chargent.
 
 ### Modifié
 
@@ -20,6 +21,7 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ### Décisions
 
+- **1.0.0 après un premier usage en classe**, pas dès la mise en ligne : la 1.0.0 marque une version éprouvée (une ou deux séances, corrections faites).
 - Branche principale renommée `master` → `main`.
 - Dépôt public sous le compte GitHub `anukhar` (nom réel affiché dans le profil, pas de second compte).
 

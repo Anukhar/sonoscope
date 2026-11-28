@@ -8,7 +8,6 @@ const BODY = { freq: 'actFreq', sob: 'actSob', age: 'actAge', exp: 'actExp', aud
 const open = (page, k) => openActivity(page, k);
 
 test.beforeEach(async ({ page }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.goto('/');
 	await page.locator('#t-act').click();
 });

@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 
 // Interface : raccourcis clavier, menus déroulants, aide, thème, projection, réglages de l'oscilloscope.
 test.beforeEach(async ({ page }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.goto('/');
 });
 

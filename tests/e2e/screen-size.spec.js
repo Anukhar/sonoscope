@@ -12,7 +12,6 @@ for (const proj of [false, true]) {
 		test(`écran 10 × 8 à carreaux carrés : ${width}×${height}${proj ? ', projection' : ''}`, async ({
 			page
 		}) => {
-			await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 			await page.setViewportSize({ width, height });
 			await page.goto('/');
 			if (proj) await page.locator('#projBtn').click();
@@ -30,7 +29,6 @@ for (const proj of [false, true]) {
 test('fréquences à gauche, intensités à droite, en échelles verticales autour de l’écran agrandi', async ({
 	page
 }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.setViewportSize({ width: 1920, height: 950 });
 	await page.goto('/');
 	const fig = await page.locator('#fig').boundingBox();
@@ -66,7 +64,6 @@ test('fréquences à gauche, intensités à droite, en échelles verticales auto
 // La largeur de la page suit la hauteur de la fenêtre (constantes 359 et 662 px dans layout.css) : sans bande vide
 // sur les côtés. Si cet écart grandit, l'en-tête, les mesures ou le spectre ont changé de hauteur : ajuster 359 px.
 test('pas de bande vide entre les boutons et le bord du panneau de l’écran', async ({ page }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	for (const height of [950, 1080]) {
 		await page.setViewportSize({ width: 1920, height });
 		await page.goto('/');
@@ -81,7 +78,6 @@ test('pas de bande vide entre les boutons et le bord du panneau de l’écran', 
 test('niveaux de référence : bulle sur l’écran, Silence, 60 dB, seuils du Code du travail 🔒 hors de portée', async ({
 	page
 }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.goto('/');
 	const lvl = (name) => page.locator('#lvlPresets').getByRole('button', { name });
 	const tip = page.locator('#lvlTip');
@@ -121,7 +117,6 @@ test('niveaux de référence : bulle sur l’écran, Silence, 60 dB, seuils du C
 test('mode élève : « Masquer T et f » remplace la période et la fréquence par « ? »', async ({
 	page
 }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.goto('/');
 	await expect(page.locator('#rF')).toHaveText(/440/);
 	await page.locator('#measBtn').click();
@@ -163,7 +158,6 @@ test('⚙ Réglages : couper les bruits, volume, durée de la bulle, choix mémo
 test('choisir un bruit masque les fréquences de référence sans changer la taille de l’écran', async ({
 	page
 }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	for (const width of [1920, 1024]) {
 		await page.setViewportSize({ width, height: 800 });
 		await page.goto('/');
@@ -177,7 +171,6 @@ test('choisir un bruit masque les fréquences de référence sans changer la tai
 test('l’écran garde sa taille : onglet Activités, fréquence cachée, Bruit et santé', async ({
 	page
 }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.setViewportSize({ width: 1920, height: 950 });
 	await page.goto('/');
 	const size = async () => {
@@ -204,7 +197,6 @@ for (const [width, height] of [
 	test(`projection ${width}×${height} : bandeau du spectre sans marge basse excessive`, async ({
 		page
 	}) => {
-		await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 		await page.setViewportSize({ width, height });
 		await page.goto('/');
 		await page.locator('#projBtn').click();
@@ -241,7 +233,6 @@ for (const [width, height] of [
 test('panneau de droite : hauteur du cadre de l’écran, sans défilement en 1920×1080', async ({
 	page
 }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.setViewportSize({ width: 1920, height: 1080 });
 	await page.goto('/');
 	const panel = page.locator('.bench > .panel');

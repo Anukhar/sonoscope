@@ -2,21 +2,44 @@ import { test, expect } from '@playwright/test';
 import { openActivity } from './helpers.js';
 
 // Parcours de base : l'application démarre, aucune erreur, les mesures réagissent aux réglages.
-test.beforeEach(async ({ page }) => {
-	// Les polices Google ne sont pas nécessaires au test : on évite le réseau.
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
-});
-
 function watchErrors(page) {
 	const errors = [];
 	page.on('pageerror', (e) => errors.push(String(e)));
 	page.on('console', (m) => {
-		if (m.type() === 'error' && !/fonts\.|net::ERR|Failed to load resource/.test(m.text())) {
-			errors.push(m.text());
-		}
+		if (m.type() === 'error') errors.push(m.text());
 	});
 	return errors;
 }
+
+test('aucune requête hors du site : polices embarquées, rien vers Google ni ailleurs', async ({
+	page,
+	baseURL
+}) => {
+	const outside = [];
+	page.on('request', (r) => {
+		const url = r.url();
+		if (!url.startsWith(baseURL) && !url.startsWith('data:')) outside.push(url);
+	});
+	await page.goto('/');
+	await page.evaluate(() => document.fonts.ready);
+	expect(outside).toEqual([]);
+});
+
+test('les 5 polices Barlow embarquées se chargent', async ({ page }) => {
+	await page.goto('/');
+	const faces = await page.evaluate(async () => {
+		const all = [...document.fonts];
+		await Promise.all(all.map((f) => f.load()));
+		return all.map((f) => `${f.family.replaceAll('"', '')} ${f.weight} ${f.status}`).sort();
+	});
+	expect(faces).toEqual([
+		'Barlow 400 loaded',
+		'Barlow 500 loaded',
+		'Barlow 600 loaded',
+		'Barlow Semi Condensed 600 loaded',
+		'Barlow Semi Condensed 700 loaded'
+	]);
+});
 
 test('démarre sans erreur avec 440 Hz', async ({ page }) => {
 	const errors = watchErrors(page);

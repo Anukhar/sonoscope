@@ -1,0 +1,38 @@
+/* Polices Barlow embarquées (SIL OFL 1.1, voir src/fonts/OFL.txt) : aucune requête vers un serveur tiers,
+   affichage identique hors ligne. Fichiers réduits au latin (français, ponctuation, flèches et signes utilisés)
+   et sans hinting, par pyftsubset ; les caractères absents (← ↗ ᵉ, pictogrammes) prennent la police du système. */
+@font-face {
+	font-family: Barlow;
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/Barlow-Regular.woff2') format('woff2');
+}
+@font-face {
+	font-family: Barlow;
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('../fonts/Barlow-Medium.woff2') format('woff2');
+}
+@font-face {
+	font-family: Barlow;
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('../fonts/Barlow-SemiBold.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Barlow Semi Condensed';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('../fonts/BarlowSemiCondensed-SemiBold.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Barlow Semi Condensed';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/BarlowSemiCondensed-Bold.woff2') format('woff2');
+}

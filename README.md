@@ -43,7 +43,7 @@ Le bouton **☰ Menu** (ou la touche `Échap`) ouvre le menu : Reprendre, Param�
 - **Spectre auditif**, affiché en permanence au-dessus de l'oscilloscope (échelle logarithmique) : infrasons / audibles / ultrasons, bornes 20 Hz et 20 kHz, repère 10 kHz et repère bleu de la fréquence jouée.
 - **Échelle des niveaux sonores** de 0 à 130 dB(A), à la même place, dans Bruit et santé : seuils du Code du travail (80, 85 et 87 dB(A)) et durée d'exposition équivalente.
 - **Sources sonores**, dans le bandeau du spectre : cases à cocher centrées (Évènements naturels, Objets technologiques, Animaux / Insectes, Audition des animaux), repliées par défaut. Le volet se déplie par-dessus l'oscilloscope, la croix ✕ le replie. Des exemples sous 20 Hz et trois au-dessus de 20 kHz par catégorie. Survoler une barre trace ses bornes en pointillé sur le spectre.
-- **Bouton ⬇** de l'en-tête : télécharge l'application (un seul fichier HTML, utilisable hors ligne).
+- **Télécharger l'application** (menu ☰) : télécharge l'application (un seul fichier HTML, utilisable hors ligne).
 
 ### Activités
 
@@ -178,7 +178,8 @@ L'historique des versions est dans [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Licences
 
-- **Code** (`index.html`) : [licence MIT](LICENSE). Libre d'utilisation, de modification et de redistribution, en conservant le nom de l'auteur.
+- **Code** (`index.html`, `src/`, `tests/`) : [licence MIT](LICENSE). Libre d'utilisation, de modification et de redistribution, en conservant le nom de l'auteur.
 - **Contenus pédagogiques** (textes, activités, corrections, mode d'emploi, documentation) : [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr). Réutilisation et adaptation libres en citant l'auteur, sans usage commercial.
+- **Polices** Barlow et Barlow Semi Condensed (© The Barlow Project Authors) : [SIL Open Font License 1.1](src/fonts/OFL.txt). Embarquées dans l'application, réduites au latin : aucune requête vers Google Fonts ni ailleurs.
 
 © 2026 Vivien CAPO. Détails dans le fichier [`LICENSE`](LICENSE).

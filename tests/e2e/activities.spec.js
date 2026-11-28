@@ -3,7 +3,6 @@ import { openActivity } from './helpers.js';
 
 // Activités et réglages : Son ou bruit ?, Durée d'exposition, Audiogramme, calibration, frises.
 test.beforeEach(async ({ page }) => {
-	await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
 	await page.goto('/');
 });
 

@@ -70,11 +70,12 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [ ] Boutons de position verticale et horizontale ; léger bruit de fond sur la trace.
 - [ ] Spectre (FFT) du son capté.
 
-## Avant la mise en ligne (projet pas encore publié ; version 1.0.0 à la mise en ligne)
+## Vers la 1.0.0 (site publié en 0.17.0 ; 1.0.0 après une ou deux séances en classe et les corrections qui en sortent)
 
 - [x] Workflow GitHub Pages qui publie `dist/` après `npm run check` (2026-11-28).
 - [ ] Créer le dépôt public `anukhar/sonoscope`, pousser `main`, puis Settings → Pages → Source : « GitHub Actions ».
-- [ ] Polices Google (Barlow) chargées depuis le réseau : le README annonce « aucune donnée envoyée » et un usage hors ligne. Les embarquer dans le build (ou retirer la mention).
+- [x] Polices Barlow embarquées, plus d'appel à Google Fonts (2026-11-28).
+- [ ] Tester en classe (1 ou 2 séances), corriger, puis publier la 1.0.0.
 
 ## Refactoring (audit du code, 2026-11-25)
 
