@@ -14,6 +14,10 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - **Crédits et licences** : liens vers le site en ligne et le code source (github.com/Anukhar/sonoscope).
 - **Menu** : entrée « Code source (GitHub) ↗ » entre Crédits et Télécharger (nouvel onglet). Pas d'icône dans l'en-tête, gardé à ☰ Menu et Projection.
 
+### Modifié
+
+- **En-tête** : « Conçu par Vivien CAPO » sans le lien vers vivien-capo.fr, qui reste dans Crédits et licences.
+
 ### Décisions
 
 - Branche principale renommée `master` → `main`.

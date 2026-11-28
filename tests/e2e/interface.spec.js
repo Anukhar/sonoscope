@@ -379,3 +379,11 @@ test('menu : lien vers le code source sur GitHub, atteint au clavier avant Tél�
 	await page.keyboard.press('ArrowDown');
 	await expect(page.locator('#dlBtn')).toBeFocused();
 });
+
+test('en-tête : auteur affiché sans lien, le lien du site reste dans les crédits', async ({
+	page
+}) => {
+	await expect(page.locator('.head .credit')).toContainText('Conçu par Vivien CAPO');
+	await expect(page.locator('.head .credit a')).toHaveCount(0);
+	await expect(page.locator('#credits a[href="https://vivien-capo.fr"]')).toHaveCount(1);
+});
