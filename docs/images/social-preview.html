@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- Source de social-preview.png (aperçu du lien, 1280 × 640). Régénérer :
+     npx playwright screenshot --viewport-size=1280,640 docs/images/social-preview.html docs/images/social-preview.png -->
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<style>
+			@font-face {
+				font-family: 'Barlow';
+				font-weight: 500;
+				src: url('../../src/fonts/Barlow-Medium.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'Barlow';
+				font-weight: 600;
+				src: url('../../src/fonts/Barlow-SemiBold.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'Barlow Semi Condensed';
+				font-weight: 700;
+				src: url('../../src/fonts/BarlowSemiCondensed-Bold.woff2') format('woff2');
+			}
+			html,
+			body {
+				margin: 0;
+				width: 1280px;
+				height: 640px;
+				overflow: hidden;
+			}
+			body {
+				display: flex;
+				align-items: center;
+				gap: 48px;
+				padding: 0 0 0 72px;
+				box-sizing: border-box;
+				background: linear-gradient(135deg, #f3f5f2 0%, #e2e8e3 100%);
+				font-family: 'Barlow', sans-serif;
+				color: #1d2b27;
+			}
+			.text {
+				flex: 0 0 470px;
+			}
+			h1 {
+				display: flex;
+				align-items: center;
+				gap: 20px;
+				margin: 0 0 20px;
+				font-family: 'Barlow Semi Condensed', sans-serif;
+				font-size: 84px;
+				line-height: 1;
+			}
+			h1 svg {
+				width: 88px;
+				height: 88px;
+			}
+			.tagline {
+				margin: 0 0 28px;
+				font-family: 'Barlow Semi Condensed', sans-serif;
+				font-size: 31px;
+				line-height: 1.2;
+			}
+			.desc {
+				margin: 0 0 12px;
+				font-size: 25px;
+				font-weight: 500;
+				line-height: 1.35;
+				color: #3d4d48;
+			}
+			.public {
+				margin: 0 0 34px;
+				font-size: 22px;
+				font-weight: 500;
+				color: #5b6a65;
+			}
+			.url {
+				display: inline-block;
+				padding: 10px 20px;
+				border-radius: 10px;
+				background: #2e8b67;
+				color: #fff;
+				font-size: 24px;
+				font-weight: 600;
+			}
+			.shot {
+				width: 860px;
+				border-radius: 14px;
+				box-shadow:
+					0 24px 60px rgba(20, 40, 34, 0.25),
+					0 4px 12px rgba(20, 40, 34, 0.12);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="text">
+			<h1>
+				<svg viewBox="0 0 48 48" aria-hidden="true">
+					<rect
+						x="1"
+						y="1"
+						width="46"
+						height="46"
+						rx="11"
+						fill="#0e231f"
+						stroke="rgba(190,235,215,.32)"
+						stroke-width="1.5"
+					/>
+					<path d="M8 24H40M24 9V39" stroke="rgba(190,235,215,.22)" stroke-width="1.2" />
+					<path
+						d="M7 24C10.5 11 13.5 11 15.5 24S20.5 37 24 24 28.5 11 32 24 37 37 41 24"
+						fill="none"
+						stroke="#c9f5a2"
+						stroke-width="3.2"
+						stroke-linecap="round"
+					/>
+				</svg>
+				Sonoscope
+			</h1>
+			<p class="tagline">« Enfin un générateur de son qui fera du bruit »</p>
+			<p class="desc">Générateur de son et oscilloscope pédagogiques, dans le navigateur.</p>
+			<p class="public">PSE · Sciences · CAP · Bac Pro</p>
+			<span class="url">anukhar.github.io/sonoscope</span>
+		</div>
+		<img class="shot" src="screenshot.png" alt="" />
+	</body>
+</html>
