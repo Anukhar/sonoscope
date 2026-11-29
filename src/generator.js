@@ -404,6 +404,14 @@ export function initGenerator({ st, update, endSweep }) {
 				: audioFailed
 					? '⚠ Son indisponible'
 					: '▶ Démarrer le son';
+			const playLabel = st.playing
+				? 'Arrêter le son'
+				: audioFailed
+					? 'Son indisponible'
+					: 'Démarrer le son';
+			$('cmdPlay').setAttribute('aria-pressed', st.playing);
+			$('cmdPlay').title = playLabel;
+			$('cmdPlay').setAttribute('aria-label', playLabel);
 			$('led').classList.toggle('on', st.playing);
 			$('nyq').hidden = f <= 22000;
 			$('ledTxt').textContent = st.playing

@@ -14,7 +14,7 @@ export function initExposure({ eyeSync }) {
 
 	renderList('expAns', EXPCH, (d) => `<button type="button" data-d="${d}" disabled>${d}</button>`);
 
-	$('expNew').addEventListener('click', () => {
+	function next() {
 		question = pickDifferent(EXP, question, Math.random, (a, b) => a[0] === b[0]);
 		const [level] = question;
 		$('expL').textContent = level + ' dB(A)';
@@ -26,7 +26,7 @@ export function initExposure({ eyeSync }) {
 		$('dbqTxt').textContent = level + ' dB(A)';
 		$('dbq').hidden = false;
 		eyeSync();
-	});
+	}
 
 	function answer(chosen) {
 		const good = chosen ? chosen.dataset.d === question[1] : null;
@@ -44,15 +44,16 @@ export function initExposure({ eyeSync }) {
 		if (!b || !question || b.disabled) return;
 		answer(b);
 	});
-	$('expEye').addEventListener('click', () => {
-		if (question && !$('expEye').disabled) answer(null);
-	});
+	const canEye = () => !!document.querySelector('#expAns button:not(:disabled)');
+	const eye = () => {
+		if (question && canEye()) answer(null);
+	};
 
 	return {
 		hasQuestion: () => question !== null,
-		syncEye() {
-			$('expEye').disabled = !document.querySelector('#expAns button:not(:disabled)');
-		},
+		next,
+		eye,
+		canEye,
 		stop() {
 			document.querySelectorAll(ANSWERS).forEach((b) => (b.disabled = true));
 		},

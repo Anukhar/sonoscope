@@ -8,6 +8,11 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [0.18.0] – 2026-11-29
 
+### Modifications
+
+- **Panneau de commande commun** en tête de l'onglet Activités (`src/activities/panel.js`) : ▶ son, nouveau tirage, œil, 🏁 terminer la série, ↻ réinitialiser, en icônes avec infobulle. Il remplace les icônes répétées dans chaque volet ; chaque activité déclare les actions qu'elle accepte, les autres sont grisées (le panneau garde sa taille). Le score reste dans chaque activité. Décision : « Arrêter » de l'activité devient « Terminer la série » (🏁) pour ne pas le confondre avec l'arrêt du son. Maquette : `docs/previews/computer/shared-control-panel.html`.
+- **Onglet Activités** : les niveaux sonores de référence sont masqués comme les fréquences ; ils gardent leur place, l'écran ne bouge pas.
+
 ### Ajouts
 
 - **Position horizontale et verticale** de la courbe (deux curseurs de −5 à 5 div et de −4 à 4 div, pas de 0,1 ; double-clic = retour à 0), comme les boutons « Position » d'un oscilloscope. Les points de mesure suivent la courbe (clic et glisser compris) ; un repère ▶ marque le 0 V sur le bord gauche quand la courbe est décalée.

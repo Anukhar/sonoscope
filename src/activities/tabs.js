@@ -13,7 +13,8 @@ const BODIES = {
 	aud: 'bsAud'
 };
 
-// env = { fig, redrawScope, fitLabels, fitPlist, hasExposureQuestion, hasAudiogramQuestion, hasLimitResult }
+// env = { fig, redrawScope, fitLabels, fitPlist, hasExposureQuestion, hasAudiogramQuestion, hasLimitResult,
+//         onChange } ; onChange() est appelé quand un volet s'ouvre ou se referme.
 export function initActivityTabs(env) {
 	const { fig, redrawScope, fitLabels, fitPlist } = env;
 	let current = 'freq'; // activité courante : elle reste celle de l'écran même quand son volet est refermé
@@ -47,6 +48,7 @@ export function initActivityTabs(env) {
 		fig.classList.toggle('lim', k === 'lim' && env.hasLimitResult());
 		syncDbTop();
 		requestAnimationFrame(fitPlist);
+		env.onChange();
 	}
 
 	// Le bandeau du haut montre toujours une échelle au-dessus de l'oscilloscope : le spectre auditif,
@@ -70,6 +72,7 @@ export function initActivityTabs(env) {
 			expanded = false;
 			render();
 			requestAnimationFrame(fitPlist);
+			env.onChange();
 			$('ah-' + x.dataset.a).focus();
 			return;
 		}
@@ -95,5 +98,11 @@ export function initActivityTabs(env) {
 	});
 
 	render();
-	return { setAct, syncDbTop, current: () => current, isExpanded: () => expanded };
+	return {
+		setAct,
+		syncDbTop,
+		current: () => current,
+		isExpanded: () => expanded,
+		open: () => (expanded ? current : null)
+	};
 }

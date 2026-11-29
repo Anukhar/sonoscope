@@ -40,10 +40,10 @@ test('la croix referme le volet et réaffiche toutes les activités', async ({ p
 
 test('fermer une activité ne la réinitialise pas', async ({ page }) => {
 	await openActivity(page, 'sob');
-	await page.locator('#sobNew').click();
+	await page.locator('#cmdNew').click();
 	await page.locator('.accx[data-a="sob"]').click();
 	await page.locator('#ah-sob').click();
-	await expect(page.locator('#sobNew')).toBeVisible();
+	await expect(page.locator('#cmdNew')).toBeVisible();
 	await expect(page.locator('#actSob')).toBeVisible();
 	await expect(page.locator('#sobScore')).toHaveText('0 / 0');
 });
@@ -128,8 +128,50 @@ test('Bruit et santé remplace le spectre par l’échelle ; Audiogramme remplac
 	await expect(page.locator('#dbTop .dbscale')).toBeVisible();
 	await openActivity(page, 'aud');
 	await expect(page.locator('#spec')).toBeVisible();
-	await page.locator('#audNew').click();
+	await page.locator('#cmdNew').click();
 	await expect(page.locator('#fig')).toHaveClass(/aud/);
 	await openActivity(page, 'sob');
 	await expect(page.locator('#fig')).not.toHaveClass(/aud/);
+});
+
+test('panneau de commande : boutons grisés selon l’activité ouverte, ▶ comme l’en-tête', async ({
+	page
+}) => {
+	await page.locator('#t-act').click();
+	const state = async () =>
+		Object.fromEntries(
+			await Promise.all(
+				['cmdNew', 'cmdEye', 'cmdFinish', 'cmdReset'].map(async (id) => [
+					id,
+					await page.locator('#' + id).isEnabled()
+				])
+			)
+		);
+	// aucune activité ouverte : tout est grisé, ▶ reste actif
+	expect(await state()).toEqual({
+		cmdNew: false,
+		cmdEye: false,
+		cmdFinish: false,
+		cmdReset: false
+	});
+	await expect(page.locator('#cmdPlay')).toBeEnabled();
+	await openActivity(page, 'lim');
+	expect(await state()).toEqual({ cmdNew: false, cmdEye: false, cmdFinish: true, cmdReset: true });
+	await openActivity(page, 'sob');
+	// œil grisé tant qu'aucune question n'attend sa réponse
+	expect(await state()).toEqual({ cmdNew: true, cmdEye: false, cmdFinish: true, cmdReset: true });
+	await page.locator('#cmdNew').click();
+	await expect(page.locator('#cmdEye')).toBeEnabled();
+	await page.locator('.accx[data-a="sob"]').click();
+	expect(await state()).toEqual({
+		cmdNew: false,
+		cmdEye: false,
+		cmdFinish: false,
+		cmdReset: false
+	});
+	// ▶ du panneau = bouton de l'en-tête
+	await expect(page.locator('#cmdPlay')).toHaveAttribute('aria-pressed', 'true');
+	await page.locator('#cmdPlay').click();
+	await expect(page.locator('#led')).not.toHaveClass(/on/);
+	await expect(page.locator('#cmdPlay')).toHaveAttribute('aria-pressed', 'false');
 });

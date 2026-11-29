@@ -82,7 +82,7 @@ test('les onglets, les activités et le niveau CAP fonctionnent', async ({ page 
 	await expect(page.locator('#rF')).toHaveText('?');
 	await openActivity(page, 'exp');
 	await expect(page.locator('#bsDur')).toBeVisible();
-	await page.locator('#expNew').click();
+	await page.locator('#cmdNew').click();
 	await expect(page.locator('#expL')).toContainText('dB(A)');
 	expect(errors).toEqual([]);
 });

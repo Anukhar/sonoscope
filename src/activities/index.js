@@ -1,10 +1,11 @@
-// Les activités de l'onglet « Activités » et leurs boutons communs (■ arrêter, ↻ réinitialiser, œil).
+// Les activités de l'onglet « Activités » et leurs boutons communs (panneau de commande).
 import { initAge } from './age.js';
 import { initAudiogram } from './audiogram.js';
 import { initExposure } from './exposure.js';
 import { initLimits } from './limits.js';
 import { initMeasure } from './measure.js';
 import { initSoundOrNoise } from './sound-or-noise.js';
+import { initCommandPanel } from './panel.js';
 import { initActivityTabs } from './tabs.js';
 
 // env = { st, fig, audio, update, draw, setF, setA, setWave, setExam, start, stop, sigAt, tbNow,
@@ -18,12 +19,8 @@ export function initActivities(env) {
 		lim.endSweep();
 	};
 
-	// L'œil ne sert que tant qu'une question attend sa réponse.
-	const eyeSync = () => {
-		sob.syncEye();
-		exposure.syncEye();
-		audiogram.syncEye();
-	};
+	// L'œil ne sert que tant qu'une question attend sa réponse : le panneau relit l'état des activités.
+	const eyeSync = () => panel.sync();
 	const quietAll = () => {
 		if (st.sweep) endSweep();
 		if (st.playing) stop();
@@ -43,26 +40,50 @@ export function initActivities(env) {
 		fitPlist: measure.fitPlist,
 		hasExposureQuestion: exposure.hasQuestion,
 		hasAudiogramQuestion: audiogram.hasQuestion,
-		hasLimitResult: lim.hasResult
+		hasLimitResult: lim.hasResult,
+		onChange: () => panel.sync()
 	});
 
-	// ■ arrête le son et la question en cours (le score est conservé) ; ↻ remet l'activité à zéro.
-	const ACT = {
-		freq: { stop: () => {}, reset: () => measure.reset() },
-		age: { stop: () => {}, reset: () => age.reset() },
-		lim: { stop: () => {}, reset: () => lim.reset() },
-		sob,
-		dur: exposure,
-		aud: audiogram
-	};
-	document.querySelector('.panel').addEventListener('click', (e) => {
-		const b = e.target.closest('.ic[data-c]');
-		if (!b) return;
-		const act = ACT[b.closest('.actctl').dataset.a];
-		quietAll();
-		act[b.dataset.c]();
-		eyeSync();
+	// Actions de chaque activité pour le panneau de commande ; finish arrête la question en cours (le score
+	// est conservé), reset remet l'activité à zéro.
+	const panel = initCommandPanel({
+		st,
+		open: () => tabs.open(),
+		quietAll,
+		acts: {
+			freq: {
+				next: measure.mystery,
+				newTitle: 'Son mystère : tire un son au hasard et cache les valeurs',
+				eye: () => env.setExam(!st.exam),
+				eyeToggle: true,
+				reset: measure.reset
+			},
+			sob: {
+				next: sob.next,
+				newTitle: 'Nouveau signal mystère',
+				eye: sob.eye,
+				canEye: sob.canEye,
+				finish: sob.stop,
+				reset: sob.reset
+			},
+			lim: { finish: () => {}, reset: lim.reset },
+			age: { finish: () => {}, reset: age.reset },
+			exp: {
+				next: exposure.next,
+				newTitle: 'Nouveau niveau sonore',
+				eye: exposure.eye,
+				canEye: exposure.canEye,
+				reset: exposure.reset
+			},
+			aud: {
+				next: audiogram.next,
+				newTitle: 'Nouvel audiogramme',
+				eye: audiogram.eye,
+				canEye: audiogram.canEye,
+				reset: audiogram.reset
+			}
+		}
 	});
 
-	return { measure, age, lim, audiogram, tabs, eyeSync, endSweep };
+	return { measure, age, lim, audiogram, tabs, panel, eyeSync, endSweep };
 }

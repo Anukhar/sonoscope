@@ -71,7 +71,7 @@ Le numéro de version est affiché à côté de l'accroche, en bas du menu et da
 
 Les activités se présentent en **accordéon** : un seul volet ouvert à la fois, qui masque les autres ; la croix × le referme sans réinitialiser l'activité ; au départ, toute la liste est visible. Elles sont regroupées en « Physique du son » et « Santé auditive ». Le tag de chaque activité (PSE, MSP, Bac Pro) est dans son en-tête, son score dans le volet déplié ; au clavier, ↑ ↓ Début Fin passent d'un en-tête à l'autre.
 
-Les valeurs sont cachées à l'ouverture des activités. Boutons : **aléatoire** (nouveau son ou nouvelle question), **œil** (révéler ou cacher les valeurs), **↻ Réinitialiser** ; **■ Arrêter** dans Âge de l'oreille et Son ou bruit ?. Une **fréquence secrète** (champ masqué) permet à l'enseignant de choisir le son de Calcul de fréquence sans que la classe la voie.
+Les valeurs sont cachées à l'ouverture des activités. Un **panneau de commande commun**, en tête de l'onglet, regroupe : **▶ son** (comme le bouton de l'en-tête), **aléatoire** (nouveau son ou nouvelle question), **œil** (révéler la réponse, ou cacher/révéler les valeurs en Calcul de fréquence), **🏁 Terminer la série** (Son ou bruit ?, Âge de l'oreille, Limites du matériel ; le score est conservé) et **↻ Réinitialiser**. Les boutons que l'activité ouverte n'utilise pas sont grisés ; le libellé de chacun est dans son infobulle. Une **fréquence secrète** (champ masqué) permet à l'enseignant de choisir le son de Calcul de fréquence sans que la classe la voie.
 
 ### Classe
 

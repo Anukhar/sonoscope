@@ -179,15 +179,16 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 		if (!st.exam) setExam(true);
 	});
 	// Signal mystère : fréquence et amplitude tirées au hasard, valeurs cachées.
-	$('mys').addEventListener('click', () => {
+	function mystery() {
 		setA(mysteryLevel());
 		clearPoints(st);
 		setF(mysteryFrequency());
 		setExam(true);
-	});
+	}
 
 	return {
 		render,
+		mystery,
 		ptFull,
 		fitPlist,
 		// ↻ : efface points, réponse et solution (les valeurs restent cachées : seul l'œil les révèle).

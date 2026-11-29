@@ -399,6 +399,73 @@
 						</div>
 
 						<div class="pane" role="tabpanel" id="p-act" aria-labelledby="t-act" hidden>
+							<div class="cmd" id="cmd" role="toolbar" aria-label="Commandes de l'activité">
+								<button
+									type="button"
+									id="cmdPlay"
+									class="ic"
+									aria-pressed="false"
+									title="Démarrer le son"
+									aria-label="Démarrer le son"
+								>
+									<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+										<path class="pl" d="M7 4.5v15l12-7.5z" />
+										<path class="st" d="M6 6h12v12H6z" />
+									</svg>
+								</button>
+								<i class="sep" aria-hidden="true"></i>
+								<button
+									type="button"
+									id="cmdNew"
+									class="ic qm"
+									disabled
+									title="Nouveau tirage"
+									aria-label="Nouveau tirage"
+								>
+									<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+										<path
+											d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
+										/>
+									</svg>
+								</button>
+								<button
+									type="button"
+									id="cmdEye"
+									class="ic eyeb"
+									disabled
+									aria-pressed="false"
+									title="Révéler la réponse"
+									aria-label="Révéler la réponse"
+								>
+									<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+										<circle cx="12" cy="12" r="3" />
+										<path class="slash" d="M4 20 20 4" />
+									</svg>
+								</button>
+								<button
+									type="button"
+									id="cmdFinish"
+									class="ic"
+									disabled
+									title="Terminer la série (le score est conservé)"
+									aria-label="Terminer la série"
+								>
+									<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M5 21V3M5 4h14l-3 4.5 3 4.5H5" />
+									</svg>
+								</button>
+								<button
+									type="button"
+									id="cmdReset"
+									class="ic"
+									disabled
+									title="Réinitialiser l'activité"
+									aria-label="Réinitialiser"
+								>
+									↻
+								</button>
+							</div>
 							<div class="acc" id="actAcc" role="group" aria-label="Activité">
 								<h3 class="accg">Physique du son</h3>
 								<section class="item open" data-a="freq">
@@ -436,43 +503,6 @@
 													aria-label="Fréquence secrète en hertz, invisible pour la classe"
 												/><span>Hz</span>
 											</div>
-											<span class="actctl" data-a="freq"
-												><button
-													type="button"
-													class="ic qm"
-													id="mys"
-													title="Son mystère : tire un son au hasard et cache les valeurs"
-													aria-label="Son mystère"
-												>
-													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-														<path
-															d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-														/>
-													</svg></button
-												><button
-													type="button"
-													class="ic eyeb"
-													id="exBtn"
-													aria-pressed="false"
-													title="Cacher les valeurs"
-													aria-label="Cacher les valeurs"
-												>
-													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-														<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-														<circle cx="12" cy="12" r="3" />
-														<path class="slash" d="M4 20 20 4" />
-													</svg></button
-												><i class="sep" aria-hidden="true"></i
-												><button
-													type="button"
-													class="ic"
-													data-c="reset"
-													title="Réinitialiser l'activité"
-													aria-label="Réinitialiser"
-												>
-													↻
-												</button></span
-											>
 										</div>
 										<div class="pts" id="pts">
 											<div class="ptsh" id="ptsHead">
@@ -540,51 +570,7 @@
 									</h4>
 									<div class="grp abody" id="actSob" role="region" aria-labelledby="ah-sob" hidden>
 										<div class="qh">
-											<span class="score" id="sobScore">0 / 0</span
-											><span class="actctl" data-a="sob"
-												><button
-													type="button"
-													class="ic qm"
-													id="sobNew"
-													title="Nouveau signal mystère"
-													aria-label="Nouveau signal mystère"
-												>
-													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-														<path
-															d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-														/>
-													</svg></button
-												><button
-													type="button"
-													class="ic eyeb"
-													id="sobEye"
-													title="Révéler la réponse"
-													aria-label="Révéler la réponse"
-													disabled
-												>
-													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-														<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-														<circle cx="12" cy="12" r="3" />
-													</svg></button
-												><i class="sep" aria-hidden="true"></i
-												><button
-													type="button"
-													class="ic"
-													data-c="stop"
-													title="Arrêter (le score est conservé)"
-													aria-label="Arrêter"
-												>
-													■</button
-												><button
-													type="button"
-													class="ic"
-													data-c="reset"
-													title="Réinitialiser l'activité"
-													aria-label="Réinitialiser"
-												>
-													↻
-												</button></span
-											>
+											<span class="score" id="sobScore">0 / 0</span>
 										</div>
 										<p class="warn" id="sobQ" style="margin: 0">
 											Clique sur le bouton <b>aléatoire</b> pour un nouveau signal mystère.
@@ -623,27 +609,6 @@
 										</button>
 									</h4>
 									<div class="grp abody" id="actLim" role="region" aria-labelledby="ah-lim" hidden>
-										<div class="qh">
-											<span class="actctl" data-a="lim"
-												><button
-													type="button"
-													class="ic"
-													data-c="stop"
-													title="Arrêter (le score est conservé)"
-													aria-label="Arrêter"
-												>
-													■</button
-												><button
-													type="button"
-													class="ic"
-													data-c="reset"
-													title="Réinitialiser l'activité"
-													aria-label="Réinitialiser"
-												>
-													↻
-												</button></span
-											>
-										</div>
 										<div
 											class="seg sub three"
 											id="limMat"
@@ -698,27 +663,6 @@
 										</button>
 									</h4>
 									<div class="grp abody" id="actAge" role="region" aria-labelledby="ah-age" hidden>
-										<div class="qh">
-											<span class="actctl" data-a="age"
-												><button
-													type="button"
-													class="ic"
-													data-c="stop"
-													title="Arrêter (le score est conservé)"
-													aria-label="Arrêter"
-												>
-													■</button
-												><button
-													type="button"
-													class="ic"
-													data-c="reset"
-													title="Réinitialiser l'activité"
-													aria-label="Réinitialiser"
-												>
-													↻
-												</button></span
-											>
-										</div>
 										<div class="seg sub two">
 											<button type="button" id="swUp" role="radio" aria-checked="false">
 												↗ Croissant
@@ -776,43 +720,7 @@
 									<div class="grp abody" id="actExp" role="region" aria-labelledby="ah-exp" hidden>
 										<div class="bsp" id="bsDur">
 											<div class="qh">
-												<span class="score" id="expScore">0 / 0</span
-												><span class="actctl" data-a="dur"
-													><button
-														type="button"
-														class="ic qm"
-														id="expNew"
-														title="Nouveau niveau sonore"
-														aria-label="Nouveau niveau sonore"
-													>
-														<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-															<path
-																d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-															/>
-														</svg></button
-													><button
-														type="button"
-														class="ic eyeb"
-														id="expEye"
-														title="Révéler la réponse"
-														aria-label="Révéler la réponse"
-														disabled
-													>
-														<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-															<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-															<circle cx="12" cy="12" r="3" />
-														</svg></button
-													><i class="sep" aria-hidden="true"></i
-													><button
-														type="button"
-														class="ic"
-														data-c="reset"
-														title="Réinitialiser l'activité"
-														aria-label="Réinitialiser"
-													>
-														↻
-													</button></span
-												>
+												<span class="score" id="expScore">0 / 0</span>
 											</div>
 											<div class="qbig" id="expL">—</div>
 											<p class="warn" style="margin: 0">
@@ -854,43 +762,7 @@
 									</h4>
 									<div class="bsp abody" id="bsAud" role="region" aria-labelledby="ah-aud" hidden>
 										<div class="qh">
-											<span class="score" id="audScore">0 / 0</span
-											><span class="actctl" data-a="aud"
-												><button
-													type="button"
-													class="ic qm"
-													id="audNew"
-													title="Nouvel audiogramme"
-													aria-label="Nouvel audiogramme"
-												>
-													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-														<path
-															d="M3 7h3.5c2.2 0 3.4 1 4.5 3l2 4c1.1 2 2.3 3 4.5 3H21M3 17h3.5c1.5 0 2.5-.5 3.3-1.5M14.2 8.5c.8-1 1.8-1.5 3.3-1.5H21M18 4l3 3-3 3M18 14l3 3-3 3"
-														/>
-													</svg></button
-												><button
-													type="button"
-													class="ic eyeb"
-													id="audEye"
-													title="Révéler la réponse"
-													aria-label="Révéler la réponse"
-													disabled
-												>
-													<svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-														<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-														<circle cx="12" cy="12" r="3" />
-													</svg></button
-												><i class="sep" aria-hidden="true"></i
-												><button
-													type="button"
-													class="ic"
-													data-c="reset"
-													title="Réinitialiser l'activité"
-													aria-label="Réinitialiser"
-												>
-													↻
-												</button></span
-											>
+											<span class="score" id="audScore">0 / 0</span>
 										</div>
 										<p class="warn" style="margin: 0">
 											L'audiogramme s'affiche à la place de l'écran. Quel profil reconnais-tu ?

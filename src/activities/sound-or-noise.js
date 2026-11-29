@@ -10,12 +10,12 @@ const ANSWERS = '#sobAns button';
 const KINDS = ['pur', 'complexe', 'bruit'];
 const COMPLEX = ['triangle', 'square', 'sawtooth'];
 
-// env = { st, fig, setExam, setF, setWave, start, eyeSync }
+// env = { st, fig, setExam, setF, setWave, start, eyeSync } ; retourne next (nouveau signal), eye (révéler), stop, reset.
 export function initSoundOrNoise({ st, fig, setExam, setF, setWave, start, eyeSync }) {
 	const score = { ok: 0, n: 0 };
 	let answer = null; // famille du signal en cours ('pur', 'complexe', 'bruit') ou null
 
-	$('sobNew').addEventListener('click', async () => {
+	async function next() {
 		const kind = pick(KINDS);
 		const wave = kind === 'pur' ? 'sine' : kind === 'complexe' ? pick(COMPLEX) : pick(NOISES);
 		answer = kind;
@@ -28,7 +28,7 @@ export function initSoundOrNoise({ st, fig, setExam, setF, setWave, start, eyeSy
 		setFeedback('sobFb', null);
 		$('sobQ').textContent = 'Écoute : son pur, son complexe ou bruit (au sens physique) ?';
 		eyeSync();
-	});
+	}
 
 	function reply(chosen) {
 		const good = chosen ? chosen.dataset.k === answer : null;
@@ -65,9 +65,9 @@ export function initSoundOrNoise({ st, fig, setExam, setF, setWave, start, eyeSy
 		if (!b || !answer) return;
 		reply(b);
 	});
-	$('sobEye').addEventListener('click', () => {
+	const eye = () => {
 		if (answer) reply(null);
-	});
+	};
 
 	// ■ : abandonne la question en cours (le score est conservé).
 	function stop() {
@@ -81,9 +81,9 @@ export function initSoundOrNoise({ st, fig, setExam, setF, setWave, start, eyeSy
 	}
 
 	return {
-		syncEye() {
-			$('sobEye').disabled = !answer;
-		},
+		next,
+		eye,
+		canEye: () => answer !== null,
 		stop,
 		reset() {
 			stop();

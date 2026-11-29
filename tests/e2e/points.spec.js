@@ -131,11 +131,11 @@ test('vérifier : réponses vide, négative, juste et fausse', async ({ page }) 
 test('solution et signal mystère', async ({ page }) => {
 	await page.locator('#mSol').click();
 	await expect(page.locator('#mSolTxt')).toContainText('f = 1 ÷ T = 440 Hz');
-	await page.locator('#mys').click();
+	await page.locator('#cmdNew').click();
 	await expect(page.locator('#rF')).toHaveText('?'); // valeurs cachées
-	await page.locator('#exBtn').click();
+	await page.locator('#cmdEye').click();
 	await expect(page.locator('#rF')).not.toHaveText('?');
-	await page.locator('.actctl[data-a="freq"] .ic[data-c="reset"]').click();
+	await page.locator('#cmdReset').click();
 	await expect(page.locator('#mFb')).toHaveText('');
 	await expect(page.locator('#mSolTxt')).toBeHidden();
 });
@@ -144,7 +144,7 @@ test('fréquence secrète : fixe la fréquence sans l’afficher', async ({ page
 	await page.locator('#fSec2').fill('1000');
 	await page.locator('#fSec2').press('Enter');
 	await expect(page.locator('#fSec2')).toHaveValue('');
-	await page.locator('#exBtn').click();
+	await page.locator('#cmdEye').click();
 	await expect(page.locator('#rF')).toHaveText('1 kHz');
 });
 

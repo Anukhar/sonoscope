@@ -20,14 +20,14 @@ export function initAudiogram({ fig, eyeSync, redrawScope }) {
 		$('audg').innerHTML = audiogramSvg(p, W, H);
 	}
 
-	$('audNew').addEventListener('click', () => {
+	function next() {
 		question = pickDifferent(Object.keys(APROF), question);
 		draw(randomAudiogram(question));
 		fig.classList.add('aud');
 		setAnswers(ANSWERS, true);
 		setFeedback('audFb', null);
 		eyeSync();
-	});
+	}
 
 	function answer(chosen) {
 		const ans = APROF[question].ans,
@@ -46,9 +46,10 @@ export function initAudiogram({ fig, eyeSync, redrawScope }) {
 		if (!b || !question || b.disabled) return;
 		answer(b);
 	});
-	$('audEye').addEventListener('click', () => {
-		if (question && !$('audEye').disabled) answer(null);
-	});
+	const canEye = () => !!document.querySelector('#audAns button:not(:disabled)');
+	const eye = () => {
+		if (question && canEye()) answer(null);
+	};
 
 	return {
 		hasQuestion: () => question !== null,
@@ -56,9 +57,9 @@ export function initAudiogram({ fig, eyeSync, redrawScope }) {
 		redraw() {
 			if (shown && fig.classList.contains('aud')) draw(shown);
 		},
-		syncEye() {
-			$('audEye').disabled = !document.querySelector('#audAns button:not(:disabled)');
-		},
+		next,
+		eye,
+		canEye,
 		stop() {
 			document.querySelectorAll(ANSWERS).forEach((b) => (b.disabled = true));
 		},

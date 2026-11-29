@@ -5,8 +5,8 @@ import { isNoise } from '../lib/acoustics.js';
 import { MAX_TRACES, addTrace, removeTrace, traceLabel } from '../lib/traces.js';
 import { $ } from '../dom.js';
 
-// env = { st, update, draw } ; retourne { setExam, renderTraces, resetScreen }.
-export function initScopeControls({ st, update, draw }) {
+// env = { st, update, draw, onExam } ; onExam() prévient le panneau de commande ; retourne { setExam, renderTraces, resetScreen }.
+export function initScopeControls({ st, update, draw, onExam }) {
 	// Un seul bouton : il mémorise tant qu'il reste une couleur, puis efface tous les tracés.
 	$('mem').addEventListener('click', () => {
 		st.refs = st.refs.length < MAX_TRACES ? addTrace(st.refs, st, Math.random()) : [];
@@ -70,13 +70,9 @@ export function initScopeControls({ st, update, draw }) {
 		st.exam = on;
 		$('bench').classList.toggle('exam', on);
 		$('ro').classList.toggle('exam', on);
-		const lab = on ? 'Révéler les valeurs' : 'Cacher les valeurs';
-		$('exBtn').setAttribute('aria-pressed', on);
-		$('exBtn').title = lab;
-		$('exBtn').setAttribute('aria-label', lab);
 		update();
+		onExam();
 	}
-	$('exBtn').addEventListener('click', () => setExam(!st.exam));
 	// Écran vierge : ni tracé mémorisé ni point de mesure (en entrant dans les activités).
 	function resetScreen() {
 		st.refs = [];

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sonoscope – panneau de commande commun (maquette)</title>
+		<style>
+			:root {
+				--bg: #17191b;
+				--panel: #2b2f31;
+				--card: #1f2426;
+				--line: #41474a;
+				--sel: #454c50;
+				--ink: #eceeea;
+				--muted: #a9b0ad;
+				--acc: #f07448;
+				--ok: #2f8f4e;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 24px;
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					16px/1.4 system-ui,
+					sans-serif;
+			}
+			h1 {
+				font-size: 22px;
+				margin: 0 0 4px;
+			}
+			.lead {
+				color: var(--muted);
+				margin: 0 0 20px;
+				max-width: 75ch;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+				gap: 20px;
+				align-items: start;
+			}
+			.variant {
+				background: var(--card);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 14px;
+			}
+			.variant > h2 {
+				font-size: 16px;
+				margin: 0 0 2px;
+			}
+			.variant > p {
+				color: var(--muted);
+				margin: 0 0 12px;
+				font-size: 14px;
+			}
+			.pane {
+				background: var(--panel);
+				border-radius: 10px;
+				padding: 10px;
+			}
+			/* panneau commun */
+			.cmd {
+				display: grid;
+				grid-template-columns: repeat(5, 1fr);
+				gap: 6px;
+				align-items: stretch;
+				padding-bottom: 10px;
+				margin-bottom: 10px;
+				border-bottom: 1px solid var(--line);
+			}
+			.cmd button {
+				display: grid;
+				justify-items: center;
+				gap: 2px;
+				padding: 6px 4px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--sel);
+				color: var(--ink);
+				font: inherit;
+				font-size: 12px;
+				cursor: pointer;
+			}
+			.cmd button b {
+				font-size: 18px;
+				line-height: 1;
+				font-weight: 400;
+			}
+			/* infobulle immédiate (en vrai : attribut title, qui reste lu par les lecteurs d'écran) */
+			.cmd button {
+				position: relative;
+				padding: 9px 4px;
+			}
+			.cmd button b {
+				font-size: 20px;
+			}
+			.cmd button[data-tip]:hover::after,
+			.cmd button[data-tip]:focus-visible::after {
+				content: attr(data-tip);
+				position: absolute;
+				bottom: calc(100% + 6px);
+				left: 50%;
+				transform: translateX(-50%);
+				z-index: 2;
+				padding: 3px 8px;
+				border-radius: 6px;
+				background: #000;
+				color: var(--ink);
+				font-size: 12px;
+				white-space: nowrap;
+				pointer-events: none;
+			}
+			.cmd button:disabled {
+				opacity: 0.35;
+				cursor: not-allowed;
+			}
+			.cmd button.on {
+				background: var(--acc);
+				color: #2a1205;
+				border-color: var(--acc);
+			}
+			.score {
+				display: inline-flex;
+				gap: 6px;
+				align-items: baseline;
+				margin-bottom: 6px;
+				padding: 2px 10px;
+				border-radius: 8px;
+				background: var(--sel);
+				font-size: 12px;
+				color: var(--muted);
+			}
+			.score b {
+				font-size: 16px;
+				color: var(--ink);
+			}
+			/* liste des activités */
+			.list h3 {
+				margin: 8px 0 4px;
+				font-size: 12px;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--muted);
+			}
+			.item {
+				display: flex;
+				align-items: center;
+				margin-bottom: 4px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--card);
+			}
+			.item .t {
+				flex: 1;
+				padding: 9px 10px;
+				background: none;
+				border: 0;
+				color: var(--ink);
+				font: inherit;
+				text-align: left;
+				cursor: pointer;
+			}
+			.item.open {
+				border-color: var(--acc);
+				background: var(--sel);
+			}
+			.item .x {
+				margin-right: 6px;
+				padding: 2px 8px;
+				border: 0;
+				border-radius: 6px;
+				background: none;
+				color: var(--muted);
+				font-size: 16px;
+				cursor: pointer;
+			}
+			.item:not(.open) .x {
+				visibility: hidden;
+			}
+			.body {
+				margin: 0 0 6px;
+				padding: 10px;
+				border-radius: 8px;
+				background: var(--card);
+				font-size: 14px;
+				color: var(--muted);
+			}
+			.body .own {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				margin-top: 8px;
+			}
+			.body .own span {
+				padding: 5px 9px;
+				border: 1px dashed var(--line);
+				border-radius: 6px;
+				color: var(--ink);
+				font-size: 13px;
+			}
+			ul.notes {
+				margin: 8px 0 0;
+				padding-left: 18px;
+				color: var(--muted);
+				font-size: 14px;
+			}
+			table {
+				border-collapse: collapse;
+				margin-top: 20px;
+				font-size: 14px;
+			}
+			th,
+			td {
+				border: 1px solid var(--line);
+				padding: 5px 10px;
+				text-align: center;
+			}
+			th:first-child,
+			td:first-child {
+				text-align: left;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Panneau de commande commun aux activités</h1>
+		<p class="lead">
+			Maquette : un seul panneau en tête de l'onglet Activités (▶ Son · Nouveau tirage · Révéler ·
+			Arrêter · Réinitialiser) ; le score reste dans chaque activité qui en a un. Les boutons non
+			applicables à l'activité ouverte sont grisés, jamais cachés, pour que le panneau ne change pas
+			de taille. La croix ✕ reste dans l'en-tête de chaque activité. Clique sur une activité pour
+			voir les boutons s'activer ou se griser.
+		</p>
+
+		<div class="grid">
+			<section class="variant">
+				<h2>Maquette interactive</h2>
+				<p>Onglet Activités, panneau en tête, liste dessous.</p>
+				<div class="pane" id="demo"></div>
+			</section>
+
+			<section class="variant">
+				<h2>Statique : Son ou bruit ? ouverte</h2>
+				<p>Tous les boutons actifs, score dans l'activité.</p>
+				<div class="pane" id="s1"></div>
+			</section>
+
+			<section class="variant">
+				<h2>Statique : Limites du matériel ouverte</h2>
+				<p>
+					Seuls Terminer et Réinitialiser sont actifs ; Nouveau et Révéler grisés, pas de score.
+				</p>
+				<div class="pane" id="s2"></div>
+			</section>
+		</div>
+
+		<table>
+			<caption style="text-align: left; margin-bottom: 6px; color: var(--muted)">
+				Capacités déclarées par chaque activité
+			</caption>
+			<thead>
+				<tr>
+					<th>Activité</th>
+					<th>Nouveau</th>
+					<th>Révéler</th>
+					<th>Terminer</th>
+					<th>Réinit.</th>
+					<th>Score (dans l'activité)</th>
+				</tr>
+			</thead>
+			<tbody id="caps"></tbody>
+		</table>
+
+		<ul class="notes">
+			<li>
+				Libellé unique « Nouveau tirage » ; le <code>title</code> reste précis selon l'activité («
+				Nouveau signal mystère », « Nouvel audiogramme »…).
+			</li>
+			<li>
+				▶ Démarrer le son : toujours actif, même état que le bouton de l'en-tête et la touche Espace
+				(« Arrêter le son » coupe le son ; « Arrêter » de l'activité termine la série et garde le
+				score).
+			</li>
+			<li>
+				Les boutons propres (points, Vérifier, réponses, matériel, sens) restent dans le corps de
+				l'activité.
+			</li>
+			<li>
+				Sans activité ouverte : tout est grisé, comme aujourd'hui où il n'y a aucune icône dans la
+				liste.
+			</li>
+		</ul>
+
+		<script>
+			const ACTS = [
+				{
+					group: 'Physique du son',
+					key: 'freq',
+					name: 'Calcul de fréquence',
+					caps: { new: 1, eye: 1, stop: 0, reset: 1, score: 0 },
+					own: ['Ajouter un point', 'Effacer les points', 'Vérifier', 'Afficher la correction']
+				},
+				{
+					key: 'sob',
+					name: 'Son ou bruit ?',
+					caps: { new: 1, eye: 1, stop: 1, reset: 1, score: 1 },
+					own: ['Son pur', 'Son complexe', 'Bruit']
+				},
+				{
+					key: 'lim',
+					name: 'Limites du matériel',
+					caps: { new: 0, eye: 0, stop: 1, reset: 1, score: 0 },
+					own: ['PC', 'Casque', 'Enceinte', '↗ 20 Hz → 20 kHz', '↘', 'Clique au bon moment']
+				},
+				{
+					group: 'Santé auditive',
+					key: 'age',
+					name: "Âge de l'oreille",
+					caps: { new: 0, eye: 0, stop: 1, reset: 1, score: 0 },
+					own: ['↗', '↘', "J'ai cliqué au bon moment"]
+				},
+				{
+					key: 'exp',
+					name: 'Bruit et santé',
+					caps: { new: 1, eye: 1, stop: 0, reset: 1, score: 1 },
+					own: ['Choix du niveau (3 réponses)']
+				},
+				{
+					key: 'aud',
+					name: 'Audiogramme',
+					caps: { new: 1, eye: 1, stop: 0, reset: 1, score: 1 },
+					own: ['Audition normale', 'Surdité de transmission', 'Surdité de perception']
+				}
+			];
+			const NONE = { new: 0, eye: 0, stop: 0, reset: 0, score: 0 };
+			const BTN = [
+				['new', '🔀', 'Nouveau tirage'],
+				['eye', '👁', 'Révéler'],
+				['stop', '🏁', 'Terminer la série'],
+				['reset', '↻', 'Réinitialiser']
+			];
+
+			// même état que le bouton ▶ Démarrer de l'en-tête (et la touche Espace)
+			let playing = false;
+			function panel(caps) {
+				const play = `<button type="button" class="${playing ? 'on' : ''}" data-play data-tip="${playing ? 'Arrêter le son' : 'Démarrer le son'}" aria-label="${playing ? 'Arrêter le son' : 'Démarrer le son'}"><b>${playing ? '■' : '▶'}</b></button>`;
+				const b =
+					play +
+					BTN.map(
+						([k, ic, label]) =>
+							`<button type="button" ${caps[k] ? '' : 'disabled'} data-tip="${label}" aria-label="${label}"><b>${ic}</b></button>`
+					).join('');
+				return `<div class="cmd">${b}</div>`;
+			}
+			function list(current) {
+				return (
+					'<div class="list">' +
+					ACTS.map(
+						(a) =>
+							(a.group ? `<h3>${a.group}</h3>` : '') +
+							`<div class="item ${a.key === current ? 'open' : ''}"><button type="button" class="t" data-a="${a.key}">${a.name}</button><button type="button" class="x" aria-label="Fermer">✕</button></div>` +
+							(a.key === current
+								? `<div class="body">${a.caps.score ? '<div class="score">Score <b>2 / 3</b></div>' : ''}Corps de l'activité : uniquement ses boutons propres.<div class="own">${a.own.map((o) => `<span>${o}</span>`).join('')}</div></div>`
+								: '')
+					).join('') +
+					'</div>'
+				);
+			}
+			function draw(el, current) {
+				const a = ACTS.find((x) => x.key === current);
+				el.innerHTML = panel(a ? a.caps : NONE) + list(current);
+			}
+			const demo = document.getElementById('demo');
+			let cur = null;
+			demo.addEventListener('click', (e) => {
+				if (e.target.closest('[data-play]')) {
+					playing = !playing;
+					draw(demo, cur);
+					return;
+				}
+				if (e.target.closest('.x')) cur = null;
+				else {
+					const t = e.target.closest('.t');
+					if (t) cur = t.dataset.a === cur ? cur : t.dataset.a;
+				}
+				draw(demo, cur);
+			});
+			draw(demo, null);
+			draw(document.getElementById('s1'), 'sob');
+			draw(document.getElementById('s2'), 'lim');
+			document.getElementById('caps').innerHTML = ACTS.map(
+				(a) =>
+					`<tr><td>${a.name}</td>${['new', 'eye', 'stop', 'reset', 'score'].map((k) => `<td>${a.caps[k] ? '✓' : '·'}</td>`).join('')}</tr>`
+			).join('');
+		</script>
+	</body>
+</html>

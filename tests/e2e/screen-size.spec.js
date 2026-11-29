@@ -173,6 +173,21 @@ test('l’écran garde sa taille : onglet Activités, fréquence cachée, Bruit 
 	expect(await size()).toEqual(ref);
 });
 
+test('onglet Activités : fréquences et niveaux de référence masqués, écran inchangé', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1920, height: 950 });
+	await page.goto('/');
+	await expect(page.locator('#lvlPresets button').first()).toBeVisible();
+	const ref = await page.locator('#fig').boundingBox();
+	await page.locator('#t-act').click();
+	await expect(page.locator('#presets button').first()).toBeHidden();
+	await expect(page.locator('#lvlPresets button').first()).toBeHidden();
+	expect(await page.locator('#fig').boundingBox()).toEqual(ref);
+	await page.locator('#t-gen').click();
+	await expect(page.locator('#lvlPresets button').first()).toBeVisible();
+});
+
 // En projection, le bandeau du haut colle à son contenu (plus de bande vide sous le spectre) et garde
 // la même hauteur pour le spectre et l'échelle des niveaux.
 for (const [width, height] of [

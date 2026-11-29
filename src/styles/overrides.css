@@ -67,6 +67,11 @@
 	display: flex;
 	visibility: hidden;
 }
+/* onglet Activités : les niveaux de référence sont masqués aussi, à leur place */
+.exam .presbar.lvlbar {
+	display: flex;
+	visibility: hidden;
+}
 .res b {
 	font-family: 'Barlow Semi Condensed', sans-serif;
 	font-size: 20px;
@@ -101,7 +106,7 @@
 .plist[hidden] {
 	display: none;
 }
-.actctl .sep {
+.cmd .sep {
 	width: 1px;
 	height: 24px;
 	background: var(--line);

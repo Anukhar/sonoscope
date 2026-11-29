@@ -10,12 +10,12 @@ const goActivity = async (page, key) => {
 	await page.locator('#t-act').click();
 	await openActivity(page, key);
 };
-const reset = (page, key) => page.locator(`.actctl[data-a="${key}"] .ic[data-c="reset"]`).click();
+const reset = (page) => page.locator('#cmdReset').click();
 
 test('Son ou bruit ? : répondre, score, œil sans point, réinitialiser', async ({ page }) => {
 	await goActivity(page, 'sob');
 	await expect(page.locator('#sobAns button').first()).toBeDisabled();
-	await page.locator('#sobNew').click();
+	await page.locator('#cmdNew').click();
 	await expect(page.locator('#sobAns button').first()).toBeEnabled();
 	await expect(page.locator('#sobQ')).toContainText('Écoute');
 	await page.locator('#sobAns button[data-k="pur"]').click();
@@ -23,13 +23,13 @@ test('Son ou bruit ? : répondre, score, œil sans point, réinitialiser', async
 	await expect(page.locator('#sobFb')).toContainText('était');
 	await expect(page.locator('#sobAns button').first()).toBeDisabled();
 
-	await page.locator('#sobNew').click();
-	await expect(page.locator('#sobEye')).toBeEnabled();
-	await page.locator('#sobEye').click();
+	await page.locator('#cmdNew').click();
+	await expect(page.locator('#cmdEye')).toBeEnabled();
+	await page.locator('#cmdEye').click();
 	await expect(page.locator('#sobScore')).toHaveText(/^[01] \/ 1$/); // l'œil ne compte pas
 	await expect(page.locator('#sobFb')).toContainText('Réponse');
 
-	await reset(page, 'sob');
+	await reset(page);
 	await expect(page.locator('#sobScore')).toHaveText('0 / 0');
 	await expect(page.locator('#sobFb')).toHaveText('');
 });
@@ -45,7 +45,7 @@ test('Durée d’exposition : la bonne réponse suit la règle des 3 dB', async 
 		101: '3 min 45 s'
 	};
 	await goActivity(page, 'exp');
-	await page.locator('#expNew').click();
+	await page.locator('#cmdNew').click();
 	const level = Number((await page.locator('#expL').textContent()).match(/\d+/)[0]);
 	await expect(page.locator('#dbq')).toBeVisible();
 	await page.locator(`#expAns button[data-d="${expected[level]}"]`).click();
@@ -53,7 +53,7 @@ test('Durée d’exposition : la bonne réponse suit la règle des 3 dB', async 
 	await expect(page.locator('#expFb')).toContainText('Juste');
 	await expect(page.locator('#expFb')).toContainText('80 +');
 
-	await page.locator('#expNew').click();
+	await page.locator('#cmdNew').click();
 	const level2 = Number((await page.locator('#expL').textContent()).match(/\d+/)[0]);
 	expect(level2).not.toBe(level);
 	const wrong = Object.values(expected).find((d) => d !== expected[level2]);
@@ -61,7 +61,7 @@ test('Durée d’exposition : la bonne réponse suit la règle des 3 dB', async 
 	await expect(page.locator('#expScore')).toHaveText('1 / 2');
 	await expect(page.locator('#expFb')).toContainText('Non');
 
-	await reset(page, 'dur');
+	await reset(page);
 	await expect(page.locator('#expScore')).toHaveText('0 / 0');
 	await expect(page.locator('#expL')).toHaveText('—');
 });
@@ -70,19 +70,19 @@ test('Audiogramme : le graphique remplace l’écran, une réponse donne la corr
 	page
 }) => {
 	await goActivity(page, 'aud');
-	await page.locator('#audNew').click();
+	await page.locator('#cmdNew').click();
 	await expect(page.locator('#fig')).toHaveClass(/aud/);
 	await expect(page.locator('#audg svg')).toBeVisible();
 	await page.locator('#audAns button[data-p="normal"]').click();
 	await expect(page.locator('#audScore')).toHaveText(/^[01] \/ 1$/);
 	await expect(page.locator('#audFb')).toContainText('était');
 
-	await page.locator('#audNew').click();
-	await page.locator('#audEye').click();
+	await page.locator('#cmdNew').click();
+	await page.locator('#cmdEye').click();
 	await expect(page.locator('#audFb')).toContainText('Réponse');
 	await expect(page.locator('#audScore')).toHaveText(/^[01] \/ 1$/);
 
-	await reset(page, 'aud');
+	await reset(page);
 	await expect(page.locator('#fig')).not.toHaveClass(/aud/);
 	await expect(page.locator('#audScore')).toHaveText('0 / 0');
 });
@@ -229,12 +229,12 @@ test('Âge de l’oreille : deux sens donnent une moyenne ; ↻ efface ; ■ int
 	await expect(page.locator('#swRes')).toContainText('Décroissant');
 	await expect(page.locator('#swRes')).toContainText('Limite moyenne');
 
-	await reset(page, 'age');
+	await reset(page);
 	await expect(page.locator('#swRes')).toContainText('Fais les deux');
 
 	await page.locator('#swUp').click();
 	await expect(page.locator('#swHit')).toBeEnabled();
-	await page.locator('.actctl[data-a="age"] .ic[data-c="stop"]').click();
+	await page.locator('#cmdFinish').click();
 	await expect(page.locator('#swHit')).toBeDisabled();
 	await expect(page.locator('#led')).not.toHaveClass(/on/);
 });
@@ -291,7 +291,7 @@ test('un seul son à la fois : signaux mystère enchaînés et double clic sur �
 	await countSources(page);
 	await page.reload();
 	await goActivity(page, 'sob');
-	for (let i = 0; i < 12; i++) await page.locator('#sobNew').click({ delay: 0 });
+	for (let i = 0; i < 12; i++) await page.locator('#cmdNew').click({ delay: 0 });
 	await expect(page.locator('#ledTxt')).toHaveText('Son en cours');
 	await expect.poll(() => page.evaluate(() => window.__sources)).toBe(1);
 

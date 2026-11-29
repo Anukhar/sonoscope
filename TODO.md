@@ -137,3 +137,4 @@ Priorités issues de l'analyse accessibilité / sécurité / exactitude / ergono
 - [x] Dépôt git initialisé (2026-11-25).
 - [x] Changelog 0.12.0 regroupé par rubrique (2026-11-25).
 - [x] Versions renumérotées en 0.x : projet pas encore en ligne (2026-11-25).
+- [x] Panneau de commande commun aux activités (2026-11-29).

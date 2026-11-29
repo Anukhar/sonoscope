@@ -31,7 +31,12 @@ const spot = initSpot({ st, draw });
 
 const generator = initGenerator({ st, update, endSweep: () => activities.endSweep() });
 const { setF, setA, setWave, start, stop, tbNow, vsNow } = generator;
-const { setExam, renderTraces, resetScreen } = initScopeControls({ st, update, draw });
+const { setExam, renderTraces, resetScreen } = initScopeControls({
+	st,
+	update,
+	draw,
+	onExam: () => activities.panel.sync()
+});
 const sigAt = (t) => signalAt(st, t, noise);
 initPoints({
 	fig,

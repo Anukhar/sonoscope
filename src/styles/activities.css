@@ -157,15 +157,6 @@
 .qt {
 	font-weight: 600;
 }
-.actctl {
-	display: flex;
-	gap: 6px;
-	margin-left: auto;
-	flex: none;
-}
-.qh .score + .actctl {
-	margin-left: 10px;
-}
 .ic {
 	width: 36px;
 	min-height: 36px;
@@ -179,11 +170,7 @@
 	color: var(--ink) !important;
 	border: 1px solid var(--line) !important;
 }
-.ic[data-c='stop']:hover {
-	border-color: #c8423c !important;
-	color: #ef6b6b !important;
-}
-.ic[data-c='reset']:hover {
+#cmdReset:not(:disabled):hover {
 	border-color: var(--set) !important;
 	color: var(--set) !important;
 }
@@ -342,4 +329,41 @@
 .limtab td:first-child {
 	color: var(--set);
 	font-weight: 600;
+}
+
+/* Panneau de commande commun aux activités (en tête de l'onglet) : icônes de même taille, grisées si
+   l'activité ne les utilise pas ; l'infobulle est l'attribut title. */
+.cmd {
+	display: flex;
+	flex: none;
+	gap: 6px;
+	align-items: center;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--line);
+}
+.cmd .ic {
+	flex: 1 1 0;
+	width: auto;
+	height: 28px;
+	min-height: 28px;
+}
+.cmd .sep {
+	flex: none;
+}
+#cmdPlay .st,
+#cmdPlay[aria-pressed='true'] .pl {
+	display: none;
+}
+#cmdPlay[aria-pressed='true'] .st {
+	display: inline;
+}
+#cmdPlay[aria-pressed='true'] {
+	border-color: var(--acc) !important;
+	color: var(--acc) !important;
+}
+#cmdFinish:not(:disabled):hover {
+	border-color: var(--ok, #2f8f4e) !important;
+}
+#p-act {
+	gap: 4px;
 }
