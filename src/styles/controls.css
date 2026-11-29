@@ -389,8 +389,12 @@ input[type='number']::-webkit-outer-spin-button {
 .panel input[type='range'] {
 	height: 28px;
 }
-.panel #play {
-	min-height: 46px;
+.hbtns #play {
+	width: auto;
+	min-height: 44px;
+}
+.hbtns #play .pact {
+	font-size: 20px;
 }
 .mhead button {
 	min-height: 38px;

@@ -58,7 +58,7 @@ test('curseur de la base de temps : réglage manuel par défaut, un cran par fl�
 	await expect(page.locator('#tbAuto')).not.toBeChecked();
 	await expect(page.locator('#vsAuto')).not.toBeChecked();
 	await expect(page.locator('#tbTxt')).toHaveText('1 ms / div');
-	await expect(page.locator('#vsTxt')).toHaveText('0,5 u.a. / div');
+	await expect(page.locator('#vsTxt')).toHaveText('0,5 V / div');
 	await page.locator('#tb').focus();
 	await page.keyboard.press('ArrowRight');
 	await expect(page.locator('#tbTxt')).toHaveText('2 ms / div');
@@ -109,29 +109,44 @@ test('oscilloscope : sensibilité manuelle, mémoriser la trace', async ({ page 
 	await expect(page.locator('#vsTxt')).not.toHaveText(before);
 });
 
+test('oscilloscope : positions horizontale et verticale, double-clic = retour à 0', async ({
+	page
+}) => {
+	await expect(page.locator('#posXTxt')).toHaveText('0 div');
+	await expect(page.locator('#posYTxt')).toHaveText('0 div');
+	await page.locator('#posX').focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(page.locator('#posXTxt')).toHaveText('0,1 div');
+	await page.locator('#posY').focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(page.locator('#posYTxt')).toHaveText('-0,1 div');
+	await page.locator('#posX').dblclick();
+	await expect(page.locator('#posXTxt')).toHaveText('0 div');
+});
+
 test('spot : désactivé au départ, vitesse en Auto, la trace s’anime', async ({ page }) => {
-	await expect(page.locator('input[name="disp"][value="trace"]')).toBeChecked();
+	await expect(page.locator('input[name="disp"][value="0"]')).toBeChecked();
 	await expect(page.locator('#swAuto')).toBeChecked();
 	await expect(page.locator('#sw')).toBeDisabled();
 	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
 	const still = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).toBe(still); // sans spot, l'écran ne bouge pas
-	await page.locator('input[name="disp"][value="spot"]').check();
+	await page.locator('.tgl label').nth(2).click();
 	await expect(page.locator('#sw')).toBeDisabled(); // Auto
 	const a = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).not.toBe(a);
 	await page.locator('#swAuto').uncheck();
 	await expect(page.locator('#sw')).toBeEnabled();
-	await page.locator('input[name="disp"][value="trace"]').check();
+	await page.locator('.tgl label').nth(0).click();
 	const b = await shot();
 	await page.waitForTimeout(250);
 	expect(await shot()).toBe(b);
 });
 
 test('spot : le mode réel montre une trace continue', async ({ page }) => {
-	await page.locator('input[name="disp"][value="spot"]').check();
+	await page.locator('.tgl label').nth(2).click();
 	await page.locator('#swAuto').uncheck();
 	await page.locator('#sw').focus();
 	await page.keyboard.press('End'); // dernier cran : vitesse réelle
@@ -186,8 +201,8 @@ test('bruit : pas de bouton Mémoriser ; entrer dans Activités vide l’écran'
 test('affichage : tracé, spot ou les deux (spot sur le tracé estompé)', async ({ page }) => {
 	const shot = () => page.locator('#cv').evaluate((c) => c.toDataURL());
 	const full = await shot();
-	await page.locator('input[name="disp"][value="both"]').check();
-	await expect(page.locator('input[name="disp"][value="trace"]')).not.toBeChecked();
+	await page.locator('.tgl label').nth(1).click();
+	await expect(page.locator('input[name="disp"][value="1"]')).toBeChecked();
 	const a = await shot();
 	expect(a).not.toBe(full);
 	await page.waitForTimeout(250);
@@ -199,7 +214,7 @@ test('cases Auto recochées d’après l’état (coches restaurées par le navi
 }) => {
 	// Simule Firefox qui restaure au rechargement une case décochée sans prévenir l'application.
 	await page.locator('#swAuto').evaluate((e) => (e.checked = false));
-	await page.locator('input[name="disp"][value="spot"]').check();
+	await page.locator('.tgl label').nth(2).click();
 	await expect(page.locator('#swAuto')).toBeChecked();
 	await expect(page.locator('#sw')).toBeDisabled();
 	await page.locator('#swAuto').uncheck();

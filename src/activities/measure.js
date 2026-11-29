@@ -54,7 +54,7 @@ export function initMeasure({ st, update, setWave, setF, setA, setExam, sigAt, t
 			$('pa' + i).innerHTML =
 				t === undefined
 					? ''
-					: `<span class="ul">u =</span><span class="uv">${fmtU(sigAt(t))}</span><span class="uu">u.a.</span>`;
+					: `<span class="ul">u =</span><span class="uv">${fmtU(sigAt(t))}</span><span class="uu">V</span>`;
 		});
 		const full = st.cur.length + st.pending >= MAXPT;
 		$('pAdd').disabled = full;

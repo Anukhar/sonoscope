@@ -57,8 +57,9 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [ ] Idée (rendu du spot plus réaliste) : décroissance exponentielle de la rémanence, léger halo / flou du fond de l'écran, intensité du spot qui pâlit quand le balayage est rapide. Non prioritaire : le rendu actuel suffit pour l'usage pédagogique.
 - [ ] Nouvelles activités à ajouter (liste à définir avec Vivien) ; l'accordéon tient jusqu'à environ 10 volets, au-delà prévoir des cartes filtrables (voir la maquette).
   - [ ] Activité « Troubles de l'audition » (surdités, effets du bruit, acouphènes, hyperacousie, protecteurs) : voir `docs/ideas/hearing-disorders-activity.md`.
+- [ ] Idée (mode élève, retiré le 2026-11-29) : pouvoir masquer la période T et la fréquence f (affichées « ? », marqueur du spectre caché) pour que les élèves les mesurent sur l'écran. Il existait un bouton œil « T, f » au bout de la ligne des mesures (`hideTF`) ; à reprendre sous une autre forme (réglage enseignant ? mode de l'activité « Calcul de fréquence » ?). Le mode exercice des Activités (`st.exam`) fait déjà ce masquage dans les activités.
 - [x] Panneau de droite sans défilement dès 1366 × 768 (2026-11-27).
-- [ ] Panneau étroit (fenêtre 861 à 1180 px) : les libellés « Base de temps (horizontal) », « Sensibilité verticale », « Vitesse du balayage » chevauchent leur calibre (colonne fixe de 12,5 em).
+- [ ] Panneau étroit (fenêtre 861 à 1180 px) : les libellés « Base de temps », « Sensibilité verticale », « Vitesse du balayage » chevauchent leur calibre (colonne fixe de 12,5 em).
 - [x] (2026-11-28, repassent) Tests e2e en échec, sans lien avec le panneau : écran 10 × 8 en 1024 × 768 (236 px < 250), « ⚙ Réglages » (`#sSndKinds` non désactivé).
 
 ## Plus tard : oscilloscope réaliste (voir `docs/ideas/realistic-oscilloscope.md`)
@@ -67,7 +68,8 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [ ] Déclenchement (trigger) : niveau et front, pour stabiliser un signal réel.
 - [ ] Deux voies (émis / capté) : retard de propagation, atténuation.
 - [ ] Sonomètre intégré au micro, après calibration.
-- [ ] Boutons de position verticale et horizontale ; léger bruit de fond sur la trace.
+- [x] Boutons de position verticale et horizontale (2026-11-29).
+- [ ] Léger bruit de fond sur la trace.
 - [ ] Spectre (FFT) du son capté.
 
 ## Vers la 1.0.0 (site publié en 0.17.0 ; 1.0.0 après une ou deux séances en classe et les corrections qui en sortent)
@@ -79,6 +81,7 @@ Par ordre de priorité ; les deux premières sont de petites retouches sans risq
 - [x] Pousser le tag `v0.17.0` (première release GitHub) (2026-11-28).
 - [x] Image d’aperçu générée (`docs/images/social-preview.png`, source `social-preview.html`) (2026-11-28), déposée dans Settings → Social preview.
 - [ ] Option : modèles de signalement (issues) en français pour les collègues, ou l'onglet Discussions.
+- [ ] Préparer une fiche de retour courte pour noter les problèmes pendant la séance en classe (où, quel appareil et navigateur, ce qui s'est passé, capture).
 - [ ] Tester en classe (1 ou 2 séances), corriger, puis publier la 1.0.0.
 - [x] (2026-11-29) Firefox sans sortie audio (casque débranché, poste sans carte son) : `ctx.resume()` ne se termine jamais, le bouton reste sur « Son arrêté » sans message. Afficher « ⚠ Son indisponible » après un délai (2 s ?).
 

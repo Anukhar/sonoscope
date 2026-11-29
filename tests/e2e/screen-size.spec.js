@@ -114,21 +114,6 @@ test('niveaux de référence : bulle sur l’écran, Silence, 60 dB, seuils du C
 	await expect(page.locator('#calDlg')).toBeVisible();
 });
 
-test('mode élève : « Masquer T et f » remplace la période et la fréquence par « ? »', async ({
-	page
-}) => {
-	await page.goto('/');
-	await expect(page.locator('#rF')).toHaveText(/440/);
-	await page.locator('#measBtn').click();
-	await expect(page.locator('#measBtn')).toHaveAttribute('aria-pressed', 'true');
-	await expect(page.locator('#rT')).toHaveText('?');
-	await expect(page.locator('#rF')).toHaveText('?');
-	await expect(page.locator('#fTxt')).toHaveText('?');
-	await expect(page.locator('#specM')).toBeHidden();
-	await page.locator('#measBtn').click();
-	await expect(page.locator('#rF')).toHaveText(/440/);
-});
-
 test('⚙ Réglages : couper les bruits, volume, durée de la bulle, choix mémorisés et réglages par défaut', async ({
 	page
 }) => {

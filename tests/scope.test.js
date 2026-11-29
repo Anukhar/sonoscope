@@ -4,7 +4,7 @@ import { signalAt } from '../src/lib/signal.js';
 
 // Contexte 2D factice : enregistre les textes dessinés et le nombre de tracés.
 function fakeContext() {
-	const log = { texts: [], strokes: 0, lines: 0, dashes: [] };
+	const log = { texts: [], strokes: 0, lines: 0, fills: 0, dashes: [] };
 	const g = {
 		save() {},
 		restore() {},
@@ -14,7 +14,9 @@ function fakeContext() {
 			log.lines++;
 		},
 		arc() {},
-		fill() {},
+		fill() {
+			log.fills++;
+		},
 		stroke() {
 			log.strokes++;
 		},
@@ -47,7 +49,9 @@ const base = () => ({
 		spot: false,
 		refs: [],
 		cur: [],
-		nm: []
+		nm: [],
+		posX: 0,
+		posY: 0
 	},
 	tb: 1,
 	vs: 1,
@@ -56,7 +60,7 @@ const base = () => ({
 });
 
 describe('signalAt', () => {
-	it('sinus : 3 u.a. à 100 %, proportionnel à l’amplitude', () => {
+	it('sinus : 3 V à 100 %, proportionnel à l’amplitude', () => {
 		const s = { wave: 'sine', f: 250, a: 100 };
 		expect(signalAt(s, 1, noise)).toBeCloseTo(3); // quart de période de 4 ms
 		expect(signalAt({ ...s, a: 50 }, 1, noise)).toBeCloseTo(1.5);
@@ -74,7 +78,7 @@ describe('renderScope', () => {
 		const { g, log } = fakeContext();
 		renderScope(g, { ...base(), g });
 		expect(log.texts).toContain('t (ms)');
-		expect(log.texts).toContain('u (u.a.)');
+		expect(log.texts).toContain('u (V)');
 		expect(log.texts.some((t) => t.startsWith('Trop de périodes'))).toBe(false);
 	});
 	it('trop de périodes à l’écran : message, sans tracer la courbe', () => {
@@ -121,6 +125,37 @@ describe('renderScope', () => {
 		p.st.nm = ['A'];
 		renderScope(g, p); // l'écran dure 10 ms
 		expect(log.texts.some((t) => t.startsWith('A('))).toBe(false);
+	});
+	it('position horizontale : les points suivent la courbe et sortent de l’écran', () => {
+		const label = (posX) => {
+			const { g, log } = fakeContext();
+			const p = base();
+			p.st.cur = [9.5];
+			p.st.nm = ['A'];
+			p.st.posX = posX;
+			renderScope(g, p);
+			return log.texts.some((t) => t.startsWith('A('));
+		};
+		expect(label(0)).toBe(true);
+		expect(label(1)).toBe(false); // +1 div (1 ms) : le point passe à droite de l'écran
+		expect(label(-1)).toBe(true);
+	});
+	it('position verticale : repère du 0 V sur le bord gauche, seulement si la courbe est décalée', () => {
+		const fills = (posY) => {
+			const { g, log } = fakeContext();
+			const p = base();
+			p.st.posY = posY;
+			renderScope(g, p);
+			return log.fills;
+		};
+		expect(fills(0)).toBe(0);
+		expect(fills(1.5)).toBe(1);
+	});
+	it('erreurs explicites : position non finie', () => {
+		const { g } = fakeContext();
+		const p = base();
+		p.st.posX = Number.NaN;
+		expect(() => renderScope(g, p)).toThrow(/positions/);
 	});
 	it('erreurs explicites : taille ou réglage invalide', () => {
 		const { g } = fakeContext();

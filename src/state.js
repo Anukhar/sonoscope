@@ -10,8 +10,10 @@ export const st = {
 	wave: 'sine',
 	tb: 1, // ms/div : 440 Hz tient en 2,3 périodes
 	tbAuto: false, // réglage à la main par défaut, comme sur un vrai oscilloscope
-	vs: 0.5, // u.a./div
+	vs: 0.5, // V/div
 	vsAuto: false,
+	posX: 0, // position horizontale de la courbe (divisions, vers la droite)
+	posY: 0, // position verticale de la courbe (divisions, vers le haut)
 	trace: true, // trace entière affichée (sous le spot, elle est estompée)
 	spot: false, // spot : point lumineux animé qui balaie l'écran
 	spotPhase: 0, // position du spot sur l'écran, de 0 à 1
@@ -19,7 +21,6 @@ export const st = {
 	swAuto: true,
 	swReal: false, // balayage à la vitesse réelle (10 × base de temps) : la trace paraît continue
 	exam: false,
-	hideTF: false, // mode élève : période et fréquence masquées (bouton « Masquer T et f »)
 	refs: [], // tracés mémorisés (2 au plus) : { f, a, wave, color, slot }
 	cur: [], // points de mesure (temps en ms)
 	nm: [], // noms des points, dans le même ordre

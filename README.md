@@ -44,9 +44,9 @@ Le numéro de version est affiché à côté de l'accroche, en bas du menu et da
 
 ### Oscilloscope
 
-- Réglages dans l'onglet Instrument : base de temps et sensibilité verticale en **curseurs à crans** (un cran par calibre), affichage Tracé / Spot / Spot / Tracé (boutons radio) ; fréquence et niveau modifiables en cliquant sur leur valeur (crayon ✎), vitesse de balayage, Mémoriser Tracé ; type de signal en liste déroulante groupée par famille.
+- Réglages dans l'onglet Instrument : base de temps et sensibilité verticale en **curseurs à crans** (un cran par calibre), affichage en **interrupteur à trois positions** (Tracé à gauche, Mixte (spot + tracé) au milieu, Spot seul à droite) ; fréquence et niveau modifiables en cliquant sur leur valeur (crayon ✎), vitesse de balayage, Mémoriser Tracé ; type de signal en liste déroulante groupée par famille.
 - Mesures affichées au-dessus de l'écran, à position fixe : **période T, fréquence f, domaine (spectre)** (infrason, audible, ultrason, bruit), **hauteur (grave / aigu)** et **niveau sonore (intensité)** avec une mini-jauge.
-- Base de temps et sensibilité **réglées à la main par défaut** (1 ms/div, 0,5 u.a./div), case Auto à côté.
+- Base de temps et sensibilité **réglées à la main par défaut** (1 ms/div, 0,5 V/div), case Auto à côté ; **positions horizontale et verticale** de la courbe en curseurs (double-clic : retour à 0).
 - **Points de mesure** (4 au plus) : clic gauche pour placer ou déplacer, clic droit pour renommer, modifier ou supprimer ; appui long sur tablette. Le mode d'emploi s'affiche dans « Calcul de fréquence » tant qu'aucun point n'est posé. Coordonnées en notation française **A(t ; u)**.
 - **2 tracés mémorisés** au plus pour comparer des sons (couleur au hasard parmi orange, rose, blanc, lisibles par les daltoniens ; tirets puis points), avec une légende en haut à gauche de l'écran (fréquence, « ? » quand les valeurs sont cachées) ; ✕ efface un tracé ou tous. Pas de mémorisation pour un bruit. L'écran est vidé en entrant dans les Activités.
 - **Calibration au sonomètre** (bouton « Calibration », sous le niveau sonore) dans une fenêtre ; une fois calibré, le bouton affiche « Calibré » en orange, la croix ✕ à côté l'efface et la valeur mesurée s'affiche en bleu (« – dB(A) » sans mesure).

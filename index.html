@@ -60,6 +60,10 @@
 					</h1>
 					<div class="hright">
 						<div class="hbtns" id="hbtns">
+							<button id="play" type="button">
+								<i class="led" id="led"></i><span class="pst" id="ledTxt">Son arrêté</span
+								><span class="pact" id="playAct">▶ Démarrer</span>
+							</button>
 							<button type="button" id="projBtn" class="ghost" aria-pressed="false">
 								⛶ Projection
 							</button>
@@ -94,24 +98,6 @@
 								<span id="rLlab">Niveau sonore (intensité)</span>
 								<div class="big" id="rL">–</div>
 							</div>
-							<button
-								type="button"
-								id="measBtn"
-								class="measbtn"
-								aria-pressed="false"
-								aria-label="Masquer T et f (mode élève)"
-								title="Mode élève : masque la période et la fréquence pour qu'elles soient mesurées sur l'écran"
-							>
-								<svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true">
-									<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-									<circle cx="12" cy="12" r="3" />
-								</svg>
-								<svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true">
-									<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-									<path d="M4 4l16 16" />
-								</svg>
-								<span>T, f</span>
-							</button>
 						</div>
 						<div class="scr">
 							<div class="scri">
@@ -120,7 +106,7 @@
 										<canvas
 											id="cv"
 											aria-label="Écran de l'oscilloscope"
-											title="u : signal en unités arbitraires (u.a.). Au labo, l'oscilloscope mesure une tension en volts (sensibilité en V/div)."
+											title="u : tension du signal en volts (sensibilité en V/div)."
 										></canvas>
 										<div class="lvltip" id="lvlTip" role="status" hidden>
 											<p id="lvlTipTxt"></p>
@@ -235,11 +221,6 @@
 					</div>
 
 					<div class="panel">
-						<button id="play" type="button">
-							<i class="led" id="led"></i><span class="pst" id="ledTxt">Son arrêté</span
-							><span class="pact" id="playAct">▶ Démarrer</span>
-						</button>
-
 						<div class="tabs" role="tablist">
 							<button
 								type="button"
@@ -338,37 +319,69 @@
 									>
 										<div class="knob">
 											<div class="lab kh">
-												<label for="tb">Base de temps (horizontal)</label
-												><b class="kval" id="tbTxt">–</b
-												><label class="auto"><input type="checkbox" id="tbAuto" /> Auto</label>
+												<label for="tb">Base de temps</label><b class="kval" id="tbTxt">–</b>
 											</div>
-											<input type="range" id="tb" min="0" step="1" />
+											<div class="krow">
+												<input type="range" id="tb" min="0" step="1" /><label class="auto"
+													><input type="checkbox" id="tbAuto" /> Auto</label
+												>
+											</div>
 										</div>
 										<div class="knob">
 											<div class="lab kh">
-												<label for="vs">Sensibilité verticale</label><b class="kval" id="vsTxt">–</b
-												><label class="auto"><input type="checkbox" id="vsAuto" /> Auto</label>
+												<label for="vs">Sensibilité verticale</label
+												><b class="kval" id="vsTxt">–</b>
 											</div>
-											<input type="range" id="vs" min="0" step="1" />
+											<div class="krow">
+												<input type="range" id="vs" min="0" step="1" /><label class="auto"
+													><input type="checkbox" id="vsAuto" /> Auto</label
+												>
+											</div>
+										</div>
+										<div class="knob2">
+											<div class="knob">
+												<div class="lab kh">
+													<label for="posX" aria-label="Position horizontale"
+														>Position X
+														<svg class="arr" viewBox="0 0 26 16" aria-hidden="true">
+															<path d="M0 8 9 1v14ZM26 8 17 1v14Z" /></svg></label
+													><b class="kval" id="posXTxt">–</b>
+												</div>
+												<input type="range" id="posX" min="-5" max="5" step="0.1" />
+											</div>
+											<div class="knob">
+												<div class="lab kh">
+													<label for="posY" aria-label="Position verticale"
+														>Position Y
+														<svg class="arr arr-v" viewBox="0 0 16 26" aria-hidden="true">
+															<path d="M8 0 15 9H1ZM8 26 15 17H1Z" /></svg></label
+													><b class="kval" id="posYTxt">–</b>
+												</div>
+												<input type="range" id="posY" min="-4" max="4" step="0.1" />
+											</div>
 										</div>
 										<div class="knob">
-											<div class="lab disp" role="radiogroup" aria-label="Affichage de la courbe">
-												<label class="auto"
-													><input type="radio" name="disp" value="trace" checked /> Tracé</label
-												><label class="auto"
-													><input type="radio" name="disp" value="spot" /> Spot</label
-												><label class="auto"
-													><input type="radio" name="disp" value="both" /> Spot / Tracé</label
+											<div class="tgl" role="radiogroup" aria-label="Affichage de la courbe">
+												<label
+													><input type="radio" name="disp" value="0" checked /><span
+														>Tracé</span
+													></label
+												><label
+													><input type="radio" name="disp" value="1" /><span>Mixte</span></label
+												><label
+													><input type="radio" name="disp" value="2" /><span>Spot</span></label
 												>
 											</div>
 											<div class="swbox">
 												<div class="lab kh">
-													<label for="sw">Vitesse du balayage</label><b class="kval" id="swVal">–</b
-													><label class="auto"
+													<label for="sw">Vitesse du balayage</label
+													><b class="kval" id="swVal">–</b>
+												</div>
+												<div class="krow">
+													<input type="range" id="sw" min="0" step="1" /><label class="auto"
 														><input type="checkbox" id="swAuto" checked /> Auto</label
 													>
 												</div>
-												<input type="range" id="sw" min="0" step="1" />
 											</div>
 										</div>
 									</div>
@@ -1080,7 +1093,7 @@
 						<ul>
 							<li>
 								Baissez le volume de l'ordinateur, puis cliquez sur <b>▶ Démarrer le son</b> en haut
-								du panneau. Le voyant passe au vert et le bouton devient <b>■ Arrêter le son</b>.
+								de la page. Le voyant passe au vert et le bouton devient <b>■ Arrêter le son</b>.
 							</li>
 							<li>
 								<b>Projection</b> (en haut à droite) affiche l'application en plein écran pour la
@@ -1171,11 +1184,7 @@
 								portée du haut-parleur porte un 🔒 : sa bulle donne la plage atteignable et propose
 								de calibrer.
 							</li>
-							<li>
-								<b>Œil « T, f »</b>, au bout de la ligne des mesures (mode élève) : la période et la
-								fréquence s'affichent « ? » et le marqueur du spectre disparaît, pour que les élèves
-								les mesurent sur l'écran.
-							</li>
+
 							<li>
 								<b>Bruits des commandes</b> : un clic à chaque bouton de référence, cran de
 								sélecteur ou bouton radio, comme sur un vrai appareil. Coupés pendant les écoutes
@@ -1203,13 +1212,28 @@
 						<h3>Réglages de l'oscilloscope (onglet Instrument)</h3>
 						<ul>
 							<li>
-								<b>Base de temps (horizontal)</b> et <b>Sensibilité verticale</b> : un curseur à
+								<b>Base de temps</b> et <b>Sensibilité verticale</b> (en V/div) : un curseur à
 								crans, un cran par calibre, réglés à la main par défaut comme sur un vrai
 								oscilloscope ; <b>Auto</b> les règle d'après le son.
+								<b
+									>Position X
+									<svg class="arr" viewBox="0 0 26 16" aria-hidden="true">
+										<path d="M0 8 9 1v14ZM26 8 17 1v14Z" /></svg
+								></b>
+								(horizontale) et
+								<b
+									>Position Y
+									<svg class="arr arr-v" viewBox="0 0 16 26" aria-hidden="true">
+										<path d="M8 0 15 9H1ZM8 26 15 17H1Z" /></svg
+								></b>
+								(verticale) décalent la courbe (en divisions) pour la caler sur une graduation ;
+								double-clic sur le curseur : retour à 0.
 							</li>
 							<li>
-								<b>Affichage</b> : <b>Tracé</b> (par défaut), <b>Spot</b> (balayage animé) ou
-								<b>Spot / Tracé</b> (le spot avance sur le tracé estompé). La
+								<b>Affichage</b> : un interrupteur à trois positions, <b>Tracé</b> à gauche (par
+								défaut), <b>Mixte</b> au milieu (le spot avance sur le tracé estompé),
+								<b>Spot</b>
+								seul (balayage animé) à droite. La
 								<b>vitesse du balayage</b> du spot se règle au curseur, le dernier cran est la
 								vitesse réelle.
 							</li>
@@ -1236,8 +1260,7 @@
 							</li>
 							<li>
 								Les coordonnées s'affichent à côté du point sous la forme <b>A(t ; u)</b> : t en ms,
-								u en u.a. (unité arbitraire : l'écran montre la forme du signal, pas une tension
-								réelle).
+								u en V (tension du signal, lue avec la sensibilité en V/div).
 							</li>
 							<li>
 								La liste des points (saisie au clavier, ajout avec <b>＋</b>, suppression avec
@@ -1372,7 +1395,7 @@
 			<div class="pph">Modifier le point</div>
 			<label>Nom<input type="text" id="ppName" maxlength="3" autocomplete="off" /></label>
 			<label>t (ms)<input type="number" id="ppT" step="any" min="0" /></label>
-			<div class="ppu">u (u.a.) <b id="ppU">–</b><span>se lit sur la courbe</span></div>
+			<div class="ppu">u (V) <b id="ppU">–</b><span>se lit sur la courbe</span></div>
 			<div class="ppb">
 				<button type="button" id="ppDel" class="ghost">Supprimer</button
 				><button type="button" id="ppOk">Valider</button>

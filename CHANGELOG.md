@@ -8,6 +8,19 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [0.18.0] – 2026-11-29
 
+### Ajouts
+
+- **Position horizontale et verticale** de la courbe (deux curseurs de −5 à 5 div et de −4 à 4 div, pas de 0,1 ; double-clic = retour à 0), comme les boutons « Position » d'un oscilloscope. Les points de mesure suivent la courbe (clic et glisser compris) ; un repère ▶ marque le 0 V sur le bord gauche quand la courbe est décalée.
+
+### Modifications
+
+- **Mode élève supprimé** : le bouton œil « T, f » (au bout de la ligne des mesures) est retiré, avec l'état `hideTF`, son style, son aide et son test e2e. T et f sont toujours affichées dans l'onglet Instrument ; le masquage des Activités (`st.exam`) est inchangé. Idée reportée dans `TODO.md`.
+- **Affichage** : les trois boutons radio Tracé / Spot / Spot / Tracé deviennent un interrupteur à 3 positions centré (piste orange, curseur blanc qui glisse), mode écrit dedans (Tracé, Mixte, Spot) ; cases Auto sur la ligne de leur curseur. Libellé « Base de temps » sans « (horizontal) ».
+- **Hauteur du panneau Instrument répartie** : l'espace en trop à grande hauteur est réparti en trois (au-dessus du Générateur, entre les deux blocs, sous l'Oscilloscope), sans espacer les réglages dans les blocs.
+- **Panneau Instrument resserré** (espacements, hauteur des curseurs) ; les deux positions (X, Y avec flèches en SVG) sont sur une seule ligne. À 1366 × 768 le panneau défile encore (le cadre de l'écran ne fait que 517 px) ; il tient sans défilement à partir de 1920 × 1080 (test e2e existant).
+- **Sensibilité en V/div** au lieu de « u.a./div » (axe `u (V)`, mesures, aide) : 1 u.a. = 1 V, le signal à 100 % fait 3 V. L'unité arbitraire reste à prévoir pour la future voie micro non étalonnée.
+- **Bouton « ▶ Démarrer le son »** déplacé du panneau droit vers l'en-tête, à gauche de « ⛶ Projection » : la LED et l'état restent visibles sur tous les onglets, le panneau gagne une ligne.
+
 ### Corrections
 
 - **Firefox sans sortie audio** (casque débranché, poste sans carte son) : `ctx.resume()` ne se terminait jamais et le bouton restait sur « Son arrêté ». Le démarrage est abandonné après 2 s (`src/audio.js`) et le bouton affiche « ⚠ Son indisponible ». Le message reste affiché tant que l'utilisateur ne retente pas de démarrer (`update()` le réécrivait au moindre réglage). Test e2e avec un `resume()` qui ne répond jamais.

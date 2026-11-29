@@ -195,11 +195,11 @@ export function initFriezes({ st, redraw }) {
 			const f = st.f,
 				nz = isNoise(st.wave);
 			const x = px(f);
-			litBars(BARS, f, { noise: nz, hidden: st.exam || st.hideTF }).forEach((on, i) =>
+			litBars(BARS, f, { noise: nz, hidden: st.exam }).forEach((on, i) =>
 				$('br' + i).classList.toggle('on', on)
 			);
 			// repère du bandeau du spectre
-			$('specM').hidden = nz || st.exam || st.hideTF;
+			$('specM').hidden = nz || st.exam;
 			$('specM').style.left = x + '%';
 			$('specV').textContent = fmtF(f);
 			$('specM').classList.toggle('flipL', x > 88);

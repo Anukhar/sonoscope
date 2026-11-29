@@ -5,7 +5,9 @@ export const FMAX = 22000;
 const LR = Math.log10(FMAX / FMIN);
 
 export const TBS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]; // ms/div
-export const VSS = [0.1, 0.2, 0.5, 1, 2, 5]; // u.a./div
+export const VSS = [0.1, 0.2, 0.5, 1, 2, 5]; // V/div
+export const POS_X_MAX = 5; // divisions : demi-écran
+export const POS_Y_MAX = 4;
 
 // Curseur (0 à 1000) <-> fréquence (10 Hz à 22 kHz), échelle logarithmique.
 export const s2f = (s) => FMIN * 10 ** ((s / 1000) * LR);
@@ -35,11 +37,11 @@ export function autoTimebase(f) {
 	return TBS.find((v) => v >= target) || TBS[TBS.length - 1];
 }
 
-// Sensibilité automatique : le signal (amplitude 3 u.a. à 100 %) tient dans 3,5 divisions.
+// Sensibilité automatique : le signal (amplitude 3 V à 100 %) tient dans 3,5 divisions.
 export function autoSensitivity(a) {
-	const ua = (3 * a) / 100;
-	if (!ua) return 1;
-	return VSS.find((v) => ua / v <= 3.5) || VSS[VSS.length - 1];
+	const volts = (3 * a) / 100;
+	if (!volts) return 1;
+	return VSS.find((v) => volts / v <= 3.5) || VSS[VSS.length - 1];
 }
 
 // Amplitude relative en dB par rapport à 100 %, bornée à -60.

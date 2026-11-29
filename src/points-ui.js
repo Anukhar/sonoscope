@@ -13,13 +13,14 @@ const NAME_MAX = 3;
 //   canPlace() : vrai seulement dans l'activité « Calcul de fréquence » (pas de point dans l'onglet Instrument).
 export function initPoints({ fig, st, tbNow, update, sigAt, onFull, canPlace }) {
 	const span = () => 10 * tbNow();
+	const shift = (r) => (st.posX / 10) * r.width; // décalage horizontal de la courbe, en pixels
 	const tAt = (e) => {
 		const r = fig.getBoundingClientRect();
-		return timeAtX(e.clientX - r.left, r.width, span());
+		return timeAtX(e.clientX - r.left - shift(r), r.width, span());
 	};
 	const nearest = (e, tol) => {
 		const r = fig.getBoundingClientRect();
-		return nearestPoint(st.cur, e.clientX - r.left, r.width, span(), tol);
+		return nearestPoint(st.cur, e.clientX - r.left - shift(r), r.width, span(), tol);
 	};
 
 	let dragI = -1,

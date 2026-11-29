@@ -7,7 +7,7 @@ export function wave(type, ph) {
 	return Math.sin(2 * Math.PI * p);
 }
 
-// Amplitude (u.a.) du signal `s` = { wave, f, a } à l'instant t (ms).
+// Tension (V) du signal `s` = { wave, f, a } à l'instant t (ms).
 // `noise` = { tables: {type: échantillons}, sr } pour les bruits, lus en boucle.
 export function signalAt(s, t, noise) {
 	let v;

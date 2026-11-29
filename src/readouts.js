@@ -25,7 +25,7 @@ export function initReadouts({ st, isCalibrated }) {
 		loudOn = hi;
 	}
 
-	// Une mesure cachée (mode exercice, ou T et f en mode élève) s'affiche « ? ».
+	// Une mesure cachée (mode exercice) s'affiche « ? ».
 	const show = (id, text, hidden = st.exam) => {
 		$(id).textContent = hidden ? '?' : text;
 		$(id).classList.toggle('hidden-val', hidden);
@@ -34,8 +34,8 @@ export function initReadouts({ st, isCalibrated }) {
 	return {
 		render(L) {
 			const t = readoutTexts(st.f, st.wave);
-			show('rT', t.T, st.exam || st.hideTF);
-			show('rF', t.F, st.exam || st.hideTF);
+			show('rT', t.T);
+			show('rF', t.F);
 			show('rH', t.H);
 			const calibrated = isCalibrated();
 			$('rL').textContent = levelText(L, calibrated).replace('-', '−');

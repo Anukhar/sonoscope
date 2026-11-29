@@ -9,6 +9,8 @@ import {
 	FMIN,
 	TBS,
 	VSS,
+	POS_X_MAX,
+	POS_Y_MAX,
 	currentSensitivity,
 	currentTimebase,
 	f2s,
@@ -111,11 +113,6 @@ export function initGenerator({ st, update, endSweep }) {
 		tip.show(levelInfo(l));
 		setA(amplitudeForLevel(l, L100), l);
 	});
-	// Mode élève : période et fréquence masquées, à mesurer sur l'écran.
-	$('measBtn').addEventListener('click', () => {
-		st.hideTF = !st.hideTF;
-		update();
-	});
 	$('as').addEventListener('input', (e) => setA(100 * 10 ** (Number(e.target.value) / 20)));
 
 	// --- valeurs modifiables au clavier : fréquence (« 2k » = 2000 Hz) et niveau en dB(A)
@@ -177,6 +174,21 @@ export function initGenerator({ st, update, endSweep }) {
 		st.vs = VSS[Number(e.target.value)];
 		update();
 	});
+	// Positions : curseur en divisions ; un double-clic remet à 0.
+	for (const [id, key, max] of [
+		['posX', 'posX', POS_X_MAX],
+		['posY', 'posY', POS_Y_MAX]
+	]) {
+		const input = $(id);
+		const set = (v) => {
+			if (!Number.isFinite(v) || Math.abs(v) > max)
+				throw new RangeError(`${id} : valeur entre ${-max} et ${max} attendue (reçu ${v})`);
+			st[key] = v;
+			update();
+		};
+		input.addEventListener('input', (e) => set(Number(e.target.value)));
+		input.addEventListener('dblclick', () => set(0));
+	}
 	$('tbAuto').addEventListener('change', (e) => {
 		const v = tbNow();
 		st.tbAuto = e.target.checked;
@@ -190,14 +202,17 @@ export function initGenerator({ st, update, endSweep }) {
 		update();
 	});
 
-	// --- affichage : tracé seul, spot seul ou les deux (le spot avance sur le tracé estompé)
-	const DISP = { trace: [true, false], spot: [false, true], both: [true, true] };
-	const dispOf = () => (st.trace && st.spot ? 'both' : st.spot ? 'spot' : 'trace');
+	// --- affichage, interrupteur à 3 positions : tracé seul, spot + tracé (le spot avance sur le tracé estompé), spot seul
+	const DISP = [
+		[true, false],
+		[true, true],
+		[false, true]
+	];
+	const dispOf = () => (st.trace && st.spot ? 1 : st.spot ? 2 : 0);
 	document.querySelectorAll('input[name="disp"]').forEach((r) =>
 		r.addEventListener('change', (e) => {
-			const d = DISP[e.target.value];
-			if (!d)
-				throw new RangeError(`affichage : trace, spot ou both attendu (reçu ${e.target.value})`);
+			const d = DISP[Number(e.target.value)];
+			if (!d) throw new RangeError(`affichage : 0, 1 ou 2 attendu (reçu ${e.target.value})`);
 			const wasSpot = st.spot;
 			[st.trace, st.spot] = d;
 			if (st.spot && !wasSpot) st.spotPhase = 0;
@@ -338,8 +353,7 @@ export function initGenerator({ st, update, endSweep }) {
 			$('wave').value = st.wave;
 			fEdit.sync();
 			aEdit.sync();
-			$('fTxt').textContent = nz ? '—' : st.hideTF ? '?' : fmtF(f);
-			$('measBtn').setAttribute('aria-pressed', String(Boolean(st.hideTF)));
+			$('fTxt').textContent = nz ? '—' : fmtF(f);
 			$('nzNote').hidden = !nz;
 			if (nz) $('nzDesc').textContent = noiseDescription(st.wave);
 			$('fctl').hidden = nz;
@@ -349,10 +363,7 @@ export function initGenerator({ st, update, endSweep }) {
 				.forEach((b) =>
 					b.setAttribute(
 						'aria-pressed',
-						!nz &&
-							!st.hideTF &&
-							st.preset !== null &&
-							Math.abs(Number(b.dataset.f) - st.preset) < 0.5
+						!nz && st.preset !== null && Math.abs(Number(b.dataset.f) - st.preset) < 0.5
 					)
 				);
 			$('as').value = rel(st.a);
@@ -367,7 +378,11 @@ export function initGenerator({ st, update, endSweep }) {
 			const tb = tbNow(),
 				vs = vsNow();
 			$('tbTxt').textContent = fmtT(tb) + ' / div';
-			$('vsTxt').textContent = nf(vs, 1) + ' u.a. / div';
+			$('vsTxt').textContent = nf(vs, 1) + ' V / div';
+			$('posXTxt').textContent = nf(st.posX, 1) + ' div';
+			$('posYTxt').textContent = nf(st.posY, 1) + ' div';
+			$('posX').value = String(st.posX);
+			$('posY').value = String(st.posY);
 			$('tb').value = String(stepOf(TBS, tb, 'base de temps'));
 			$('tb').disabled = st.tbAuto;
 			// Cases recochées d'après l'état : Firefox restaure les anciennes coches au rechargement.

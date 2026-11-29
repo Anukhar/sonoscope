@@ -244,6 +244,8 @@
 }
 .hbtns {
 	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
 	align-items: center;
 	gap: 10px;
 	flex: none;
@@ -285,8 +287,8 @@
 .device {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	padding: 6px 8px 8px;
+	gap: 2px;
+	padding: 4px 8px 6px;
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	background: linear-gradient(180deg, var(--dev-top), var(--dev-bot));
@@ -297,7 +299,7 @@
 		0 3px 8px var(--dev-sh);
 }
 .device + .device {
-	margin-top: 6px;
+	margin-top: 4px;
 }
 /* Titres « Générateur (GBF) » et « Oscilloscope » centrés, gravés. */
 .panel #p-gen .device > .accg {
@@ -310,15 +312,23 @@
 .panel #p-gen .grp:has(> #scopeCtl) {
 	padding-top: 3px;
 }
+/* Onglet Instrument : quand le panneau est plus haut que son contenu, l'espace en trop est réparti en trois : au-dessus
+   du Générateur, entre les deux blocs et sous l'Oscilloscope ; les réglages de chaque bloc gardent leur espacement. */
+.panel > .stack {
+	flex: 1 1 auto;
+}
+.panel #p-gen {
+	justify-content: space-evenly;
+}
 /* Onglet Instrument resserré : c'est lui qui fixe la hauteur du panneau (sans défilement dès 1366 × 768). */
 .panel #p-gen input[type='range'] {
-	height: 22px;
+	height: 20px;
 }
 .panel #p-gen .knob .auto {
-	min-height: 24px;
+	min-height: 20px;
 }
 .panel #p-gen .grp {
-	gap: 2px;
+	gap: 1px;
 }
 .panel .qbig {
 	font-size: 34px;
@@ -554,12 +564,12 @@
 .sctl {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 2px;
 }
 .knob {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 0;
 	min-width: 0;
 }
 .knob .lab {
@@ -571,19 +581,74 @@
 	font-weight: 500;
 }
 .knob .auto {
-	min-height: 30px;
+	min-height: 26px;
 	gap: 6px;
 }
-/* Trace et Spot côte à côte, cumulables. */
-.knob .lab.disp {
-	justify-content: flex-start;
-	gap: 0 18px;
+/* Affichage : interrupteur à 3 positions (piste de la couleur d'accent, curseur blanc qui glisse), centré ;
+   le mode en vigueur est écrit sur le curseur, les deux autres sur la piste. */
+.tgl {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	align-self: center;
+	margin: 8px 0 4px;
+	padding: 2px;
+	border-radius: 8px;
+	background: var(--acc);
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.tgl::before {
+	content: '';
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	left: 2px;
+	width: calc((100% - 4px) / 3);
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+	transition: transform 0.18s;
+}
+.tgl:has(input[value='1']:checked)::before {
+	transform: translateX(100%);
+}
+.tgl:has(input[value='2']:checked)::before {
+	transform: translateX(200%);
+}
+.tgl label {
+	position: relative;
+	cursor: pointer;
+}
+.tgl input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	margin: 0;
+	cursor: pointer;
+}
+.tgl span {
+	display: block;
+	padding: 1px 10px;
+	font-size: 15px;
+	text-align: center;
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--acc-ink);
+	transition: color 0.18s;
+}
+.tgl input:checked + span {
+	color: #1c2023;
+}
+.tgl input:focus-visible + span {
+	outline: 3px solid var(--ink);
+	outline-offset: 0;
+	border-radius: 7px;
 }
 /* Réglage à crans : libellé, calibre (aligné d'un réglage à l'autre) et Auto à droite ;
    curseur pleine largeur dessous, comme la fréquence et le niveau. */
 .knob .lab.kh {
 	display: grid;
-	grid-template-columns: 12.5em minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 0 10px;
 }
@@ -591,6 +656,33 @@
 .knob .lab.kh .kval {
 	justify-self: end;
 	text-align: right;
+}
+.knob2 {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 14px;
+}
+.krow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.krow input[type='range'] {
+	flex: 1;
+	min-width: 0;
+}
+.arr {
+	display: inline-block;
+	width: 1.3em;
+	height: 0.8em;
+	margin-left: 4px;
+	vertical-align: -0.05em;
+	fill: currentColor;
+}
+.arr-v {
+	width: 0.8em;
+	height: 1.3em;
+	vertical-align: -0.25em;
 }
 .kval {
 	flex: none;
@@ -606,7 +698,7 @@
 	gap: 2px;
 }
 .panel .knob input[type='range'] {
-	height: 26px;
+	height: 20px;
 }
 /* Fréquences et niveaux de référence. Petit écran : une rangée de boutons de même taille pour chacun, sous
    l'écran (après le spectre). Au-delà de 1180 px : fréquences à gauche de l'écran, intensités à droite, en
@@ -704,37 +796,6 @@
 	height: 28px;
 	padding: 0;
 	color: #eceeea;
-}
-/* Bouton œil du mode élève, au bout de la ligne des mesures ; enfoncé (œil barré) = T et f masquées. */
-.measbtn {
-	align-self: center;
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	min-height: 34px;
-	padding: 2px 10px;
-	font-size: 14px;
-	white-space: nowrap;
-}
-.measbtn svg {
-	width: 20px;
-	height: 20px;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 2;
-	stroke-linecap: round;
-}
-.measbtn .eye-off,
-.measbtn[aria-pressed='true'] .eye-on {
-	display: none;
-}
-.measbtn[aria-pressed='true'] .eye-off {
-	display: block;
-}
-.measbtn[aria-pressed='true'] {
-	background: var(--set);
-	color: var(--set-ink);
-	border-color: var(--set);
 }
 #lvlPresets button[aria-pressed='true'] {
 	background: var(--set);

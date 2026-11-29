@@ -9,18 +9,23 @@ import { currentSweep, screenLayers, trailFraction } from './lib/spot.js';
 const GRID_X = 10; // divisions horizontales
 const GRID_Y = 8; // divisions verticales
 const MAX_PERIODS_PER_PIXEL = 1 / 3; // au-delà, la trace est illisible
+const mod = (n, m) => ((n % m) + m) % m; // reste positif : la position horizontale donne des temps négatifs
 
 // Dessine l'écran dans le contexte 2D `g` (coordonnées CSS, W × H pixels).
-// p = { W, H, st, tb (ms/div), vs (u.a./div), colors: {grid, axis, refs, trace, cur}, noise }
+// p = { W, H, st, tb (ms/div), vs (V/div), colors: {grid, axis, refs, trace, cur}, noise }
 export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 	if (!(W > 0 && H > 0))
 		throw new RangeError(`renderScope : taille positive attendue (reçu ${W} × ${H})`);
 	if (!(tb > 0 && vs > 0))
 		throw new RangeError(`renderScope : réglages positifs attendus (tb ${tb}, vs ${vs})`);
+	if (!Number.isFinite(st.posX) || !Number.isFinite(st.posY))
+		throw new RangeError(`renderScope : positions finies attendues (reçu ${st.posX}, ${st.posY})`);
 	const dx = W / GRID_X,
 		dy = H / GRID_Y,
 		y0 = H / 2,
-		span = GRID_X * tb;
+		span = GRID_X * tb,
+		shiftX = st.posX / GRID_X, // décalage horizontal, en fraction de l'écran
+		yz = y0 - st.posY * dy; // ligne du 0 V de la courbe
 
 	// grille et axes
 	g.strokeStyle = colors.grid;
@@ -61,7 +66,7 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 			arr = nz ? noise.tables[s.wave] : null;
 		if (!nz && (span * s.f) / 1000 > W * MAX_PERIODS_PER_PIXEL) return null;
 		return nz
-			? (t) => arr[Math.floor((t / 1000) * noise.sr) % arr.length]
+			? (t) => arr[mod(Math.floor((t / 1000) * noise.sr), arr.length)]
 			: (t) => wave(s.wave, (s.f * t) / 1000);
 	}
 	const ampOf = (s) => ((3 * s.a) / 100 / vs) * dy;
@@ -79,7 +84,7 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 		}
 		g.beginPath();
 		for (let i = 0; i <= N; i++) {
-			const y = y0 - amp * v((i / N) * span);
+			const y = yz - amp * v((i / N - shiftX) * span);
 			if (i) g.lineTo((i / N) * W, y);
 			else g.moveTo(0, y);
 		}
@@ -98,7 +103,7 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 			len = trailFraction(currentSweep(st), st.swAuto) * W,
 			n = Math.max(1, Math.ceil(len * 2)),
 			wrap = (x) => ((x % W) + W) % W,
-			yAt = (x) => y0 - amp * v((wrap(x) / W) * span);
+			yAt = (x) => yz - amp * v((wrap(x) / W - shiftX) * span);
 		g.save();
 		g.strokeStyle = color;
 		g.lineWidth = 2.2;
@@ -151,10 +156,10 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 	// points de mesure
 	const cc = colors.cur;
 	st.cur.forEach((t, i) => {
-		const x = (t / span) * W;
+		const x = (t / span + shiftX) * W;
 		if (x < 0 || x > W) return;
 		const v = signalAt(st, t, noise);
-		const y = y0 - (v / vs) * dy;
+		const y = yz - (v / vs) * dy;
 		g.strokeStyle = cc;
 		g.lineWidth = 1.5;
 		g.setLineDash([4, 4]);
@@ -194,6 +199,16 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 		g.textBaseline = 'alphabetic';
 	});
 
+	// repère du 0 V de la courbe sur le bord gauche (comme sur un oscilloscope), seulement si elle est décalée
+	if (st.posY !== 0 && yz >= 0 && yz <= H) {
+		g.fillStyle = colors.trace;
+		g.beginPath();
+		g.moveTo(0, yz - 7);
+		g.lineTo(11, yz);
+		g.lineTo(0, yz + 7);
+		g.fill();
+	}
+
 	// noms des axes, à la taille de l'écran (lisibles en projection)
 	const axisPx = Math.round(Math.min(22, Math.max(14, W / 50)));
 	g.font = `600 ${axisPx}px Barlow, sans-serif`;
@@ -201,7 +216,7 @@ export function renderScope(g, { W, H, st, tb, vs, colors, noise }) {
 	g.textAlign = 'right';
 	g.fillText('t (ms)', W - 8, y0 + axisPx + 6);
 	g.textAlign = 'left';
-	g.fillText('u (u.a.)', W / 2 + 8, axisPx + 4);
+	g.fillText('u (V)', W / 2 + 8, axisPx + 4);
 }
 
 // Adapte le canvas à la taille de l'écran (netteté sur écrans HiDPI) puis dessine.
